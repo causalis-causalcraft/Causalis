@@ -1,0 +1,68 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`format_bias_aware_summary <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_bias_aware_summary>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_bias_aware_summary
+    :summary:
+    ```
+* - {py:obj}`get_sensitivity_summary <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.get_sensitivity_summary>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.get_sensitivity_summary
+    :summary:
+    ```
+* - {py:obj}`interpret_result <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.interpret_result>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.interpret_result
+    :summary:
+    ```
+* - {py:obj}`format_protocol_summary <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_protocol_summary>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_protocol_summary
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} format_bias_aware_summary(res: typing.Dict[str, typing.Any], label: str | None = None) -> str
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_bias_aware_summary
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_bias_aware_summary
+```
+````
+
+````{py:function} get_sensitivity_summary(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, *, label: typing.Optional[str] = None) -> typing.Optional[str]
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.get_sensitivity_summary
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.get_sensitivity_summary
+```
+````
+
+````{py:function} interpret_result(res: dict[str, typing.Any]) -> dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.interpret_result
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.interpret_result
+```
+````
+
+````{py:function} format_protocol_summary(decision: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision, policy: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy) -> str
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_protocol_summary
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_reporting.format_protocol_summary
+```
+````

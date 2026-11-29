@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.causaldata.cx &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.causaldata.multi_functional" href="causalis.dgp.causaldata.multi_functional.html" />
+    <link rel="prev" title="causalis.dgp.causaldata.classic_rct" href="causalis.dgp.causaldata.classic_rct.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.causaldata.cx">
+<span id="causalis-dgp-causaldata-cx"></span><h1><a class="reference internal" href="#module-causalis.dgp.causaldata.cx" title="causalis.dgp.causaldata.cx"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.cx</span></code></a><a class="headerlink" href="#module-causalis.dgp.causaldata.cx" title="Link to this heading">¶</a></h1>
+<p>Customer-experience simulation for multi-treatment IRM.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.cx.generate_multi_dml_cx_26" title="causalis.dgp.causaldata.cx.generate_multi_dml_cx_26"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_multi_dml_cx_26</span></code></a></p></td>
+<td><p>The notebook simulates overlapping <code class="docutils literal notranslate"><span class="pre">contact</span></code> and <code class="docutils literal notranslate"><span class="pre">repeat</span></code> actions. This
+packaged DGP resolves them into a mutually exclusive one-hot treatment:</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.cx.generate_multi_dml_cx_26">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.cx.</span></span><span class="sig-name descname"><span class="pre">generate_multi_dml_cx_26</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_oracle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_causal_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">independent_streams</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.cx.generate_multi_dml_cx_26" title="Link to this definition">¶</a></dt>
+<dd><p>The notebook simulates overlapping <code class="docutils literal notranslate"><span class="pre">contact</span></code> and <code class="docutils literal notranslate"><span class="pre">repeat</span></code> actions. This
+packaged DGP resolves them into a mutually exclusive one-hot treatment:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">control</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">neg_contact_flg</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">error_flg</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">neg_contact_flg_error_flg</span></code></p></li>
+</ul>
+<p>With independent random streams, the assignment law matches the notebook’s
+independent Bernoulli contact and repeat mechanisms after overlap resolution.
+The shared multi-treatment generator integrates with <code class="docutils literal notranslate"><span class="pre">MultiCausalData</span></code>
+and the scenario tooling.</p>
+<p>By default, covariates and assignment/outcome innovations come from
+independent random streams. Setting <code class="docutils literal notranslate"><span class="pre">independent_streams=False</span></code> reuses
+the legacy covariate and model seeds for reproducing earlier simulations.
+In that mode the conditional assignment and outcome laws can differ from
+the oracle columns.</p>
+<p class="rubric" id="id1">Examples</p>
+<blockquote>
+<div><blockquote>
+<div><blockquote>
+<div><p>df = generate_multi_dml_cx_26(n=256, seed=7, return_causal_data=False)
+treatment_cols = [“control”, “neg_contact_flg”, “error_flg”, “neg_contact_flg_error_flg”]
+bool(df[treatment_cols].sum(axis=1).eq(1).all())
+True
+{“age”, “prev_apps”, “csat_prev”, “y”}.issubset(df.columns)
+True</p>
+</div></blockquote>
+</div></blockquote>
+</div></blockquote>
+<p class="rubric" id="id2">Notes</p>
+<p>Write :math:<code class="docutils literal notranslate"><span class="pre">a(X)</span></code> for the contact logit and :math:<code class="docutils literal notranslate"><span class="pre">b(X)</span></code> for the repeat
+logit. The notebook first draws two conditionally independent Bernoulli
+actions,</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>C \mid X \sim \operatorname{Bernoulli}(\sigma(a(X))), \qquad
+R \mid X \sim \operatorname{Bernoulli}(\sigma(b(X))),
+</pre></div>
+</div>
+<p>where :math:<code class="docutils literal notranslate"><span class="pre">\sigma(z)</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">e^{-z})</span></code>. In this packaged benchmark the
+pair :math:<code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">R)</span></code> is re-encoded as a one-hot treatment:</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>D =
+\begin{cases}
+\text{control} &amp; (C, R) = (0, 0), \\
+\text{neg\_contact\_flg} &amp; (C, R) = (1, 0), \\
+\text{error\_flg} &amp; (C, R) = (0, 1), \\
+\text{neg\_contact\_flg\_error\_flg} &amp; (C, R) = (1, 1).
+\end{cases}
+</pre></div>
+</div>
+<p>Let :math:<code class="docutils literal notranslate"><span class="pre">p_c</span> <span class="pre">=</span> <span class="pre">\sigma(a(X))</span></code> and :math:<code class="docutils literal notranslate"><span class="pre">p_r</span> <span class="pre">=</span> <span class="pre">\sigma(b(X))</span></code>. Then the arm
+probabilities are</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\Pr(D=\text{control}\mid X) = (1-p_c)(1-p_r),
+</pre></div>
+</div>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\Pr(D=\text{neg\_contact\_flg}\mid X) = p_c (1-p_r),
+</pre></div>
+</div>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\Pr(D=\text{error\_flg}\mid X) = (1-p_c) p_r,
+</pre></div>
+</div>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\Pr(D=\text{neg\_contact\_flg\_error\_flg}\mid X) = p_c p_r.
+</pre></div>
+</div>
+<p>Equivalently, this is exactly the softmax model with class scores
+:math:<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">a(X),</span> <span class="pre">b(X),</span> <span class="pre">a(X)+b(X))</span></code>, which is why the implementation passes
+<code class="docutils literal notranslate"><span class="pre">g_d=[None,</span> <span class="pre">_cx_contact_logit,</span> <span class="pre">_cx_repeat_logit,</span> <span class="pre">lambda</span> <span class="pre">x:</span> <span class="pre">_cx_contact_logit(x)</span> <span class="pre">+</span> <span class="pre">_cx_repeat_logit(x)]</span></code>.</p>
+<p>The observed outcome uses a binary logit baseline :math:<code class="docutils literal notranslate"><span class="pre">g_y(X)</span></code> plus a
+class effect</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\operatorname{logit}\Pr(Y=1 \mid X, D)
+= g_y(X) + \theta(D),
+</pre></div>
+</div>
+<p>with :math:<code class="docutils literal notranslate"><span class="pre">\theta(\text{control})</span> <span class="pre">=</span> <span class="pre">\theta(\text{neg\_contact\_flg})</span> <span class="pre">=</span> <span class="pre">0</span></code>
+and :math:<code class="docutils literal notranslate"><span class="pre">\theta(\text{error\_flg})</span> <span class="pre">=</span> <span class="pre">\theta(\text{neg\_contact\_flg\_error\_flg})</span> <span class="pre">=</span> <span class="pre">-0.65</span></code>.</p>
+<p>Worked overlap example: if :math:<code class="docutils literal notranslate"><span class="pre">a(X)=0.8</span></code> and :math:<code class="docutils literal notranslate"><span class="pre">b(X)=-0.2</span></code>, then
+:math:<code class="docutils literal notranslate"><span class="pre">p_c</span> <span class="pre">\approx</span> <span class="pre">0.690</span></code> and :math:<code class="docutils literal notranslate"><span class="pre">p_r</span> <span class="pre">\approx</span> <span class="pre">0.450</span></code>, giving arm
+probabilities approximately <code class="docutils literal notranslate"><span class="pre">(0.170,</span> <span class="pre">0.379,</span> <span class="pre">0.140,</span> <span class="pre">0.311)</span></code> for
+<code class="docutils literal notranslate"><span class="pre">(control,</span> <span class="pre">neg_contact_flg,</span> <span class="pre">error_flg,</span> <span class="pre">neg_contact_flg_error_flg)</span></code>.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.causaldata.classic_rct.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.classic_rct</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.multi_functional.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_functional</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.causaldata.cx.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

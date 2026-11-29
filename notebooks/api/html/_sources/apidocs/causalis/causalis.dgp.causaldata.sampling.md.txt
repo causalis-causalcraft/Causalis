@@ -1,0 +1,31 @@
+# {py:mod}`causalis.dgp.causaldata.sampling`
+
+```{py:module} causalis.dgp.causaldata.sampling
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.sampling
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`estimate_gaussian_copula_corr <causalis.dgp.causaldata.sampling.estimate_gaussian_copula_corr>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.sampling.estimate_gaussian_copula_corr
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} estimate_gaussian_copula_corr(df: pandas.DataFrame, cols: list[str]) -> numpy.ndarray
+:canonical: causalis.dgp.causaldata.sampling.estimate_gaussian_copula_corr
+
+```{autodoc2-docstring} causalis.dgp.causaldata.sampling.estimate_gaussian_copula_corr
+```
+````

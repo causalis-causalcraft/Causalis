@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.organic_activation.diagnostics &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.organic_activation.base" href="causalis.dgp.organic_activation.base.html" />
+    <link rel="prev" title="causalis.dgp.organic_activation" href="causalis.dgp.organic_activation.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.organic_activation.diagnostics">
+<span id="causalis-dgp-organic-activation-diagnostics"></span><h1><a class="reference internal" href="#module-causalis.dgp.organic_activation.diagnostics" title="causalis.dgp.organic_activation.diagnostics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.diagnostics</span></code></a><a class="headerlink" href="#module-causalis.dgp.organic_activation.diagnostics" title="Link to this heading">¶</a></h1>
+<p>Structural validation and compact diagnostics for organic activation data.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.diagnostics.validate_data" title="causalis.dgp.organic_activation.diagnostics.validate_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_data</span></code></a></p></td>
+<td><p>Validate panel invariants, exact structural replay and feature isolation.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.diagnostics.summarize_data" title="causalis.dgp.organic_activation.diagnostics.summarize_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">summarize_data</span></code></a></p></td>
+<td><p>Return compact diagnostics as scalars/tables, without printing or fitting.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.diagnostics.validate_data">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.diagnostics.</span></span><span class="sig-name descname"><span class="pre">validate_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oracle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.diagnostics.validate_data" title="Link to this definition">¶</a></dt>
+<dd><p>Validate panel invariants, exact structural replay and feature isolation.</p>
+<p>Returns named checks, raising <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when structural checks fail.
+The final three <code class="docutils literal notranslate"><span class="pre">support_*</span></code> checks are informational: small random samples
+may legitimately lack a treated, later-treated or never-treated group.
+No samples are regenerated and no panel or oracle objects are modified.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.diagnostics.summarize_data">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.diagnostics.</span></span><span class="sig-name descname"><span class="pre">summarize_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oracle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.diagnostics.summarize_data" title="Link to this definition">¶</a></dt>
+<dd><p>Return compact diagnostics as scalars/tables, without printing or fitting.</p>
+<p><code class="docutils literal notranslate"><span class="pre">control_support</span></code> describes every main-cohort/event-month comparison.
+<code class="docutils literal notranslate"><span class="pre">dml_later_activation</span></code> distinguishes activation inside the horizon from
+activation anywhere later in the administrative panel. True hazard quantiles
+use only factual eligible risk rows, never post-activation probabilities.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.organic_activation.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.organic_activation.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.organic_activation.base.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.base</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.organic_activation.diagnostics.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

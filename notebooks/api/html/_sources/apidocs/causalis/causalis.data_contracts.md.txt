@@ -23,8 +23,10 @@ causalis.data_contracts.panel_data_scm
 causalis.data_contracts.multi_gate_estimate
 causalis.data_contracts.panel_estimate
 causalis.data_contracts.iv_causal_data
+causalis.data_contracts.ipcw_data
 causalis.data_contracts.iv_causal_estimate
 causalis.data_contracts.multicausal_estimate
+causalis.data_contracts.ipcw_estimate
 causalis.data_contracts.rct_estimates
 causalis.data_contracts.panel_data_did
 causalis.data_contracts.causaldata
@@ -63,7 +65,7 @@ causalis.data_contracts.multicausaldata
 ````{py:data} __all__
 :canonical: causalis.data_contracts.__all__
 :value: >
-   ['CausalData', 'RctCausalData', 'RctEstimates', 'IVCausalData', 'MultiCausalData', 'PanelDataDID', '...
+   ['CausalData', 'RctCausalData', 'RctEstimates', 'IVCausalData', 'IPCWData', 'IPCWEstimate', 'IPCWDia...
 
 ```{autodoc2-docstring} causalis.data_contracts.__all__
 ```

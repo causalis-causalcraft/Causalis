@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from causalis.data_contracts.rct_causal_data import RctCausalData
-from .multicausaldata.base import MultiCausalDatasetGenerator
+from .causaldata.multi_base import MultiCausalDatasetGenerator
 
 
 def generate_rct_causal_data(

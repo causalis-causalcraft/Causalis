@@ -26,6 +26,8 @@
 `````{py:class} CausalDatasetGenerator
 :canonical: causalis.dgp.causaldata.base.CausalDatasetGenerator
 
+Bases: {py:obj}`causalis.dgp.causaldata._structural._StructuralGenerator`
+
 ```{autodoc2-docstring} causalis.dgp.causaldata.base.CausalDatasetGenerator
 ```
 
@@ -370,6 +372,17 @@
 
 ````
 
+````{py:attribute} confounder_names_
+:canonical: causalis.dgp.causaldata.base.CausalDatasetGenerator.confounder_names_
+:type: typing.List[str]
+:value: >
+   'field(...)'
+
+```{autodoc2-docstring} causalis.dgp.causaldata.base.CausalDatasetGenerator.confounder_names_
+```
+
+````
+
 ````{py:method} __post_init__()
 :canonical: causalis.dgp.causaldata.base.CausalDatasetGenerator.__post_init__
 
@@ -378,15 +391,7 @@
 
 ````
 
-````{py:method} generate(n: int, U: typing.Optional[numpy.ndarray] = None) -> pandas.DataFrame
-:canonical: causalis.dgp.causaldata.base.CausalDatasetGenerator.generate
-
-```{autodoc2-docstring} causalis.dgp.causaldata.base.CausalDatasetGenerator.generate
-```
-
-````
-
-````{py:method} to_causal_data(n: int, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None) -> causalis.dgp.causaldata.CausalData
+````{py:method} to_causal_data(n: int, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None) -> causalis.data_contracts.causaldata.CausalData
 :canonical: causalis.dgp.causaldata.base.CausalDatasetGenerator.to_causal_data
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.base.CausalDatasetGenerator.to_causal_data

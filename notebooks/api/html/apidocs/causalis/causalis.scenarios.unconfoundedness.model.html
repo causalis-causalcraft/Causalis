@@ -60,6 +60,9 @@ https://github.com/DoubleML/doubleml-for-py/blob/main/doubleml/irm/irm.py</p>
 <p class="rubric" id="id1">Parameters</p>
 <p>data : CausalData
 Data container with outcome, binary treatment (0/1), and confounders.
+Declaring <code class="docutils literal notranslate"><span class="pre">data.cluster_name</span></code> automatically enables one-way clustered
+cross-fitting and inference for ATE/ATTE. All rows of a cluster stay in
+one fold. Cluster counts are balanced across folds; row counts need not be.
 ml_g : estimator
 Learner for E[Y|X,D]. If classifier and Y is binary, predict_proba is used; otherwise predict().
 ml_m : classifier
@@ -225,6 +228,24 @@ w \, (\hat g_1(X) - \hat g_0(X))
 stabilized by their sample means (a Hajek-style normalization). This option
 is applied to ATE only; for ATTE it is intentionally ignored to preserve the
 canonical ATTE efficient influence function used by the estimator.</p>
+<p>With a cluster column, let :math:<code class="docutils literal notranslate"><span class="pre">f_i</span></code> denote the estimated row influence
+function, :math:<code class="docutils literal notranslate"><span class="pre">n</span></code> the retained row count, and :math:<code class="docutils literal notranslate"><span class="pre">G</span></code> the retained cluster
+count. One-way CR1 inference uses</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\widehat{\mathrm{Var}}(\hat\theta)
+= \frac{G}{G-1}\frac{1}{n^2}
+  \sum_{g=1}^{G}\left(\sum_{i\in g}f_i\right)^2.
+</pre></div>
+</div>
+<p>Confidence intervals and p-values use Student’s t distribution with
+:math:<code class="docutils literal notranslate"><span class="pre">G-1</span></code> degrees of freedom. Relative effects use the same covariance
+estimator for their joint delta-method influence function and baseline
+guard. ATTE baseline inference accounts for the estimated treated share.
+The observation-weighted moment equation is unchanged; unequal cluster
+counts across folds can therefore differ from DoubleML’s fold-weighted
+cluster implementation. Existing weighted/Hajek ATE approximation flags
+still apply. Clustered GATE/GATET and cluster-aware refutation are not yet
+implemented.</p>
 <p class="rubric">Initialization</p>
 <p>Initialize the estimator and validate configuration options.</p>
 <dl class="py method">
@@ -263,6 +284,8 @@ fit-time observation ids. Row-indexed groups are also accepted only
 when the fit-time row-to-<code class="docutils literal notranslate"><span class="pre">user_id</span></code> mapping is still unchanged.
 cov_type : {“HC0”, “HC1”, “HC2”, “HC3”}, default “HC3”
 Robust covariance type for <code class="docutils literal notranslate"><span class="pre">score=&quot;GATE&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">score=&quot;GATET&quot;</span></code> inference.
+ATE/ATTE inference is selected automatically from the fit-time
+cluster column; this argument does not select scalar covariance.
 cov_kwds : Optional[Dict[str, Any]], default None
 Additional covariance keyword arguments requested for subgroup inference.
 These are currently ignored because GATE/GATET use closed-form HCx
@@ -367,13 +390,15 @@ for formal post-estimation group comparisons.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.sensitivity_analysis">
-<span class="sig-name descname"><span class="pre">sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.sensitivity_analysis" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.sensitivity_analysis" title="Link to this definition">¶</a></dt>
 <dd><p>Compute a sensitivity analysis following Chernozhukov et al. (2022).</p>
 <p class="rubric" id="id15">Parameters</p>
-<p>r2_y : float
-Sensitivity parameter for outcome equation (R^2 form, R_Y^2; converted to odds form internally).
-r2_d : float
-Sensitivity parameter for treatment equation (R^2 form, R_D^2).
+<p>cf_y : float
+Outcome strength, R^2_{Y-g_s ~ g-g_s}, in [0, 1).
+cf_d : float
+Treatment strength via the Riesz representer, 1 - R^2_{alpha ~ alpha_s}, in [0, 1).
+r2_y, r2_d : float, optional
+Deprecated aliases for <code class="docutils literal notranslate"><span class="pre">cf_y</span></code> and <code class="docutils literal notranslate"><span class="pre">cf_d</span></code> (used as-is).
 rho : float, default 1.0
 Correlation between unobserved components.
 H0 : float, default 0.0

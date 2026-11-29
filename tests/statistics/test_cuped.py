@@ -2,8 +2,8 @@
 import pytest
 import numpy as np
 import pandas as pd
-from causalis.dgp.causaldata import CausalData
-from causalis.dgp.causaldata.preperiod import corr_on_scale
+from causalis.dgp.causaldata import CausalData, make_cuped_binary_26
+from causalis.dgp.causaldata.preperiod import PreCorrSpec, add_preperiod_covariate, corr_on_scale
 from causalis.data_contracts.causal_estimate import CausalEstimate
 from causalis.scenarios.cuped.dgp import generate_cuped_tweedie_26, _resolve_second_pre_target
 from causalis.scenarios.cuped.model import CUPEDModel
@@ -316,7 +316,8 @@ def test_make_cuped_tweedie_26_has_two_pre_covariates():
 
     corr = np.corrcoef(data.df["y_pre"], data.df["y_pre_2"])[0, 1]
     assert np.isfinite(corr)
-    assert abs(corr) > 0.99
+    assert 0.2 < corr < 0.9
+    assert data.df.attrs["preperiod"]["y_pre"]["mode"] == "independent_pilot"
 
 
 def test_make_cuped_tweedie_26_hits_requested_control_correlations():
@@ -341,7 +342,11 @@ def test_make_cuped_tweedie_26_hits_requested_control_correlations():
         df.loc[ctrl, "y"].to_numpy(dtype=float),
     )
     assert 0.0 < corr_2 <= corr_1 < 1.0
-    assert np.isclose(corr_2, target_2, atol=0.02)
+    for name, actual, target in (("y_pre", corr_1, target_1), ("y_pre_2", corr_2, target_2)):
+        assert actual == pytest.approx(target, abs=0.03)
+        metadata = df.attrs["preperiod"][name]
+        assert metadata["control_corr"] == pytest.approx(actual)
+        assert metadata["pilot_corr"] == pytest.approx(target, abs=0.001)
 
 
 def test_resolve_second_pre_target_default_formula():
@@ -401,3 +406,49 @@ def test_cuped_use_t_explicit_override():
 
     assert model_true._use_t_effective is True
     assert model_false._use_t_effective is False
+
+@pytest.mark.parametrize("generator, effect_name, targets", [
+    (make_cuped_binary_26, "theta_logit", {"y_pre": 0.65}),
+    (generate_cuped_tweedie_26, "theta_log", {"y_pre": 0.82, "y_pre_2": 0.72}),
+])
+def test_cuped_default_targets_and_preperiod_invariance(generator, effect_name, targets):
+    options = dict(n=10000, seed=42, include_oracle=True, return_causal_data=False)
+    with_pre = generator(**options, **{effect_name: 0.38})
+    without_pre = generator(**options, add_pre=False, **{effect_name: 0.38})
+    pd.testing.assert_frame_equal(with_pre[without_pre.columns], without_pre)
+    negative = generator(**options, **{effect_name: -0.38})
+    np.testing.assert_allclose(negative.tau_link, -with_pre.tau_link)
+    assert np.ptp(negative.tau_link) > 0.1
+    for name, target in targets.items():
+        diagnostic = with_pre.attrs["preperiod"][name]
+        assert diagnostic["pilot_target_attained"]
+        assert diagnostic["control_corr"] == pytest.approx(target, abs=0.035)
+        np.testing.assert_array_equal(negative[name], with_pre[name])
+
+
+def test_cuped_binary_oracle_is_calibrated_within_tenure_groups():
+    df = make_cuped_binary_26(n=24000, seed=70, return_causal_data=False)
+    for _, group in df.groupby(pd.qcut(df.tenure_months, 4), observed=True):
+        for arm in (0, 1):
+            observed = group[group.d == arm]
+            assert observed.y.mean() == pytest.approx(observed[f"g{arm}"].mean(), abs=0.035)
+
+
+def test_cuped_infeasible_target_reports_achieved_pilot_correlation():
+    df = make_cuped_binary_26(n=2500, pre_target_corr=0.99, return_causal_data=False)
+    diagnostic = df.attrs["preperiod"]["y_pre"]
+    assert diagnostic["target_corr"] == 0.99
+    assert not diagnostic["pilot_target_attained"]
+    assert 0.6 < diagnostic["pilot_corr"] < 0.8
+
+
+def test_preperiod_helper_retrospective_calibration():
+    rng = np.random.default_rng(372)
+    x = rng.normal(size=3000)
+    df = pd.DataFrame({"x": x, "d": rng.binomial(1, 0.5, size=len(x)),
+                       "y": x + rng.normal(size=len(x))})
+    spec = PreCorrSpec(target_corr=0.4, transform="none", winsor_q=None)
+    result = add_preperiod_covariate(df, "y", "d", "pre", lambda rows: rows.x.to_numpy(), spec, rng)
+    metadata = result.attrs["preperiod"]["pre"]
+    assert metadata["mode"] == "retrospective"
+    assert metadata["control_corr"] == pytest.approx(0.4, abs=spec.sigma_tol)

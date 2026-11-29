@@ -1,0 +1,46 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.datasets._401k`
+
+```{py:module} causalis.datasets._401k
+```
+
+```{autodoc2-docstring} causalis.datasets._401k
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`fetch_401k <causalis.datasets._401k.fetch_401k>`
+  - ```{autodoc2-docstring} causalis.datasets._401k.fetch_401k
+    :summary:
+    ```
+* - {py:obj}`load_401k_eligibility <causalis.datasets._401k.load_401k_eligibility>`
+  - ```{autodoc2-docstring} causalis.datasets._401k.load_401k_eligibility
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} fetch_401k(*, path: str | os.PathLike[str] | None = None, cache_dir: str | os.PathLike[str] | None = None, download_if_missing: bool = True) -> pandas.DataFrame
+:canonical: causalis.datasets._401k.fetch_401k
+
+```{autodoc2-docstring} causalis.datasets._401k.fetch_401k
+```
+````
+
+````{py:function} load_401k_eligibility(*, path: str | os.PathLike[str] | None = None, cache_dir: str | os.PathLike[str] | None = None, download_if_missing: bool = True) -> causalis.data_contracts.CausalData
+:canonical: causalis.datasets._401k.load_401k_eligibility
+
+```{autodoc2-docstring} causalis.datasets._401k.load_401k_eligibility
+```
+````

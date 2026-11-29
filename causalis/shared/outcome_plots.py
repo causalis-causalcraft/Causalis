@@ -9,8 +9,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 if TYPE_CHECKING:
-    from causalis.dgp.causaldata import CausalData
-    from causalis.dgp.multicausaldata import MultiCausalData
+    from causalis.data_contracts import CausalData, MultiCausalData
 
 
 def _silverman_bandwidth(x: np.ndarray) -> float:

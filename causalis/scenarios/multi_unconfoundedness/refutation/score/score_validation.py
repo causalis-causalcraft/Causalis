@@ -145,6 +145,7 @@ def _compute_psi_from_nuisances(
             + (u[:, 1:] * h[:, 1:])
             - (u[:, [0]] * h[:, [0]])
         )
+        psi = psi_b - theta[None, :]
     else:
         h = np.full_like(m, np.nan, dtype=float)
         g0_hat = g_hat[:, [0]]
@@ -169,8 +170,9 @@ def _compute_psi_from_nuisances(
         )
         if np.any(~np.isfinite(ratio)):
             raise RuntimeError("ATTE requested but the e_k/e_0 ratio contains non-finite values.")
-        psi_b = (dk / pk[None, :]) * residual0 - (d0 / pk[None, :]) * ratio * residual0
-    psi = psi_b - theta[None, :]
+        treated_weights = dk / pk[None, :]
+        psi_b = treated_weights * residual0 - (d0 / pk[None, :]) * ratio * residual0
+        psi = psi_b - treated_weights * theta[None, :]
     return psi, psi_b, h, u
 
 
@@ -393,6 +395,7 @@ def _oos_moment_test(
     psi_b: np.ndarray,
     folds: Optional[np.ndarray],
     comparison_labels: List[str],
+    treated_weights: Optional[np.ndarray] = None,
 ) -> Dict[str, Any]:
     j = psi_b.shape[1]
     if folds is None:
@@ -433,6 +436,7 @@ def _oos_moment_test(
 
     for idx, comp in enumerate(comparison_labels):
         psi_b_j = psi_b[:, idx]
+        arm_weights = None if treated_weights is None else treated_weights[:, idx]
         psi_all: List[np.ndarray] = []
 
         for fold_value in unique_folds:
@@ -445,7 +449,14 @@ def _oos_moment_test(
                 continue
 
             theta_minus_k = float(np.mean(psi_b_j[train_mask]))
-            psi_k = np.asarray(psi_b_j[test_mask] - theta_minus_k, dtype=float).ravel()
+            if arm_weights is None:
+                psi_k = psi_b_j[test_mask] - theta_minus_k
+            else:
+                train_share = float(arm_weights[train_mask].mean())
+                if train_share <= 0.0:
+                    continue
+                theta_minus_k /= train_share
+                psi_k = psi_b_j[test_mask] - arm_weights[test_mask] * theta_minus_k
             psi_mean = float(np.mean(psi_k)) if psi_k.size > 0 else float("nan")
             psi_var = float(np.var(psi_k, ddof=1)) if psi_k.size > 1 else float("nan")
             if psi_k.size > 0 and np.all(np.isfinite(psi_k)):
@@ -669,6 +680,11 @@ def run_score_diagnostics(
     if folds_arr is not None and folds_arr.size == n:
         finite_rows = finite_rows & np.isfinite(folds_arr.astype(float))
 
+    treated_weights = None
+    if score == "ATTE":
+        dk = d[:, 1:]
+        treated_weights = dk[finite_rows] / dk.mean(axis=0)
+
     y = y[finite_rows]
     d = d[finite_rows]
     g_hat = g_hat[finite_rows]
@@ -706,7 +722,9 @@ def run_score_diagnostics(
         comparison_labels=comparison_labels,
     )
 
-    oos = _oos_moment_test(psi_b=psi_b, folds=folds_arr, comparison_labels=comparison_labels)
+    oos = _oos_moment_test(
+        psi_b=psi_b, folds=folds_arr, comparison_labels=comparison_labels, treated_weights=treated_weights
+    )
     oos_df = oos["by_comparison"].copy()
 
     comp_diag = infl_df.merge(ortho_max, on="comparison", how="left")

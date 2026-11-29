@@ -34,7 +34,7 @@ def test_run_score_diagnostics_with_causal_estimate_and_data():
     report = run_score_diagnostics(data, estimate, return_summary=True)
     assert "influence_diagnostics" in report
     assert "orthogonality_derivatives" in report
-    assert "oos_moment_test" in report
+    assert report["fold_table"].shape[0] == 3
     assert "summary" in report
     assert isinstance(report["summary"], pd.DataFrame)
     assert report["meta"]["n"] == int(data.get_df().shape[0])
@@ -49,7 +49,7 @@ def test_run_score_diagnostics_falls_back_to_causal_data_when_y_d_missing():
     estimate_without_yd = estimate.model_copy(update={"diagnostic_data": diag_without_yd})
 
     report = run_score_diagnostics(data, estimate_without_yd, return_summary=True)
-    assert "oos_moment_test" in report
+    assert report["fold_table"].shape[0] == 3
     assert "summary" in report
     assert isinstance(report["summary"], pd.DataFrame)
     assert report["meta"]["n"] == int(data.get_df().shape[0])

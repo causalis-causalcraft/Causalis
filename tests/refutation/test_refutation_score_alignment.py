@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from causalis.data_contracts.causal_diagnostic_data import UnconfoundednessDiagnosticData
 from causalis.data_contracts.causal_estimate import CausalEstimate
@@ -11,18 +12,20 @@ from causalis.scenarios.unconfoundedness.refutation.unconfoundedness.unconfounde
 )
 
 
-def _build_estimate(data: CausalData, diag: UnconfoundednessDiagnosticData) -> CausalEstimate:
+def _build_estimate(
+    data: CausalData, diag: UnconfoundednessDiagnosticData, *, value: float = 0.0
+) -> CausalEstimate:
     d = np.asarray(diag.d, dtype=int).ravel()
     y = np.asarray(diag.y, dtype=float).ravel()
     y_t = y[d == 1]
     y_c = y[d == 0]
     return CausalEstimate(
-        estimand="ATE",
+        estimand=diag.score or "ATE",
         model="IRM",
         model_options={"normalize_ipw": bool(getattr(diag, "normalize_ipw", False))},
-        value=0.0,
-        ci_upper_absolute=0.1,
-        ci_lower_absolute=-0.1,
+        value=value,
+        ci_upper_absolute=value + 0.1,
+        ci_lower_absolute=value - 0.1,
         alpha=0.05,
         p_value=1.0,
         is_significant=False,
@@ -69,14 +72,16 @@ def test_score_diagnostics_prefers_estimator_psi_when_available():
     assert np.isclose(float(report["influence_diagnostics"]["se_plugin"]), expected_se)
 
 
-def test_score_diagnostics_reports_descriptive_fold_moments_without_degenerate_tests():
+def _fold_estimate(score: str):
     d = np.array([1, 0, 1, 0, 1, 0, 1, 0], dtype=int)
     y = np.linspace(0.1, 0.8, d.size)
     x1 = np.linspace(-1.0, 1.0, d.size)
     m = np.full(d.size, 0.5, dtype=float)
     g0 = np.full(d.size, 0.1, dtype=float)
     g1 = np.full(d.size, 0.9, dtype=float)
-    psi_b = np.array([1.0, 2.0, -1.0, -2.0, 3.0, 4.0, -3.0, -4.0], dtype=float)
+    theta = 0.75
+    psi_a = -np.ones_like(d) if score == "ATE" else -d / d.mean()
+    centered = np.array([1.0, 2.0, -1.0, -2.0, 3.0, 4.0, -3.0, -4.0])
     folds = np.array([0, 0, 1, 1, 0, 0, 1, 1], dtype=int)
 
     df = pd.DataFrame({"y": y, "d": d, "x1": x1})
@@ -88,31 +93,78 @@ def test_score_diagnostics_reports_descriptive_fold_moments_without_degenerate_t
         x=df[["x1"]].to_numpy(dtype=float),
         g0_hat=g0,
         g1_hat=g1,
-        psi_b=psi_b,
+        psi_b=centered - psi_a * theta,
         folds=folds,
-        score="ATE",
+        score=score,
     )
-    estimate = _build_estimate(data, diag)
+    return data, _build_estimate(data, diag, value=theta)
+
+
+@pytest.mark.parametrize("score", ["ATE", "ATTE"])
+def test_max_shift_stays_positive_when_signed_fold_moments_cancel(score):
+    data, estimate = _fold_estimate(score)
 
     report = run_score_diagnostics(data, estimate, return_summary=True)
-    oos = report["oos_moment_test"]
+    fold_table = report["fold_table"]
+    assert list(fold_table.columns) == ["fold", "n", "theta_minus_k", "psi_mean", "psi_var"]
+    np.testing.assert_allclose(fold_table["theta_minus_k"], [estimate.value - 2.5, estimate.value + 2.5])
+    np.testing.assert_allclose(fold_table["psi_mean"], [5.0, -5.0])
+    np.testing.assert_allclose(fold_table["psi_var"], 5.0 / 3 if score == "ATE" else 20.0 / 3)
+    assert np.dot(fold_table["n"], fold_table["psi_mean"]) == pytest.approx(0.0)
+    assert report["max_shift"] == pytest.approx(2.5)
 
-    assert oos["available"] is False
-    assert oos["descriptive_available"] is True
-    assert "cancel" in oos["reason"]
-    assert np.isnan(float(oos["oos_tstat_fold"]))
-    assert np.isnan(float(oos["oos_tstat_strict"]))
-    assert np.isnan(float(oos["p_value_fold"]))
-    assert np.isnan(float(oos["p_value_strict"]))
-    assert isinstance(oos["fold_table"], pd.DataFrame)
-    assert oos["fold_table"].shape[0] == 2
+    summary = report["summary"].set_index("metric")
+    assert "oos_moment_test" not in report
+    assert "oos_max_abs_t" not in summary.index
+    assert summary.loc["max_shift", "value"] == pytest.approx(2.5)
+    assert summary.loc["max_shift", "flag"] == "NA"
 
-    summary = report["summary"]
-    assert "oos_max_abs_t" in set(summary["metric"])
-    summary_oos = summary.loc[summary["metric"] == "oos_max_abs_t"]
-    assert not summary_oos.empty
-    assert np.isnan(float(summary_oos["value"].iloc[0]))
-    assert summary_oos["flag"].iloc[0] == "NA"
+
+@pytest.mark.parametrize(
+    "update",
+    [{"folds": None}, {"psi_b": None}, {"folds": np.zeros(8, dtype=int)}],
+    ids=["no-fold-ids", "no-scores", "single-fold"],
+)
+def test_max_shift_is_nan_when_no_fold_comparison_is_available(update):
+    data, estimate = _fold_estimate("ATE")
+    diagnostic = estimate.diagnostic_data.model_copy(update=update)
+    estimate = estimate.model_copy(update={"diagnostic_data": diagnostic})
+
+    report = run_score_diagnostics(data, estimate)
+
+    assert report["fold_table"].empty
+    assert np.isnan(report["max_shift"])
+    assert np.isnan(report["summary"].set_index("metric").loc["max_shift", "value"])
+
+
+def test_atte_max_shift_skips_fold_with_no_treated_observations_in_its_complement():
+    data, estimate = _fold_estimate("ATTE")
+    d = estimate.diagnostic_data.d
+    psi_b = np.where(d == 1, 2.0 * (estimate.value + 1.0), -2.0)
+    diagnostic = estimate.diagnostic_data.model_copy(update={"folds": 1 - d, "psi_b": psi_b})
+    estimate = estimate.model_copy(update={"diagnostic_data": diagnostic})
+
+    report = run_score_diagnostics(data, estimate, return_summary=False)
+
+    fold_table = report["fold_table"].set_index("fold")
+    assert np.isnan(fold_table.loc[0, "theta_minus_k"])
+    assert fold_table.loc[1, "theta_minus_k"] == pytest.approx(estimate.value + 1.0)
+    assert report["max_shift"] == pytest.approx(1.0)
+
+
+def test_atte_fold_roots_use_fitted_treated_share_after_diagnostic_filtering():
+    data, estimate = _fold_estimate("ATTE")
+    x = estimate.diagnostic_data.x.copy()
+    x[1, 0] = np.nan  # Drop one control from fold 0 without changing the fitted scores.
+    diagnostic = estimate.diagnostic_data.model_copy(update={"x": x})
+    estimate = estimate.model_copy(update={"diagnostic_data": diagnostic})
+
+    report = run_score_diagnostics(data, estimate)
+
+    fold_table = report["fold_table"].set_index("fold")
+    assert fold_table["n"].tolist() == [3, 4]
+    np.testing.assert_allclose(fold_table["theta_minus_k"], [estimate.value - 2.5, estimate.value + 2.0])
+    assert report["max_shift"] == pytest.approx(2.5)
 
 
 def test_unconfoundedness_uses_w_bar_for_weighted_ate_balance():

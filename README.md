@@ -406,9 +406,12 @@ Overlap and balance remain descriptive summaries over observations. Reports
 add pure-arm/mixed cluster counts and cluster weight concentration; the latter
 describes concentration of weight across groups, not an ICC-adjusted effective
 sample size. A cluster need not contain both treatment arms. Infinite SMD is
-graded as a balance violation. Pooled out-of-sample moment t/p-values are now
-unavailable because the former pooled construction is degenerate; fold tables
-remain available as descriptive stability checks.
+graded as a balance violation.
+
+`scores["fold_table"]` gives the leave-one-fold-out effect estimates and the
+score moments on each omitted fold. `scores["max_shift"]` is the largest
+absolute difference between those estimates and the full-sample estimate, in
+outcome units. Its summary flag is `NA` because the statistic is descriptive.
 
 Residual scatter plots default to a reproducible sample of 20,000 points
 (`random_state=42`); all rows still determine summary curves. Pass

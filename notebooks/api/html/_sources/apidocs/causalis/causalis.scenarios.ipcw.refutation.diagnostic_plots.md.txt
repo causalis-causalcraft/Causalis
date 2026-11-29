@@ -1,0 +1,42 @@
+# {py:mod}`causalis.scenarios.ipcw.refutation.diagnostic_plots`
+
+```{py:module} causalis.scenarios.ipcw.refutation.diagnostic_plots
+```
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostic_plots
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`plot_ipcw_weights <causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_weights>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_weights
+    :summary:
+    ```
+* - {py:obj}`plot_ipcw_effects <causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_effects>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_effects
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} plot_ipcw_weights(estimate: causalis.data_contracts.ipcw_estimate.IPCWEstimate, *, log_scale: bool = False, figsize: tuple[float, float] = (9.0, 5.0), dpi: int = 160) -> matplotlib.figure.Figure
+:canonical: causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_weights
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_weights
+```
+````
+
+````{py:function} plot_ipcw_effects(estimate: causalis.data_contracts.ipcw_estimate.IPCWEstimate, *, cumulative: bool = True, figsize: tuple[float, float] = (9.0, 5.0), dpi: int = 160) -> matplotlib.figure.Figure
+:canonical: causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_effects
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostic_plots.plot_ipcw_effects
+```
+````

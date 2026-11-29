@@ -3,6 +3,13 @@ import numpy as np
 from causalis.scenarios.unconfoundedness.dgp import generate_obs_hte_26_rich
 
 
+def test_rich_generator_exports() -> None:
+    from causalis.dgp import generate_obs_hte_26_rich as public_generator
+    from causalis.dgp.causaldata import generate_obs_hte_26_rich as family_generator
+
+    assert public_generator is family_generator is generate_obs_hte_26_rich
+
+
 def test_generate_obs_hte_26_rich_oracle_cate_consistency() -> None:
     df = generate_obs_hte_26_rich(
         n=5000,
@@ -26,6 +33,15 @@ def test_generate_obs_hte_26_rich_oracle_cate_consistency() -> None:
         rtol=1e-6,
     ).mean()
     assert equal_fraction < 0.01
+
+
+def test_rich_calibration_changes_only_the_assignment_rule():
+    options = dict(n=500, seed=17, return_causal_data=False)
+    calibrated = generate_obs_hte_26_rich(**options)
+    fixed = generate_obs_hte_26_rich(**options, treatment_intercept=-1)
+    baseline_columns = fixed.columns.difference(["m", "m_obs", "d", "y"])
+    assert calibrated[baseline_columns].equals(fixed[baseline_columns])
+    assert not np.allclose(calibrated["m"], fixed["m"])
 
 
 def test_generate_obs_hte_26_rich_observed_gap_negative_but_atte_positive() -> None:

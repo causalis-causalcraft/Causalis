@@ -1,37 +1,29 @@
 import numpy as np
-
+import pytest
+from scipy.integrate import quad
+from scipy.special import expit
 
 from causalis.dgp import CausalDatasetGenerator
 
 
-def test_target_d_rate_calibration_is_conditional_on_u_draw_when_u_strength_d_nonzero():
-    """Regression test for documented behavior.
+def test_target_rate_matches_the_marginal_propensity_for_every_latent_draw():
+    target = 0.3
+    g = CausalDatasetGenerator(k=0, u_strength_d=2.0, target_d_rate=target, seed=7)
+    left = g.generate(20, U=np.full(20, -1.0))
+    right = g.generate(20, U=np.full(20, 1.0))
 
-    When u_strength_d != 0, the intercept calibration uses the realized U draw (targets mean m_obs).
-    We verify this by comparing the calibrated alpha_d under U=0 vs a non-degenerate U.
-    """
-
-    n = 4000
-    target = 0.2
-
-    gen = CausalDatasetGenerator(
-        k=0,
-        u_strength_d=1.5,
-        outcome_type="continuous",
-        seed=0,
+    reference, _ = quad(
+        lambda u: expit(g.alpha_d + 2.0 * u) * np.exp(-0.5 * u**2) / np.sqrt(2 * np.pi),
+        -12, 12,
     )
+    assert reference == pytest.approx(target, abs=1e-10)
+    np.testing.assert_allclose(left["m"], reference, atol=1e-10)
+    np.testing.assert_array_equal(left["m"], right["m"])
+    assert (left["m_obs"] < target).all()
+    assert (right["m_obs"] > target).all()
 
-    # No observed confounders
-    X = np.zeros((n, 0), dtype=float)
-    U0 = np.zeros(n, dtype=float)
-    U1 = np.random.default_rng(123).normal(size=n)
 
-    a0 = float(gen._calibrate_alpha_d(X, U0, target))
-    a1 = float(gen._calibrate_alpha_d(X, U1, target))
-
-    # With U==0, the mixture collapses and the solution is the plain logit.
-    logit_target = float(np.log(target / (1.0 - target)))
-    assert abs(a0 - logit_target) < 1e-5
-
-    # With non-degenerate U and u_strength_d != 0, the required intercept should change.
-    assert abs(a1 - a0) > 1e-3
+@pytest.mark.parametrize("target", [0.0, 1.0, -0.1, 1.1, np.nan])
+def test_invalid_treatment_rates_are_rejected(target):
+    with pytest.raises(ValueError, match="target_d_rate"):
+        CausalDatasetGenerator(target_d_rate=target).generate(10)

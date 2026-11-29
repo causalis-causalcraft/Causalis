@@ -89,6 +89,9 @@ difference is</p>
 </div>
 <p>Smaller weighted SMDs are better. A common rule of thumb is to aim for
 :math:<code class="docutils literal notranslate"><span class="pre">|\mathrm{SMD}|</span> <span class="pre">&lt;</span> <span class="pre">0.10</span></code>.</p>
+<p>SMDs are descriptive, observation-weighted quantities for IID and clustered
+data alike. Unequal cluster sizes retain their observation weights; cluster
+support counts are included in <code class="docutils literal notranslate"><span class="pre">meta</span></code> without changing the SMD denominator.</p>
 <p class="rubric" id="id1">Parameters</p>
 <p>data : CausalData
 Dataset used to fit the estimator.

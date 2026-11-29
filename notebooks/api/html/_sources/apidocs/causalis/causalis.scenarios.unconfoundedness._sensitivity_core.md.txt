@@ -1,0 +1,228 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._sensitivity_core`
+
+```{py:module} causalis.scenarios.unconfoundedness._sensitivity_core
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`SensitivityContext <causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`validate_inference <causalis.scenarios.unconfoundedness._sensitivity_core.validate_inference>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.validate_inference
+    :summary:
+    ```
+* - {py:obj}`prepare_sensitivity_context <causalis.scenarios.unconfoundedness._sensitivity_core.prepare_sensitivity_context>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.prepare_sensitivity_context
+    :summary:
+    ```
+* - {py:obj}`evaluate_sensitivity <causalis.scenarios.unconfoundedness._sensitivity_core.evaluate_sensitivity>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.evaluate_sensitivity
+    :summary:
+    ```
+* - {py:obj}`compute_sensitivity_elements <causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} SensitivityContext
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext
+```
+
+````{py:attribute} theta
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.theta
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.theta
+```
+
+````
+
+````{py:attribute} se
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.se
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.se
+```
+
+````
+
+````{py:attribute} alpha
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.alpha
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.alpha
+```
+
+````
+
+````{py:attribute} z
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.z
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.z
+```
+
+````
+
+````{py:attribute} sigma2
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.sigma2
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.sigma2
+```
+
+````
+
+````{py:attribute} nu2
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.nu2
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.nu2
+```
+
+````
+
+````{py:attribute} max_bias_base
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.max_bias_base
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.max_bias_base
+```
+
+````
+
+````{py:attribute} var_theta
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.var_theta
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.var_theta
+```
+
+````
+
+````{py:attribute} var_bias
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.var_bias
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.var_bias
+```
+
+````
+
+````{py:attribute} cov_theta_bias
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.cov_theta_bias
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.cov_theta_bias
+```
+
+````
+
+````{py:attribute} inference
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.inference
+:type: dict[str, typing.Any]
+:value: >
+   'field(...)'
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.inference
+```
+
+````
+
+````{py:attribute} robustness
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.robustness
+:type: dict[tuple[float, float], tuple[float, float]]
+:value: >
+   'field(...)'
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.robustness
+```
+
+````
+
+````{py:method} bound_se(strength: float, side: float) -> float
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.bound_se
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext.bound_se
+```
+
+````
+
+`````
+
+````{py:function} validate_inference(theta: float, se: float, alpha: float) -> None
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.validate_inference
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.validate_inference
+```
+````
+
+````{py:function} prepare_sensitivity_context(*, theta: float, se: float, alpha: float, elements: dict[str, typing.Any]) -> causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.prepare_sensitivity_context
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.prepare_sensitivity_context
+```
+````
+
+````{py:function} evaluate_sensitivity(ctx: causalis.scenarios.unconfoundedness._sensitivity_core.SensitivityContext, *, cf_y: float, cf_d: float, rho: float, H0: float) -> typing.Dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.evaluate_sensitivity
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.evaluate_sensitivity
+```
+````
+
+````{py:function} compute_sensitivity_elements(*, y: numpy.ndarray, d: numpy.ndarray, g0: numpy.ndarray, g1: numpy.ndarray, w: numpy.ndarray, w_bar: numpy.ndarray, inv_m: numpy.ndarray, inv_1m: numpy.ndarray, psi: numpy.ndarray | None) -> dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
+```
+````

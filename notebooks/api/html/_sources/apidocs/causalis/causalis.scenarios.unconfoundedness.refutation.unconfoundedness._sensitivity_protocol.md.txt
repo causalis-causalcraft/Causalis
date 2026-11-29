@@ -1,0 +1,305 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`ProtocolPolicy <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy
+    :summary:
+    ```
+* - {py:obj}`ScenarioSpec <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec
+    :summary:
+    ```
+* - {py:obj}`ProtocolDecision <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`run_sensitivity_protocol <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.run_sensitivity_protocol>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.run_sensitivity_protocol
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} ProtocolPolicy
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy
+```
+
+````{py:attribute} direction
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.direction
+:type: str
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.direction
+```
+
+````
+
+````{py:attribute} decision_threshold
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.decision_threshold
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.decision_threshold
+```
+
+````
+
+````{py:attribute} alpha
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.alpha
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.alpha
+```
+
+````
+
+````{py:attribute} stress_multiplier
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.stress_multiplier
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.stress_multiplier
+```
+
+````
+
+````{py:attribute} preconditions_passed
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.preconditions_passed
+:type: bool
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.preconditions_passed
+```
+
+````
+
+````{py:method} metadata() -> dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.metadata
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolPolicy.metadata
+```
+
+````
+
+`````
+
+`````{py:class} ScenarioSpec
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec
+```
+
+````{py:attribute} name
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.name
+:type: str
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.name
+```
+
+````
+
+````{py:attribute} multiplier
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.multiplier
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.multiplier
+```
+
+````
+
+````{py:attribute} cf_y
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.cf_y
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.cf_y
+```
+
+````
+
+````{py:attribute} cf_d
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.cf_d
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.cf_d
+```
+
+````
+
+````{py:attribute} rho
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.rho
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.rho
+```
+
+````
+
+````{py:attribute} valid
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.valid
+:type: bool
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.valid
+```
+
+````
+
+````{py:attribute} issue
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.issue
+:type: str | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ScenarioSpec.issue
+```
+
+````
+
+`````
+
+`````{py:class} ProtocolDecision
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision
+```
+
+````{py:attribute} passed
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.passed
+:type: bool
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.passed
+```
+
+````
+
+````{py:attribute} limited_margin
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.limited_margin
+:type: bool
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.limited_margin
+```
+
+````
+
+````{py:attribute} sensitivity_passed
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.sensitivity_passed
+:type: bool
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.sensitivity_passed
+```
+
+````
+
+````{py:attribute} invalid_primary
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.invalid_primary
+:type: list[str]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.invalid_primary
+```
+
+````
+
+````{py:attribute} failed_primary
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.failed_primary
+:type: list[str]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.failed_primary
+```
+
+````
+
+````{py:attribute} boundary_benchmarks
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.boundary_benchmarks
+:type: list[str]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.boundary_benchmarks
+```
+
+````
+
+````{py:attribute} inference_issue
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.inference_issue
+:type: str | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.inference_issue
+```
+
+````
+
+````{py:property} status
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.status
+:type: str
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.ProtocolDecision.status
+```
+
+````
+
+`````
+
+````{py:function} run_sensitivity_protocol(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, data: causalis.dgp.causaldata.CausalData, *, benchmark_groups: typing.Mapping[str, typing.List[str]], decision_threshold: float, direction: typing.Literal[auto, positive, negative] = 'auto', alpha: float = 0.05, stress_multiplier: float = 2.0, preconditions_passed: bool = True, fit_args: typing.Optional[typing.Dict[str, typing.Any]] = None) -> typing.Dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.run_sensitivity_protocol
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_protocol.run_sensitivity_protocol
+```
+````

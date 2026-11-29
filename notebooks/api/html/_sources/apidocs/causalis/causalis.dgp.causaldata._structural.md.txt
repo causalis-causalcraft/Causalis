@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.dgp.causaldata._structural`
+
+```{py:module} causalis.dgp.causaldata._structural
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata._structural
+:allowtitles:
+```

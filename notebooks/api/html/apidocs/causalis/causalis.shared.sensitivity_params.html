@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.shared.sensitivity_params &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.shared.outcome_plots" href="causalis.shared.outcome_plots.html" />
+    <link rel="prev" title="causalis.shared.confounders_balance" href="causalis.shared.confounders_balance.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.shared.sensitivity_params">
+<span id="causalis-shared-sensitivity-params"></span><h1><a class="reference internal" href="#module-causalis.shared.sensitivity_params" title="causalis.shared.sensitivity_params"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.shared.sensitivity_params</span></code></a><a class="headerlink" href="#module-causalis.shared.sensitivity_params" title="Link to this heading">¶</a></h1>
+<p>Shared parametrization of omitted-confounder strength for DML sensitivity analysis.</p>
+<p>Follows Chernozhukov, Cinelli, Newey, Sharma &amp; Syrgkanis (2022), “Long Story
+Short: Omitted Variable Bias in Causal Machine Learning”, and the DoubleML
+implementation’s sensitivity bound. For IRM, confounder strength is expressed
+through the outcome regression and the Riesz representer, rather than a
+partial R^2 of the treatment:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cf_y</span></code> = :math:<code class="docutils literal notranslate"><span class="pre">R^2_{Y</span> <span class="pre">-</span> <span class="pre">g_s</span> <span class="pre">\sim</span> <span class="pre">g</span> <span class="pre">-</span> <span class="pre">g_s}</span></code>: share of the residual outcome
+variance of the short model explained by the omitted confounder.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cf_d</span></code> = :math:<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">R^2_{\alpha</span> <span class="pre">\sim</span> <span class="pre">\alpha_s}</span></code>: share of the variance of the
+long Riesz representer not explained by the short one.</p></li>
+</ul>
+<p>The bias bound is</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>|\theta_s - \theta| \le |\rho| \sqrt{cf_y \frac{cf_d}{1 - cf_d}} \sqrt{\sigma^2 \nu^2}.
+</pre></div>
+</div>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.shared.sensitivity_params.resolve_strength_aliases" title="causalis.shared.sensitivity_params.resolve_strength_aliases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_strength_aliases</span></code></a></p></td>
+<td><p>Resolve <code class="docutils literal notranslate"><span class="pre">cf_y</span></code>/<code class="docutils literal notranslate"><span class="pre">cf_d</span></code> from the deprecated <code class="docutils literal notranslate"><span class="pre">r2_y</span></code>/<code class="docutils literal notranslate"><span class="pre">r2_d</span></code> aliases.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.shared.sensitivity_params.bias_factor" title="causalis.shared.sensitivity_params.bias_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bias_factor</span></code></a></p></td>
+<td><p>Return <code class="docutils literal notranslate"><span class="pre">sqrt(cf_y</span> <span class="pre">*</span> <span class="pre">cf_d</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">cf_d))</span></code> after validating both lie in [0, 1).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.shared.sensitivity_params.robustness_value" title="causalis.shared.sensitivity_params.robustness_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">robustness_value</span></code></a></p></td>
+<td><p>Robustness value: the <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">cf_y</span> <span class="pre">=</span> <span class="pre">cf_d</span></code> at which the bound reaches <code class="docutils literal notranslate"><span class="pre">delta</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.shared.sensitivity_params.__all__" title="causalis.shared.sensitivity_params.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.shared.sensitivity_params.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.shared.sensitivity_params.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.shared.sensitivity_params.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘resolve_strength_aliases’, ‘bias_factor’, ‘robustness_value’]</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.shared.sensitivity_params.resolve_strength_aliases">
+<span class="sig-prename descclassname"><span class="pre">causalis.shared.sensitivity_params.</span></span><span class="sig-name descname"><span class="pre">resolve_strength_aliases</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.shared.sensitivity_params.resolve_strength_aliases" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve <code class="docutils literal notranslate"><span class="pre">cf_y</span></code>/<code class="docutils literal notranslate"><span class="pre">cf_d</span></code> from the deprecated <code class="docutils literal notranslate"><span class="pre">r2_y</span></code>/<code class="docutils literal notranslate"><span class="pre">r2_d</span></code> aliases.</p>
+<p>Aliases are mapped one-to-one (no odds conversion). Passing both a name and
+its alias raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.shared.sensitivity_params.bias_factor">
+<span class="sig-prename descclassname"><span class="pre">causalis.shared.sensitivity_params.</span></span><span class="sig-name descname"><span class="pre">bias_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#causalis.shared.sensitivity_params.bias_factor" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">sqrt(cf_y</span> <span class="pre">*</span> <span class="pre">cf_d</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">cf_d))</span></code> after validating both lie in [0, 1).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.shared.sensitivity_params.robustness_value">
+<span class="sig-prename descclassname"><span class="pre">causalis.shared.sensitivity_params.</span></span><span class="sig-name descname"><span class="pre">robustness_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#causalis.shared.sensitivity_params.robustness_value" title="Link to this definition">¶</a></dt>
+<dd><p>Robustness value: the <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">cf_y</span> <span class="pre">=</span> <span class="pre">cf_d</span></code> at which the bound reaches <code class="docutils literal notranslate"><span class="pre">delta</span></code>.</p>
+<p>Solves <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">*</span> <span class="pre">v</span> <span class="pre">/</span> <span class="pre">sqrt(1</span> <span class="pre">-</span> <span class="pre">v)</span> <span class="pre">=</span> <span class="pre">delta</span></code> with <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">=</span> <span class="pre">|rho|</span> <span class="pre">*</span> <span class="pre">sqrt(sigma2</span> <span class="pre">*</span> <span class="pre">nu2)</span></code>,
+i.e. <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">(-D^2</span> <span class="pre">+</span> <span class="pre">sqrt(D^4</span> <span class="pre">+</span> <span class="pre">4</span> <span class="pre">D^2))</span> <span class="pre">/</span> <span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">=</span> <span class="pre">delta</span> <span class="pre">/</span> <span class="pre">scale</span></code>.
+Uses a rationalized form to avoid cancellation and overflow. Returns 0
+where <code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">==</span> <span class="pre">0</span></code> and NaN for non-finite inputs or unusable scales.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.shared.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.shared</span></code></a><ul>
+      <li>Previous: <a href="causalis.shared.confounders_balance.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.shared.confounders_balance</span></code></a></li>
+      <li>Next: <a href="causalis.shared.outcome_plots.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.shared.outcome_plots</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.shared.sensitivity_params.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.organic_activation.views &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.multicausaldata" href="causalis.dgp.multicausaldata.html" />
+    <link rel="prev" title="causalis.dgp.organic_activation.base" href="causalis.dgp.organic_activation.base.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.organic_activation.views">
+<span id="causalis-dgp-organic-activation-views"></span><h1><a class="reference internal" href="#module-causalis.dgp.organic_activation.views" title="causalis.dgp.organic_activation.views"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.views</span></code></a><a class="headerlink" href="#module-causalis.dgp.organic_activation.views" title="Link to this heading">¶</a></h1>
+<p>Analysis views for the organic activation panel.</p>
+<p>All decisions happen at the beginning of a month. A client entering at <code class="docutils literal notranslate"><span class="pre">g-1</span></code>
+therefore has one complete baseline month and is eligible for activation at
+<code class="docutils literal notranslate"><span class="pre">g</span></code>. Helpers never change the source panel or use future treatment labels as
+model features.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.make_did_pair" title="causalis.dgp.organic_activation.views.make_did_pair"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_did_pair</span></code></a></p></td>
+<td><p>Return monthly-outcome pairs for an <code class="docutils literal notranslate"><span class="pre">ATT(g,t)</span></code> comparison.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.make_dml_view" title="causalis.dgp.organic_activation.views.make_dml_view"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_dml_view</span></code></a></p></td>
+<td><p>Return a baseline risk-set sample for ATT IRM/unconfoundedness.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.make_ipcw_view" title="causalis.dgp.organic_activation.views.make_ipcw_view"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_ipcw_view</span></code></a></p></td>
+<td><p>Return fixed-horizon trial rows with artificial-censoring indicators.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.STATIC_FEATURES" title="causalis.dgp.organic_activation.views.STATIC_FEATURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STATIC_FEATURES</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.DID_FEATURES" title="causalis.dgp.organic_activation.views.DID_FEATURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DID_FEATURES</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.DML_FEATURES" title="causalis.dgp.organic_activation.views.DML_FEATURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DML_FEATURES</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES" title="causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IPCW_BASELINE_FEATURES</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES" title="causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IPCW_CENSOR_FEATURES</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.views.__all__" title="causalis.dgp.organic_activation.views.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.STATIC_FEATURES">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">STATIC_FEATURES</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.STATIC_FEATURES" title="Link to this definition">¶</a></dt>
+<dd><p>(‘x_income’, ‘x_salary’, ‘x_segment’, ‘x_digital’, ‘x_noise_1’, ‘x_noise_2’)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.DID_FEATURES">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">DID_FEATURES</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.DID_FEATURES" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.DML_FEATURES">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">DML_FEATURES</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.DML_FEATURES" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">IPCW_BASELINE_FEATURES</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES" title="Link to this definition">¶</a></dt>
+<dd><p>‘tuple(…)’</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">IPCW_CENSOR_FEATURES</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.make_did_pair">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">make_did_pair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.make_did_pair" title="Link to this definition">¶</a></dt>
+<dd><p>Return monthly-outcome pairs for an <code class="docutils literal notranslate"><span class="pre">ATT(g,t)</span></code> comparison.</p>
+<p>The baseline outcome is measured at <code class="docutils literal notranslate"><span class="pre">g-1</span></code>. Both groups must be eligible
+immediately before the decision at <code class="docutils literal notranslate"><span class="pre">g</span></code>; controls remain untreated through
+<code class="docutils literal notranslate"><span class="pre">t</span></code>. The static conditioning set deliberately excludes noisy outcome lags
+and dynamic state, preserving the stated parallel-trends guarantee in the
+latent-level scenario. The oracle benchmark is <code class="docutils literal notranslate"><span class="pre">ATT_no_activation</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.make_dml_view">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">make_dml_view</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.make_dml_view" title="Link to this definition">¶</a></dt>
+<dd><p>Return a baseline risk-set sample for ATT IRM/unconfoundedness.</p>
+<p>Features are measured before the decision at <code class="docutils literal notranslate"><span class="pre">g</span></code>. Controls who activate
+later retain <code class="docutils literal notranslate"><span class="pre">d=0</span></code> and their actual horizon outcomes, so the benchmark is
+<code class="docutils literal notranslate"><span class="pre">ATT_defer_natural</span></code>. A complete administrative horizon is required.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.make_ipcw_view">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">make_ipcw_view</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.make_ipcw_view" title="Link to this definition">¶</a></dt>
+<dd><p>Return fixed-horizon trial rows with artificial-censoring indicators.</p>
+<p>The event row remains available for fitting the censoring hazard, but its
+outcome and all later outcomes are unusable for a baseline control. Always
+filter outcomes by <code class="docutils literal notranslate"><span class="pre">outcome_usable</span></code> and train the censoring model only on
+<code class="docutils literal notranslate"><span class="pre">at_risk_of_censoring</span></code> rows. At baseline, assignment propensity is handled
+separately: the censoring-survival product begins at <code class="docutils literal notranslate"><span class="pre">g+1</span></code>. When combining
+trials, group cross-fitting and bootstrap by <code class="docutils literal notranslate"><span class="pre">client_id</span></code>.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.views.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.views.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.views.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘STATIC_FEATURES’, ‘DID_FEATURES’, ‘DML_FEATURES’, ‘IPCW_BASELINE_FEATURES’, ‘IPCW_CENSOR_FEATURES’…</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.organic_activation.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.organic_activation.base.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.base</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.multicausaldata.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.organic_activation.views.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

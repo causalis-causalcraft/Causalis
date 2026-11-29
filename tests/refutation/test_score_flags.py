@@ -54,4 +54,5 @@ def test_score_diagnostics_flag_keys_are_present():
     assert "ortho_max_|t|_g1" in flags
     assert "ortho_max_|t|_g0" in flags
     assert "ortho_max_|t|_m" in flags
-    assert "oos_moment" in flags
+    assert "oos_moment" not in flags
+    assert "max_shift" not in flags

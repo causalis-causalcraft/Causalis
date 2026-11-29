@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.dgp._coverage_population`
+
+```{py:module} causalis.dgp._coverage_population
+```
+
+```{autodoc2-docstring} causalis.dgp._coverage_population
+:allowtitles:
+```

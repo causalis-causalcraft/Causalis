@@ -1,6 +1,23 @@
 import numpy as np
+import pytest
 
 from causalis.dgp import CausalDatasetGenerator
+from causalis.dgp.causaldata import MultiCausalDatasetGenerator
+
+
+@pytest.mark.parametrize("generator", [CausalDatasetGenerator, MultiCausalDatasetGenerator])
+def test_categorical_copula_uses_each_margins_own_rank(generator):
+    categories = [
+        {"name": name, "dist": "categorical", "categories": [0, 1]} for name in ("a", "b")
+    ]
+    uniforms = [{"name": name, "dist": "uniform"} for name in ("a", "b")]
+
+    def draw(specs):
+        return generator(confounder_specs=specs, use_copula=True, seed=17).generate(128)
+
+    actual, reference = draw(categories), draw(uniforms)
+    for name in ("a", "b"):
+        np.testing.assert_array_equal(actual[f"{name}_1"], reference[name] >= 0.5)
 
 
 def test_copula_respects_corr_for_normals():
@@ -21,6 +38,22 @@ def test_copula_respects_corr_for_normals():
     df = gen.generate(20000)
     r = np.corrcoef(df["a"].to_numpy(), df["b"].to_numpy())[0, 1]
     assert abs(r - 0.7) < 0.05
+
+
+@pytest.mark.parametrize("rho", [-0.8, 0.8])
+def test_copula_bernoulli_preserves_latent_order(rho):
+    corr = np.array([[1.0, rho], [rho, 1.0]])
+    normal = {"name": "z", "dist": "normal"}
+
+    def draw(margin):
+        return CausalDatasetGenerator(
+            confounder_specs=[normal, margin], use_copula=True, copula_corr=corr, seed=42
+        ).generate(5000)
+
+    binary = draw({"name": "b", "dist": "bernoulli", "p": 0.3})
+    categorical = draw({"name": "b", "dist": "categorical", "categories": [0, 1], "probs": [0.7, 0.3]})
+    np.testing.assert_array_equal(binary["b"], categorical["b_1"])
+    assert np.sign(binary["z"].corr(binary["b"])) == np.sign(rho)
 
 
 def test_copula_mixed_types_shapes_and_names():

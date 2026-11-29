@@ -1,0 +1,31 @@
+# {py:mod}`causalis.dgp.causaldata.rich`
+
+```{py:module} causalis.dgp.causaldata.rich
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.rich
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`generate_obs_hte_26_rich <causalis.dgp.causaldata.rich.generate_obs_hte_26_rich>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.rich.generate_obs_hte_26_rich
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} generate_obs_hte_26_rich(n: int = 100000, seed: int = 42, include_oracle: bool = True, return_causal_data: bool = True, *, treatment_intercept: float | None = None) -> typing.Union[pandas.DataFrame, causalis.data_contracts.causaldata.CausalData]
+:canonical: causalis.dgp.causaldata.rich.generate_obs_hte_26_rich
+
+```{autodoc2-docstring} causalis.dgp.causaldata.rich.generate_obs_hte_26_rich
+```
+````

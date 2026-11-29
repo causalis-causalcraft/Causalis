@@ -14,8 +14,8 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="causalis.dgp.multicausaldata" href="causalis.dgp.multicausaldata.html" />
-    <link rel="prev" title="causalis.dgp.causaldata.functional" href="causalis.dgp.causaldata.functional.html" />
+    <link rel="next" title="causalis.dgp.causaldata.multi_base" href="causalis.dgp.causaldata.multi_base.html" />
+    <link rel="prev" title="causalis.dgp.causaldata.multi_functional" href="causalis.dgp.causaldata.multi_functional.html" />
    
   <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
   
@@ -88,7 +88,8 @@ treatment prevalence, noise, and (optionally) heterogeneous treatment effects.</
 <dl class="py class">
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.base.</span></span><span class="sig-name descname"><span class="pre">CausalDatasetGenerator</span></span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator" title="Link to this definition">¶</a></dt>
-<dd><p>Generate synthetic causal inference datasets with controllable confounding,
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">causalis.dgp.causaldata._structural._StructuralGenerator</span></code></p>
+<p>Generate synthetic causal inference datasets with controllable confounding,
 treatment prevalence, noise, and (optionally) heterogeneous treatment effects.</p>
 <p><strong>Data model (high level)</strong></p>
 <ul class="simple">
@@ -105,7 +106,9 @@ outcome_type = “poisson”:
 log E[Y|T,X,U]     = alpha_y + f_y(X) + u_strength_y * U + T * tau(X)
 outcome_type = “gamma”:
 log E[Y|T,X,U]     = alpha_y + f_y(X) + u_strength_y * U + T * tau(X)
-where f_y(X) = X &#64; beta_y + g_y(X), and tau(X) is either constant <code class="docutils literal notranslate"><span class="pre">theta</span></code> or a user function.</p></li>
+where f_y(X) = X &#64; beta_y + g_y(X), and tau(X) is either constant <code class="docutils literal notranslate"><span class="pre">theta</span></code> or a user function.
+Exponential links clip the log mean to [-20, 20] before exponentiation.
+Oracle means apply the same clipping inside the expectation over U.</p></li>
 </ul>
 <p><strong>Returned columns</strong></p>
 <ul class="simple">
@@ -115,8 +118,8 @@ where f_y(X) = X &#64; beta_y + g_y(X), and tau(X) is either constant <code clas
 <li><p>m: true propensity P(T=1 | X) marginalized over U</p></li>
 <li><p>m_obs: realized propensity P(T=1 | X, U)</p></li>
 <li><p>tau_link: tau(X) on the structural (link) scale</p></li>
-<li><p>g0: E[Y | X, T=0] on the natural outcome scale marginalized over U .,9</p></li>
-<li><p>g1: E[Y | X, T=1] on the natural outcome scale marginalized over U</p></li>
+<li><p>g0: E[Y(0) | X] on the natural outcome scale marginalized over U</p></li>
+<li><p>g1: E[Y(1) | X] on the natural outcome scale marginalized over U</p></li>
 <li><p>cate: g1 - g0 (conditional average treatment effect on the natural outcome scale)</p></li>
 </ul>
 <p>Notes on effect scale:</p>
@@ -151,13 +154,15 @@ Schema for generating confounders. See <code class="docutils literal notranslate
 k : int, default=5
 Number of confounders when <code class="docutils literal notranslate"><span class="pre">confounder_specs</span></code> is None. Defaults to independent N(0,1).
 x_sampler : callable, optional
-Custom sampler (n, k, seed) -&gt; X ndarray of shape (n,k). Overrides <code class="docutils literal notranslate"><span class="pre">confounder_specs</span></code>.
+Custom sampler (n, k, seed) -&gt; X ndarray of shape (n,k). Each draw
+receives a fresh, reproducible seed independent of the structural noise.
 use_copula : bool, default=False
 If True and <code class="docutils literal notranslate"><span class="pre">confounder_specs</span></code> provided, use Gaussian copula for X.
 copula_corr : array-like, optional
 Correlation matrix for copula.
 target_d_rate : float, optional
-Target treatment prevalence (propensity mean). Calibrates <code class="docutils literal notranslate"><span class="pre">alpha_d</span></code>.
+Target mean of P(D=1 | X) over the sampled covariates. Calibrating
+<code class="docutils literal notranslate"><span class="pre">alpha_d</span></code> integrates over the distribution of the latent confounder.
 u_strength_d : float, default=0.0
 Strength of the unobserved confounder U in treatment assignment.
 u_strength_y : float, default=0.0
@@ -387,6 +392,12 @@ True</p>
 <dd><p>‘field(…)’</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator.confounder_names_">
+<span class="sig-name descname"><span class="pre">confounder_names_</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.confounder_names_" title="Link to this definition">¶</a></dt>
+<dd><p>‘field(…)’</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator.__post_init__">
 <span class="sig-name descname"><span class="pre">__post_init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.__post_init__" title="Link to this definition">¶</a></dt>
@@ -394,30 +405,15 @@ True</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator.generate">
-<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.generate" title="Link to this definition">¶</a></dt>
-<dd><p>Draw a synthetic dataset of size <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
-<p class="rubric" id="id7">Parameters</p>
-<p>n : int
-Number of samples to generate.
-U : numpy.ndarray, optional
-Unobserved confounder. If None, generated from N(0,1).</p>
-<p class="rubric" id="returns">Returns</p>
-<p>pandas.DataFrame
-The generated dataset with outcome ‘y’, treatment ‘d’, confounders,
-and oracle ground-truth columns.</p>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator.to_causal_data">
-<span class="sig-name descname"><span class="pre">to_causal_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">causalis.dgp.causaldata.CausalData</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.to_causal_data" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">to_causal_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.causaldata.html#causalis.data_contracts.causaldata.CausalData" title="causalis.data_contracts.causaldata.CausalData"><span class="pre">causalis.data_contracts.causaldata.CausalData</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.to_causal_data" title="Link to this definition">¶</a></dt>
 <dd><p>Generate a dataset and convert it to a CausalData object.</p>
-<p class="rubric" id="id8">Parameters</p>
+<p class="rubric" id="id7">Parameters</p>
 <p>n : int
 Number of samples to generate.
 confounders : str or list of str, optional
 List of confounder column names to include. If None, automatically detects numeric confounders.</p>
-<p class="rubric" id="id9">Returns</p>
+<p class="rubric" id="returns">Returns</p>
 <p>CausalData
 A CausalData object containing the generated dataset.</p>
 </dd></dl>
@@ -426,12 +422,13 @@ A CausalData object containing the generated dataset.</p>
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.base.CausalDatasetGenerator.oracle_nuisance">
 <span class="sig-name descname"><span class="pre">oracle_nuisance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_quad</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">21</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.dgp.causaldata.base.CausalDatasetGenerator.oracle_nuisance" title="Link to this definition">¶</a></dt>
 <dd><p>Return nuisance functions (m(x), g0(x), g1(x)) compatible with IRM.</p>
-<p class="rubric" id="id10">Parameters</p>
+<p class="rubric" id="id8">Parameters</p>
 <p>num_quad : int, default=21
-Number of quadrature points for marginalizing over U.</p>
-<p class="rubric" id="id11">Returns</p>
-<p>dict
-Dictionary of callables mapping X to nuisance values.</p>
+Starting quadrature order for marginalizing over U. The integrator
+refines this order and checks convergence for nonlinear links.</p>
+<p class="rubric" id="id9">Returns</p>
+<p>tuple of callables
+The propensity, control mean, and treated mean for one covariate row.</p>
 </dd></dl>
 
 </dd></dl>
@@ -481,8 +478,8 @@ Dictionary of callables mapping X to nuisance values.</p>
   <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
   <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
   <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
-      <li>Previous: <a href="causalis.dgp.causaldata.functional.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.functional</span></code></a></li>
-      <li>Next: <a href="causalis.dgp.multicausaldata.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata</span></code></a></li>
+      <li>Previous: <a href="causalis.dgp.causaldata.multi_functional.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_functional</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.multi_base.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_base</span></code></a></li>
   </ul></li>
   </ul></li>
   </ul></li>

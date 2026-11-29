@@ -123,7 +123,7 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 
 ````
 
-````{py:method} sensitivity_analysis(cf_y: typing.Optional[float] = None, r2_d: typing.Any = 0.0, rho: typing.Any = 1.0, H0: float = 0.0, alpha: float = 0.05, *, r2_y: typing.Optional[float] = None) -> causalis.scenarios.multi_unconfoundedness.model.MultiTreatmentIRM
+````{py:method} sensitivity_analysis(cf_y: typing.Optional[float] = None, cf_d: typing.Any = None, rho: typing.Any = 1.0, H0: float = 0.0, alpha: float = 0.05, *, r2_y: typing.Optional[float] = None, r2_d: typing.Any = None) -> causalis.scenarios.multi_unconfoundedness.model.MultiTreatmentIRM
 :canonical: causalis.scenarios.multi_unconfoundedness.model.MultiTreatmentIRM.sensitivity_analysis
 
 ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.model.MultiTreatmentIRM.sensitivity_analysis

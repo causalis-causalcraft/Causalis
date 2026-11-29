@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.organic_activation.base &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.organic_activation.views" href="causalis.dgp.organic_activation.views.html" />
+    <link rel="prev" title="causalis.dgp.organic_activation.diagnostics" href="causalis.dgp.organic_activation.diagnostics.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.organic_activation.base">
+<span id="causalis-dgp-organic-activation-base"></span><h1><a class="reference internal" href="#module-causalis.dgp.organic_activation.base" title="causalis.dgp.organic_activation.base"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.base</span></code></a><a class="headerlink" href="#module-causalis.dgp.organic_activation.base" title="Link to this heading">¶</a></h1>
+<p>Structural organic-activation panel DGP with shared-innovation oracle regimes.</p>
+<p>Treatment changes only outcomes. Independent, time-specific activation uniforms
+are shared across interventions, allowing exact replay of a skipped decision.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig" title="causalis.dgp.organic_activation.base.OrganicActivationConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OrganicActivationConfig</span></code></a></p></td>
+<td><p>Panel dimensions, distributions and structural coefficients.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.OrganicActivationGenerator" title="causalis.dgp.organic_activation.base.OrganicActivationGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OrganicActivationGenerator</span></code></a></p></td>
+<td><p>Generate one organic-activation scenario and two distinct oracle ATTs.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.replay_activation" title="causalis.dgp.organic_activation.base.replay_activation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">replay_activation</span></code></a></p></td>
+<td><p>Replay first activations; <code class="docutils literal notranslate"><span class="pre">-1</span></code> denotes no activation by panel end.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.generate_organic_activation_data" title="causalis.dgp.organic_activation.base.generate_organic_activation_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_organic_activation_data</span></code></a></p></td>
+<td><p>Generate a long bank-client panel, isolated oracle and design metadata.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.SCENARIOS" title="causalis.dgp.organic_activation.base.SCENARIOS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SCENARIOS</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.organic_activation.base.generate_data" title="causalis.dgp.organic_activation.base.generate_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_data</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.SCENARIOS">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">SCENARIOS</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.SCENARIOS" title="Link to this definition">¶</a></dt>
+<dd><p>(‘baseline’, ‘latent_level_confounding’, ‘observed_timevarying_confounding’, ‘hidden_timevarying_con…</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">OrganicActivationConfig</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig" title="Link to this definition">¶</a></dt>
+<dd><p>Panel dimensions, distributions and structural coefficients.</p>
+<p><code class="docutils literal notranslate"><span class="pre">main_cohorts</span></code> must have complete administrative follow-up. Coefficients
+for latent/observed confounding are enabled only in their named scenario;
+<code class="docutils literal notranslate"><span class="pre">null_effect</span></code> always disables the complete treatment-effect function.
+Currency coefficients are in rubles. State innovations are Gaussian and
+outcome innovations mix standardized Student-t and centered lognormal noise.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.n_clients">
+<span class="sig-name descname"><span class="pre">n_clients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.n_clients" title="Link to this definition">¶</a></dt>
+<dd><p>50000</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.n_periods">
+<span class="sig-name descname"><span class="pre">n_periods</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.n_periods" title="Link to this definition">¶</a></dt>
+<dd><p>24</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.horizon">
+<span class="sig-name descname"><span class="pre">horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.horizon" title="Link to this definition">¶</a></dt>
+<dd><p>6</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.scenario">
+<span class="sig-name descname"><span class="pre">scenario</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.scenario" title="Link to this definition">¶</a></dt>
+<dd><p>‘baseline’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.seed" title="Link to this definition">¶</a></dt>
+<dd><p>42</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.entry_max">
+<span class="sig-name descname"><span class="pre">entry_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.entry_max" title="Link to this definition">¶</a></dt>
+<dd><p>9</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.main_cohorts">
+<span class="sig-name descname"><span class="pre">main_cohorts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.main_cohorts" title="Link to this definition">¶</a></dt>
+<dd><p>‘tuple(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.calendar_start">
+<span class="sig-name descname"><span class="pre">calendar_start</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.calendar_start" title="Link to this definition">¶</a></dt>
+<dd><p>‘2024-01’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_mean">
+<span class="sig-name descname"><span class="pre">income_log_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_mean" title="Link to this definition">¶</a></dt>
+<dd><p>‘float(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_std">
+<span class="sig-name descname"><span class="pre">income_log_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_std" title="Link to this definition">¶</a></dt>
+<dd><p>0.6</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.salary_probability">
+<span class="sig-name descname"><span class="pre">salary_probability</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.salary_probability" title="Link to this definition">¶</a></dt>
+<dd><p>0.55</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.segment_probabilities">
+<span class="sig-name descname"><span class="pre">segment_probabilities</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.segment_probabilities" title="Link to this definition">¶</a></dt>
+<dd><p>(0.55, 0.3, 0.15)</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_alpha">
+<span class="sig-name descname"><span class="pre">digital_alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_alpha" title="Link to this definition">¶</a></dt>
+<dd><p>2.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_beta">
+<span class="sig-name descname"><span class="pre">digital_beta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_beta" title="Link to this definition">¶</a></dt>
+<dd><p>2.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.state_rho">
+<span class="sig-name descname"><span class="pre">state_rho</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.state_rho" title="Link to this definition">¶</a></dt>
+<dd><p>0.65</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.state_innovation_std">
+<span class="sig-name descname"><span class="pre">state_innovation_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.state_innovation_std" title="Link to this definition">¶</a></dt>
+<dd><p>0.7</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.state_income">
+<span class="sig-name descname"><span class="pre">state_income</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.state_income" title="Link to this definition">¶</a></dt>
+<dd><p>0.35</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.state_salary">
+<span class="sig-name descname"><span class="pre">state_salary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.state_salary" title="Link to this definition">¶</a></dt>
+<dd><p>0.25</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.state_digital">
+<span class="sig-name descname"><span class="pre">state_digital</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.state_digital" title="Link to this definition">¶</a></dt>
+<dd><p>0.6</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.latent_level_std">
+<span class="sig-name descname"><span class="pre">latent_level_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.latent_level_std" title="Link to this definition">¶</a></dt>
+<dd><p>250.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_rho">
+<span class="sig-name descname"><span class="pre">hidden_rho</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_rho" title="Link to this definition">¶</a></dt>
+<dd><p>0.55</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_innovation_std">
+<span class="sig-name descname"><span class="pre">hidden_innovation_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_innovation_std" title="Link to this definition">¶</a></dt>
+<dd><p>1.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_intercept">
+<span class="sig-name descname"><span class="pre">hazard_intercept</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_intercept" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_tenure">
+<span class="sig-name descname"><span class="pre">hazard_tenure</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_tenure" title="Link to this definition">¶</a></dt>
+<dd><p>0.15</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_seasonality">
+<span class="sig-name descname"><span class="pre">hazard_seasonality</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_seasonality" title="Link to this definition">¶</a></dt>
+<dd><p>0.2</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_income">
+<span class="sig-name descname"><span class="pre">hazard_income</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_income" title="Link to this definition">¶</a></dt>
+<dd><p>0.55</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_salary">
+<span class="sig-name descname"><span class="pre">hazard_salary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_salary" title="Link to this definition">¶</a></dt>
+<dd><p>0.45</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_segment">
+<span class="sig-name descname"><span class="pre">hazard_segment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_segment" title="Link to this definition">¶</a></dt>
+<dd><p>0.25</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_digital">
+<span class="sig-name descname"><span class="pre">hazard_digital</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_digital" title="Link to this definition">¶</a></dt>
+<dd><p>1.1</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_interaction">
+<span class="sig-name descname"><span class="pre">hazard_interaction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_interaction" title="Link to this definition">¶</a></dt>
+<dd><p>0.35</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_score_bound">
+<span class="sig-name descname"><span class="pre">hazard_score_bound</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_score_bound" title="Link to this definition">¶</a></dt>
+<dd><p>2.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_latent">
+<span class="sig-name descname"><span class="pre">hazard_latent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_latent" title="Link to this definition">¶</a></dt>
+<dd><p>0.9</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_observed_state">
+<span class="sig-name descname"><span class="pre">hazard_observed_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_observed_state" title="Link to this definition">¶</a></dt>
+<dd><p>0.8</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_hidden_state">
+<span class="sig-name descname"><span class="pre">hazard_hidden_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_hidden_state" title="Link to this definition">¶</a></dt>
+<dd><p>0.9</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.weak_overlap_strength">
+<span class="sig-name descname"><span class="pre">weak_overlap_strength</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.weak_overlap_strength" title="Link to this definition">¶</a></dt>
+<dd><p>10.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_intercept">
+<span class="sig-name descname"><span class="pre">outcome_intercept</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_intercept" title="Link to this definition">¶</a></dt>
+<dd><p>300.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_income">
+<span class="sig-name descname"><span class="pre">outcome_income</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_income" title="Link to this definition">¶</a></dt>
+<dd><p>200.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_salary">
+<span class="sig-name descname"><span class="pre">outcome_salary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_salary" title="Link to this definition">¶</a></dt>
+<dd><p>130.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_segment">
+<span class="sig-name descname"><span class="pre">outcome_segment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_segment" title="Link to this definition">¶</a></dt>
+<dd><p>90.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_digital">
+<span class="sig-name descname"><span class="pre">outcome_digital</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_digital" title="Link to this definition">¶</a></dt>
+<dd><p>80.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_interaction">
+<span class="sig-name descname"><span class="pre">outcome_interaction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_interaction" title="Link to this definition">¶</a></dt>
+<dd><p>100.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_tenure">
+<span class="sig-name descname"><span class="pre">outcome_tenure</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_tenure" title="Link to this definition">¶</a></dt>
+<dd><p>60.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonality">
+<span class="sig-name descname"><span class="pre">outcome_seasonality</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonality" title="Link to this definition">¶</a></dt>
+<dd><p>100.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonal_harmonic">
+<span class="sig-name descname"><span class="pre">outcome_seasonal_harmonic</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonal_harmonic" title="Link to this definition">¶</a></dt>
+<dd><p>0.5</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_covariate_trend">
+<span class="sig-name descname"><span class="pre">outcome_covariate_trend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_covariate_trend" title="Link to this definition">¶</a></dt>
+<dd><p>6.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_income">
+<span class="sig-name descname"><span class="pre">outcome_trend_income</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_income" title="Link to this definition">¶</a></dt>
+<dd><p>0.6</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_salary">
+<span class="sig-name descname"><span class="pre">outcome_trend_salary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_salary" title="Link to this definition">¶</a></dt>
+<dd><p>1.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_segment">
+<span class="sig-name descname"><span class="pre">outcome_trend_segment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_segment" title="Link to this definition">¶</a></dt>
+<dd><p>0.2</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_observed_state">
+<span class="sig-name descname"><span class="pre">outcome_observed_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_observed_state" title="Link to this definition">¶</a></dt>
+<dd><p>160.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_hidden_state">
+<span class="sig-name descname"><span class="pre">outcome_hidden_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_hidden_state" title="Link to this definition">¶</a></dt>
+<dd><p>180.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_std">
+<span class="sig-name descname"><span class="pre">outcome_noise_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_std" title="Link to this definition">¶</a></dt>
+<dd><p>260.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_df">
+<span class="sig-name descname"><span class="pre">outcome_noise_df</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_df" title="Link to this definition">¶</a></dt>
+<dd><p>5.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_scale">
+<span class="sig-name descname"><span class="pre">outcome_asymmetry_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_scale" title="Link to this definition">¶</a></dt>
+<dd><p>60.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_sigma">
+<span class="sig-name descname"><span class="pre">outcome_asymmetry_sigma</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_sigma" title="Link to this definition">¶</a></dt>
+<dd><p>0.6</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_base">
+<span class="sig-name descname"><span class="pre">effect_base</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_base" title="Link to this definition">¶</a></dt>
+<dd><p>220.0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_income">
+<span class="sig-name descname"><span class="pre">effect_income</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_income" title="Link to this definition">¶</a></dt>
+<dd><p>0.25</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_salary">
+<span class="sig-name descname"><span class="pre">effect_salary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_salary" title="Link to this definition">¶</a></dt>
+<dd><p>0.2</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_digital">
+<span class="sig-name descname"><span class="pre">effect_digital</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_digital" title="Link to this definition">¶</a></dt>
+<dd><p>0.25</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_ramp">
+<span class="sig-name descname"><span class="pre">effect_ramp</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_ramp" title="Link to this definition">¶</a></dt>
+<dd><p>2.5</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_slope">
+<span class="sig-name descname"><span class="pre">effect_slope</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_slope" title="Link to this definition">¶</a></dt>
+<dd><p>0.02</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationConfig.__post_init__">
+<span class="sig-name descname"><span class="pre">__post_init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig.__post_init__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.replay_activation">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">replay_activation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exogenous</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig" title="causalis.dgp.organic_activation.base.OrganicActivationConfig"><span class="pre">causalis.dgp.organic_activation.base.OrganicActivationConfig</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_start_period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">never_activate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.replay_activation" title="Link to this definition">¶</a></dt>
+<dd><p>Replay first activations; <code class="docutils literal notranslate"><span class="pre">-1</span></code> denotes no activation by panel end.</p>
+<p>This low-level oracle utility operates on the whole simulated population.
+A forced start overrides the decision in that month for still-eligible
+clients; earlier natural activations are retained.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationGenerator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">OrganicActivationGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#causalis.dgp.organic_activation.base.OrganicActivationConfig" title="causalis.dgp.organic_activation.base.OrganicActivationConfig"><span class="pre">causalis.dgp.organic_activation.base.OrganicActivationConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationGenerator" title="Link to this definition">¶</a></dt>
+<dd><p>Generate one organic-activation scenario and two distinct oracle ATTs.</p>
+<p class="rubric">Initialization</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.OrganicActivationGenerator.generate">
+<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.OrganicActivationGenerator.generate" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.generate_organic_activation_data">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">generate_organic_activation_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_clients</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_periods</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'baseline'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">dgp_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.generate_organic_activation_data" title="Link to this definition">¶</a></dt>
+<dd><p>Generate a long bank-client panel, isolated oracle and design metadata.</p>
+<p class="rubric" id="id1">Parameters</p>
+<p>n_clients, n_periods, horizon : int
+Client count, calendar months and complete ATT follow-up length.
+scenario : str
+One of baseline, latent_level_confounding,
+observed_timevarying_confounding, hidden_timevarying_confounding,
+null_effect or weak_overlap. Only one panel is generated per call.
+seed : int or None
+Seed for independent exogenous random streams.
+**dgp_params
+Additional :class:<code class="docutils literal notranslate"><span class="pre">OrganicActivationConfig</span></code> fields, including
+<code class="docutils literal notranslate"><span class="pre">main_cohorts</span></code>, <code class="docutils literal notranslate"><span class="pre">entry_max</span></code> and all structural coefficients.</p>
+<p class="rubric" id="id2">Returns</p>
+<p>df : pandas.DataFrame
+Observed client-month panel with monthly and cumulative ruble LTV.
+oracle : dict
+Exogenous arrays indexed [client_id, period], prospective hazards,
+latent variables, potential outcomes, skipped activation dates and
+individual/cohort/aggregate effects for both benchmark estimands.
+<code class="docutils literal notranslate"><span class="pre">potential_outcomes</span></code> is aligned with the returned panel’s row order.
+metadata : dict
+Configuration, model-feature allowlists, scenario assumptions and
+fixed cohort-size weights. Oracle data must never enter model features.</p>
+<p class="rubric" id="id3">Notes</p>
+<p>DML with naturally activating controls targets ATT_defer_natural. Monthly
+staggered DiD and baseline-adjusted IPCW target ATT_no_activation under
+their respective identification conditions. No estimators or weights are
+fitted, and no files are saved. Empty random cohorts are not resampled.</p>
+<p class="rubric" id="id4">Examples</p>
+<blockquote>
+<div><blockquote>
+<div><blockquote>
+<div><p>df, oracle, metadata = generate_organic_activation_data(n_clients=100)
+df[[‘client_id’, ‘period’]].duplicated().any()
+False</p>
+</div></blockquote>
+</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.organic_activation.base.generate_data">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.organic_activation.base.</span></span><span class="sig-name descname"><span class="pre">generate_data</span></span><a class="headerlink" href="#causalis.dgp.organic_activation.base.generate_data" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.organic_activation.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.organic_activation.diagnostics.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.diagnostics</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.organic_activation.views.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.views</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.organic_activation.base.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -15,6 +15,7 @@
 
 causalis.dgp.panel_data_scm
 causalis.dgp.causaldata
+causalis.dgp.organic_activation
 causalis.dgp.multicausaldata
 causalis.dgp.panel_data_did
 causalis.dgp.causaldata_instrumental
@@ -49,7 +50,7 @@ causalis.dgp.base
 ````{py:data} __all__
 :canonical: causalis.dgp.__all__
 :value: >
-   ['generate_rct_causal_data', 'CausalDatasetGenerator', 'generate_rct', 'generate_classic_rct', 'clas...
+   ['generate_organic_activation_data', 'generate_rct_causal_data', 'CausalDatasetGenerator', 'generate...
 
 ```{autodoc2-docstring} causalis.dgp.__all__
 ```

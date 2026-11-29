@@ -189,7 +189,7 @@
 ```
 ````
 
-````{py:function} add_preperiod_covariate(df: pandas.DataFrame, y_col: str, d_col: str, pre_name: str, base_builder: typing.Callable[[pandas.DataFrame], numpy.ndarray], spec: causalis.dgp.causaldata.preperiod.PreCorrSpec, rng: numpy.random.Generator, mask: typing.Optional[numpy.ndarray] = None) -> pandas.DataFrame
+````{py:function} add_preperiod_covariate(df: pandas.DataFrame, y_col: str, d_col: str, pre_name: str, base_builder: typing.Callable[[pandas.DataFrame], numpy.ndarray], spec: causalis.dgp.causaldata.preperiod.PreCorrSpec, rng: numpy.random.Generator, mask: typing.Optional[numpy.ndarray] = None, *, calibration: typing.Optional[tuple[numpy.ndarray, numpy.ndarray]] = None, calibration_rng: typing.Optional[numpy.random.Generator] = None) -> pandas.DataFrame
 :canonical: causalis.dgp.causaldata.preperiod.add_preperiod_covariate
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.preperiod.add_preperiod_covariate

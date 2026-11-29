@@ -13,9 +13,21 @@
 :titlesonly:
 :maxdepth: 1
 
+causalis.dgp.causaldata.multi_coverage
+causalis.dgp.causaldata.multi_observational
 causalis.dgp.causaldata.preperiod
+causalis.dgp.causaldata.cuped
+causalis.dgp.causaldata.coverage
+causalis.dgp.causaldata.rich
 causalis.dgp.causaldata.functional
+causalis.dgp.causaldata.sampling
+causalis.dgp.causaldata.clustered
+causalis.dgp.causaldata.observational
+causalis.dgp.causaldata.classic_rct
+causalis.dgp.causaldata.cx
+causalis.dgp.causaldata.multi_functional
 causalis.dgp.causaldata.base
+causalis.dgp.causaldata.multi_base
 ```
 
 ## Package Contents
@@ -37,7 +49,7 @@ causalis.dgp.causaldata.base
 ````{py:data} __all__
 :canonical: causalis.dgp.causaldata.__all__
 :value: >
-   ['CausalData', 'CausalDatasetGenerator', 'generate_rct', 'generate_classic_rct', 'classic_rct_gamma'...
+   ['CausalData', 'CausalDatasetGenerator', 'IRMCoverageSample', 'generate_irm_binary', 'generate_irm_c...
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.__all__
 ```

@@ -31,7 +31,6 @@ def test_score_flags_and_thresholds_present():
             "ortho_max_|t|_g1",
             "ortho_max_|t|_g0",
             "ortho_max_|t|_m",
-            "oos_moment",
         ]
     ).issubset(set(out["flags"]))
     assert set(
@@ -47,10 +46,10 @@ def test_summary_flags_align_with_report_flags():
 
     row_tail = summary.loc[summary["metric"] == "psi_p99_over_med"]
     row_kurt = summary.loc[summary["metric"] == "psi_kurtosis"]
-    row_oos = summary.loc[summary["metric"] == "oos_max_abs_t"]
+    row_shift = summary.loc[summary["metric"] == "max_shift"]
     assert not row_tail.empty
     assert not row_kurt.empty
-    assert not row_oos.empty
+    assert not row_shift.empty
     assert row_tail["flag"].iloc[0] == out["flags"]["psi_tail_ratio"]
     assert row_kurt["flag"].iloc[0] == out["flags"]["psi_kurtosis"]
-    assert row_oos["flag"].iloc[0] == out["flags"]["oos_moment"]
+    assert row_shift["flag"].iloc[0] == "NA"

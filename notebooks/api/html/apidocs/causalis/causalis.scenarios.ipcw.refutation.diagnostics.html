@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.scenarios.ipcw.refutation.diagnostics &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.scenarios.ipcw.refutation.diagnostic_plots" href="causalis.scenarios.ipcw.refutation.diagnostic_plots.html" />
+    <link rel="prev" title="causalis.scenarios.ipcw.refutation" href="causalis.scenarios.ipcw.refutation.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.scenarios.ipcw.refutation.diagnostics">
+<span id="causalis-scenarios-ipcw-refutation-diagnostics"></span><h1><a class="reference internal" href="#module-causalis.scenarios.ipcw.refutation.diagnostics" title="causalis.scenarios.ipcw.refutation.diagnostics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostics</span></code></a><a class="headerlink" href="#module-causalis.scenarios.ipcw.refutation.diagnostics" title="Link to this heading">¶</a></h1>
+<p>Support and weight diagnostics for fixed-horizon IPCW estimates.</p>
+<p>These checks describe observed support and fitted weights. They cannot verify
+baseline or sequential exchangeability, or establish population positivity.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table" title="causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ipcw_support_table</span></code></a></p></td>
+<td><p>Return monthly treated counts, censoring events and usable-control support.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table" title="causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ipcw_weight_summary_table</span></code></a></p></td>
+<td><p>Return monthly weight moments, control ESS, survival and clipping shares.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics" title="causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_ipcw_diagnostics</span></code></a></p></td>
+<td><p>Flag observed support and, after fitting, weight instability.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostics.</span></span><span class="sig-name descname"><span class="pre">ipcw_support_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="causalis.data_contracts.ipcw_data.html#causalis.data_contracts.ipcw_data.IPCWData" title="causalis.data_contracts.ipcw_data.IPCWData"><span class="pre">causalis.data_contracts.ipcw_data.IPCWData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.ipcw_estimate.html#causalis.data_contracts.ipcw_estimate.IPCWEstimate" title="causalis.data_contracts.ipcw_estimate.IPCWEstimate"><span class="pre">causalis.data_contracts.ipcw_estimate.IPCWEstimate</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table" title="Link to this definition">¶</a></dt>
+<dd><p>Return monthly treated counts, censoring events and usable-control support.</p>
+<p>Accepts a validated trial before fitting or an estimate retaining diagnostics.
+<code class="docutils literal notranslate"><span class="pre">retention_share</span></code> is the observed fraction of baseline controls whose
+outcomes remain usable, rather than a model-predicted survival probability.
+Returned tables are independent copies of stored diagnostic tables.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostics.</span></span><span class="sig-name descname"><span class="pre">ipcw_weight_summary_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="causalis.data_contracts.ipcw_estimate.html#causalis.data_contracts.ipcw_estimate.IPCWEstimate" title="causalis.data_contracts.ipcw_estimate.IPCWEstimate"><span class="pre">causalis.data_contracts.ipcw_estimate.IPCWEstimate</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table" title="Link to this definition">¶</a></dt>
+<dd><p>Return monthly weight moments, control ESS, survival and clipping shares.</p>
+<p>Weight moments and ESS use only controls with usable outcomes. Propensity
+clipping shares include both baseline groups; censoring clipping shares use
+only controls at risk in that month. An empty risk set has clipping share 0.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostics.</span></span><span class="sig-name descname"><span class="pre">run_ipcw_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="causalis.data_contracts.ipcw_data.html#causalis.data_contracts.ipcw_data.IPCWData" title="causalis.data_contracts.ipcw_data.IPCWData"><span class="pre">causalis.data_contracts.ipcw_data.IPCWData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.ipcw_estimate.html#causalis.data_contracts.ipcw_estimate.IPCWEstimate" title="causalis.data_contracts.ipcw_estimate.IPCWEstimate"><span class="pre">causalis.data_contracts.ipcw_estimate.IPCWEstimate</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_treated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_control</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_control_retention</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_control_ess</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_clipping_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics" title="Link to this definition">¶</a></dt>
+<dd><p>Flag observed support and, after fitting, weight instability.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">flag</span></code> (GREEN/YELLOW/RED), <code class="docutils literal notranslate"><span class="pre">value</span></code>, <code class="docutils literal notranslate"><span class="pre">threshold</span></code> and
+<code class="docutils literal notranslate"><span class="pre">message</span></code> columns. RED indicates missing support or invalid weights;
+YELLOW indicates a requested diagnostic threshold was exceeded. Data-only
+calls run support checks, without implying that fitted weights were checked.
+These diagnostics do not test exchangeability or prove causal identification.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.scenarios.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios</span></code></a><ul>
+  <li><a href="causalis.scenarios.ipcw.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw</span></code></a><ul>
+  <li><a href="causalis.scenarios.ipcw.refutation.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.refutation</span></code></a><ul>
+      <li>Previous: <a href="causalis.scenarios.ipcw.refutation.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.refutation</span></code></a></li>
+      <li>Next: <a href="causalis.scenarios.ipcw.refutation.diagnostic_plots.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostic_plots</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.scenarios.ipcw.refutation.diagnostics.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

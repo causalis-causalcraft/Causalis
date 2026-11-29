@@ -55,8 +55,8 @@ def test_all_refutation_entrypoints_on_clustered_generator(monkeypatch, score, p
         assert report["meta"]["n_clusters"] == expected_clusters
         assert report["meta"]["cov_type"] == "cluster"
     assert scores["influence_diagnostics"]["se_plugin"] == pytest.approx(model.se_[0])
-    assert scores["oos_moment_test"]["available"] is False
-    assert scores["oos_moment_test"]["descriptive_available"] is True
+    assert scores["fold_table"]["n"].sum() == expected_n
+    assert np.isfinite(scores["max_shift"])
     for code in np.unique(model.cluster_codes_):
         assert np.unique(model.folds_[model.cluster_codes_ == code]).size == 1
 

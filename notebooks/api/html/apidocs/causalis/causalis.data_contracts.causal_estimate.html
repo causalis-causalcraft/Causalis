@@ -60,7 +60,10 @@ The estimand being estimated (e.g., ‘ATE’, ‘ATTE’, ‘CATE’).
 model : str
 The name of the model used for estimation.
 model_options : dict
-Options passed to the model.
+Options passed to the model and inference metadata. Clustered IRM
+estimates include the covariance type, cluster column and counts,
+finite-sample correction, reference distribution and degrees of freedom,
+and absolute and relative standard errors.
 value : float
 The estimated absolute effect.
 ci_upper_absolute : float
@@ -262,7 +265,9 @@ validated to form a valid model.</p>
 <dd><p>Return a summary DataFrame of the results.</p>
 <p>CUPED estimates with diagnostics include variance reduction in percent,
 comparing adjusted and unadjusted effect variances with the same
-covariance estimator. Negative reductions are retained.</p>
+covariance estimator. Negative reductions are retained.
+Clustered IRM estimates also report their cluster counts, covariance
+correction, reference distribution, and standard errors.</p>
 <p class="rubric" id="returns">Returns</p>
 <p>pd.DataFrame
 Summary DataFrame.</p>

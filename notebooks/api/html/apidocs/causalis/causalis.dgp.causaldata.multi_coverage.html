@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.causaldata.multi_coverage &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.causaldata.multi_observational" href="causalis.dgp.causaldata.multi_observational.html" />
+    <link rel="prev" title="causalis.dgp.causaldata" href="causalis.dgp.causaldata.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.causaldata.multi_coverage">
+<span id="causalis-dgp-causaldata-multi-coverage"></span><h1><a class="reference internal" href="#module-causalis.dgp.causaldata.multi_coverage" title="causalis.dgp.causaldata.multi_coverage"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_coverage</span></code></a><a class="headerlink" href="#module-causalis.dgp.causaldata.multi_coverage" title="Link to this heading">¶</a></h1>
+<p>Observational simulation designs with exact multi-arm population effects.</p>
+<p>Each dataset draws customers with replacement from the fixed synthetic
+customer population used by the binary-treatment coverage designs. Assignment
+depends on measured customer attributes through a multinomial logistic model.
+The outcome uses a separate innovation, so treatment is unconfounded given
+the observed covariates. Very small draws may lack support for an arm or
+feature and fail <code class="docutils literal notranslate"><span class="pre">MultiCausalData</span></code> validation.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MultiIRMCoverageSample</span></code></a></p></td>
+<td><p>Observed data and exact population and row-level effects.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear" title="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_multi_irm_linear</span></code></a></p></td>
+<td><p>Generate a continuous engagement index under three service offerings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary" title="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_multi_irm_binary</span></code></a></p></td>
+<td><p>Generate a renewal indicator under four offers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count" title="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_multi_irm_count</span></code></a></p></td>
+<td><p>Generate Poisson contact counts under three support options.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma" title="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_multi_irm_gamma</span></code></a></p></td>
+<td><p>Generate positive, right-skewed claim handling costs for four processes.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.__all__" title="causalis.dgp.causaldata.multi_coverage.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">MultiIRMCoverageSample</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="Link to this definition">¶</a></dt>
+<dd><p>Observed data and exact population and row-level effects.</p>
+<p><code class="docutils literal notranslate"><span class="pre">data</span></code> contains the outcome, one-hot treatment columns, and measured
+confounders. <code class="docutils literal notranslate"><span class="pre">oracle</span></code> has the same row index and contains the propensity
+<code class="docutils literal notranslate"><span class="pre">m_&lt;arm&gt;</span></code> and potential-outcome mean <code class="docutils literal notranslate"><span class="pre">g_&lt;arm&gt;</span></code> for each arm, plus the
+difference <code class="docutils literal notranslate"><span class="pre">cate_&lt;arm&gt;</span></code> from control for each active arm.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ate</span></code> and <code class="docutils literal notranslate"><span class="pre">atte</span></code> are indexed by active arm name. For an arm, ATE is
+the mean of its conditional effect over all reference customers. ATTE
+averages that effect with weights proportional to that arm’s propensity,
+integrating over assignment to that particular arm. Both targets are on
+the observed outcome scale and fixed across seeds and sample sizes.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.data">
+<span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.data" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.oracle">
+<span class="sig-name descname"><span class="pre">oracle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.oracle" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.ate">
+<span class="sig-name descname"><span class="pre">ate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.Series</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.ate" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.atte">
+<span class="sig-name descname"><span class="pre">atte</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.Series</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.atte" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">generate_multi_irm_linear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample"><span class="pre">causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear" title="Link to this definition">¶</a></dt>
+<dd><p>Generate a continuous engagement index under three service offerings.</p>
+<p>Digital guidance is more likely for mobile and active users. Concierge
+support reaches more established customers. Each service changes the
+Gaussian outcome’s conditional mean in a different way.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">generate_multi_irm_binary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample"><span class="pre">causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary" title="Link to this definition">¶</a></dt>
+<dd><p>Generate a renewal indicator under four offers.</p>
+<p>The renewal reminder has zero effect, despite selective receipt. The
+loyalty discount and annual plan offer have heterogeneous risk
+differences that depend on customer attributes.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">generate_multi_irm_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample"><span class="pre">causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count" title="Link to this definition">¶</a></dt>
+<dd><p>Generate Poisson contact counts under three support options.</p>
+<p>The mean number of follow-up contacts depends on the customer’s observed
+usage and service history. Self-service guidance and callback offers can
+reduce repeat contacts, with different effects across customers.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">generate_multi_irm_gamma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample" title="causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample"><span class="pre">causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma" title="Link to this definition">¶</a></dt>
+<dd><p>Generate positive, right-skewed claim handling costs for four processes.</p>
+<p>Prior usage, spending, and other customer attributes affect rollout into
+the processes and expected cost. The least common arm is priority
+processing, which generally increases cost relative to standard review.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_coverage.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.multi_coverage.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_coverage.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘MultiIRMCoverageSample’, ‘generate_multi_irm_linear’, ‘generate_multi_irm_binary’, ‘generate_multi…</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.causaldata.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.multi_observational.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_observational</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.causaldata.multi_coverage.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

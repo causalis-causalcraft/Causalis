@@ -1,0 +1,53 @@
+# {py:mod}`causalis.scenarios.ipcw.refutation.diagnostics`
+
+```{py:module} causalis.scenarios.ipcw.refutation.diagnostics
+```
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`ipcw_support_table <causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table
+    :summary:
+    ```
+* - {py:obj}`ipcw_weight_summary_table <causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table
+    :summary:
+    ```
+* - {py:obj}`run_ipcw_diagnostics <causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} ipcw_support_table(data: causalis.data_contracts.ipcw_data.IPCWData | causalis.data_contracts.ipcw_estimate.IPCWEstimate) -> pandas.DataFrame
+:canonical: causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.ipcw_support_table
+```
+````
+
+````{py:function} ipcw_weight_summary_table(estimate: causalis.data_contracts.ipcw_estimate.IPCWEstimate) -> pandas.DataFrame
+:canonical: causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.ipcw_weight_summary_table
+```
+````
+
+````{py:function} run_ipcw_diagnostics(data: causalis.data_contracts.ipcw_data.IPCWData | causalis.data_contracts.ipcw_estimate.IPCWEstimate, *, min_treated: float = 20, min_control: float = 20, min_control_retention: float = 0.25, min_control_ess: float = 20, max_clipping_share: float = 0.05) -> pandas.DataFrame
+:canonical: causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.refutation.diagnostics.run_ipcw_diagnostics
+```
+````

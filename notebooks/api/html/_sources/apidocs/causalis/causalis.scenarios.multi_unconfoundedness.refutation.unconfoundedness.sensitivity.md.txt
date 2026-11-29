@@ -91,7 +91,7 @@
 ```
 ````
 
-````{py:function} combine_nu2(m_alpha: numpy.ndarray, rr: numpy.ndarray, cf_y: float, r2_d: typing.Union[float, numpy.ndarray], rho: typing.Union[float, numpy.ndarray], use_signed_rr: bool = False) -> typing.Tuple[typing.Union[float, numpy.ndarray], numpy.ndarray]
+````{py:function} combine_nu2(m_alpha: numpy.ndarray, rr: numpy.ndarray, cf_y: float, cf_d: typing.Union[float, numpy.ndarray], rho: typing.Union[float, numpy.ndarray], use_signed_rr: bool = False) -> typing.Tuple[typing.Union[float, numpy.ndarray], numpy.ndarray]
 :canonical: causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.combine_nu2
 
 ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.combine_nu2
@@ -105,7 +105,7 @@
 ```
 ````
 
-````{py:function} compute_bias_aware_ci(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, _=None, cf_y: float = 0.0, r2_d: typing.Union[float, numpy.ndarray] = 0.0, rho: typing.Union[float, numpy.ndarray] = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False) -> typing.Dict[str, typing.Any]
+````{py:function} compute_bias_aware_ci(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, _=None, cf_y: typing.Optional[float] = None, cf_d: typing.Optional[typing.Union[float, numpy.ndarray]] = None, rho: typing.Union[float, numpy.ndarray] = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, *, r2_y: typing.Optional[float] = None, r2_d: typing.Optional[typing.Union[float, numpy.ndarray]] = None) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci
 
 ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci
@@ -133,7 +133,7 @@
 ```
 ````
 
-````{py:function} sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, _=None, cf_y: typing.Optional[float] = None, r2_y: typing.Optional[float] = None, r2_d: typing.Union[float, numpy.ndarray] = 0.0, rho: typing.Union[float, numpy.ndarray] = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False) -> typing.Dict[str, typing.Any]
+````{py:function} sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, _=None, cf_y: typing.Optional[float] = None, cf_d: typing.Optional[typing.Union[float, numpy.ndarray]] = None, rho: typing.Union[float, numpy.ndarray] = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, *, r2_y: typing.Optional[float] = None, r2_d: typing.Optional[typing.Union[float, numpy.ndarray]] = None) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis
 
 ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis

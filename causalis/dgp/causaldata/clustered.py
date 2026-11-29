@@ -10,7 +10,7 @@ import pandas as pd
 from scipy.special import ndtr, ndtri
 
 from causalis.data_contracts.causaldata import CausalData
-from causalis.dgp.base import _sigmoid
+from .sampling import _sigmoid
 from .base import CausalDatasetGenerator
 
 _CONFOUNDER_NAMES = [

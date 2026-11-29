@@ -1,0 +1,53 @@
+# {py:mod}`causalis.dgp.causaldata.observational`
+
+```{py:module} causalis.dgp.causaldata.observational
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.observational
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`obs_linear_26_dataset <causalis.dgp.causaldata.observational.obs_linear_26_dataset>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.observational.obs_linear_26_dataset
+    :summary:
+    ```
+* - {py:obj}`generate_obs_hte_26 <causalis.dgp.causaldata.observational.generate_obs_hte_26>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.observational.generate_obs_hte_26
+    :summary:
+    ```
+* - {py:obj}`generate_obs_hte_binary_26 <causalis.dgp.causaldata.observational.generate_obs_hte_binary_26>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.observational.generate_obs_hte_binary_26
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} obs_linear_26_dataset(n: int = 10000, seed: int = 42, include_oracle: bool = True, return_causal_data: bool = True)
+:canonical: causalis.dgp.causaldata.observational.obs_linear_26_dataset
+
+```{autodoc2-docstring} causalis.dgp.causaldata.observational.obs_linear_26_dataset
+```
+````
+
+````{py:function} generate_obs_hte_26(n: int = 10000, seed: int = 42, include_oracle: bool = True, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.causaldata.CausalData]
+:canonical: causalis.dgp.causaldata.observational.generate_obs_hte_26
+
+```{autodoc2-docstring} causalis.dgp.causaldata.observational.generate_obs_hte_26
+```
+````
+
+````{py:function} generate_obs_hte_binary_26(n: int = 100000, seed: int = 42, include_oracle: bool = True, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.causaldata.CausalData]
+:canonical: causalis.dgp.causaldata.observational.generate_obs_hte_binary_26
+
+```{autodoc2-docstring} causalis.dgp.causaldata.observational.generate_obs_hte_binary_26
+```
+````

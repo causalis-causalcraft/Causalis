@@ -13,35 +13,14 @@
 :titlesonly:
 :maxdepth: 1
 
+causalis.dgp.multicausaldata.coverage
 causalis.dgp.multicausaldata.functional
+causalis.dgp.multicausaldata.observational
+causalis.dgp.multicausaldata.cx
 causalis.dgp.multicausaldata.base
 ```
 
 ## Package Contents
-
-### Functions
-
-````{list-table}
-:class: autosummary longtable
-:align: left
-
-* - {py:obj}`generate_multitreatment_gamma_26 <causalis.dgp.multicausaldata.generate_multitreatment_gamma_26>`
-  - ```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_gamma_26
-    :summary:
-    ```
-* - {py:obj}`generate_multitreatment_binary_26 <causalis.dgp.multicausaldata.generate_multitreatment_binary_26>`
-  - ```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_binary_26
-    :summary:
-    ```
-* - {py:obj}`generate_multitreatment_irm_26 <causalis.dgp.multicausaldata.generate_multitreatment_irm_26>`
-  - ```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_irm_26
-    :summary:
-    ```
-* - {py:obj}`generate_multi_dml_cx_26 <causalis.dgp.multicausaldata.generate_multi_dml_cx_26>`
-  - ```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multi_dml_cx_26
-    :summary:
-    ```
-````
 
 ### Data
 
@@ -57,38 +36,10 @@ causalis.dgp.multicausaldata.base
 
 ### API
 
-````{py:function} generate_multitreatment_gamma_26(*args, **kwargs)
-:canonical: causalis.dgp.multicausaldata.generate_multitreatment_gamma_26
-
-```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_gamma_26
-```
-````
-
-````{py:function} generate_multitreatment_binary_26(*args, **kwargs)
-:canonical: causalis.dgp.multicausaldata.generate_multitreatment_binary_26
-
-```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_binary_26
-```
-````
-
-````{py:function} generate_multitreatment_irm_26(*args, **kwargs)
-:canonical: causalis.dgp.multicausaldata.generate_multitreatment_irm_26
-
-```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multitreatment_irm_26
-```
-````
-
-````{py:function} generate_multi_dml_cx_26(*args, **kwargs)
-:canonical: causalis.dgp.multicausaldata.generate_multi_dml_cx_26
-
-```{autodoc2-docstring} causalis.dgp.multicausaldata.generate_multi_dml_cx_26
-```
-````
-
 ````{py:data} __all__
 :canonical: causalis.dgp.multicausaldata.__all__
 :value: >
-   ['MultiCausalData', 'MultiCausalDatasetGenerator', 'generate_multitreatment', 'generate_multitreatme...
+   ['MultiCausalData', 'MultiCausalDatasetGenerator', 'MultiIRMCoverageSample', 'generate_multitreatmen...
 
 ```{autodoc2-docstring} causalis.dgp.multicausaldata.__all__
 ```

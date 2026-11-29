@@ -84,6 +84,9 @@ jobs:
           print(f"Releasing causalis {version}")
           PY
 
+      - name: Run IRM coverage suite
+        run: python -m pytest tests/scenarios/unconfoundedness/test_irm_coverage.py --log-cli-level=INFO
+
       - name: Build distributions
         run: python -m build
 

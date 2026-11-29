@@ -24,14 +24,17 @@ True
 """
 
 from __future__ import annotations
-import numpy as np
-import pandas as pd
+from dataclasses import replace
 from typing import Dict, Optional, Union, List, Callable, Any
 
+import numpy as np
+import pandas as pd
+
+from causalis.data_contracts.causaldata import CausalData
+
 from .base import CausalDatasetGenerator
-from causalis.dgp.base import _sigmoid, _logit, _add_ancillary_info
-from .preperiod import PreCorrSpec, calibrate_sigma_for_target_corr, add_preperiod_covariate
-from causalis.dgp.causaldata import CausalData
+from .sampling import _sigmoid, _logit, _add_ancillary_info
+from .preperiod import PreCorrSpec, add_preperiod_covariate
 
 class _PrognosticScore:
     """
@@ -118,7 +121,7 @@ def generate_rct(
     # --- NEW: baseline outcome signal knobs (X -> Y) ---
     beta_y: Optional[Union[List[float], np.ndarray]] = None,
     g_y: Optional[Callable[[np.ndarray], np.ndarray]] = None,
-    use_prognostic: Optional[bool] = None,  # if None: defaults to add_pre (backward compatible)
+    use_prognostic: Optional[bool] = None,
     include_oracle: bool = True,
     return_causal_data: bool = False,
 ) -> Union[pd.DataFrame, CausalData]:
@@ -135,6 +138,8 @@ def generate_rct(
       - outcome_type="binary": treatment shifts the log-odds by (logit(p_B) - logit(p_A)).
       - outcome_type="poisson" or "gamma": treatment shifts the log-mean by log(lam_B / lam_A).
 
+    Pre-period noise is calibrated on an independent control pilot. The target,
+    pilot correlation and realized control correlation are in ``df.attrs["preperiod"]``.
     Ancillary columns (if add_ancillary=True) are generated from baseline confounders X only,
     avoiding outcome leakage and post-treatment adjustment issues.
 
@@ -155,7 +160,8 @@ def generate_rct(
     confounder_specs : list of dict, optional
         Schema for confounder distributions.
     k : int, default=0
-        Number of confounders if specs not provided.
+        Number of confounders if specs not provided. When adding a prognostic
+        pre-period metric, a zero-dimensional default design uses two covariates.
     x_sampler : callable, optional
         Custom sampler for confounders.
     add_ancillary : bool, default=True
@@ -197,16 +203,13 @@ def generate_rct(
     >>> {"g0", "g1", "cate"}.issubset(data.df.columns)
     True
     """
-    # RNG for ancillary generation
-    rng = np.random.default_rng(random_state)
+    ancillary_seed, prognosis_seed, measurement_seed = np.random.SeedSequence(random_state, spawn_key=(710,)).spawn(3)
+    rng = np.random.default_rng(ancillary_seed)
 
-    # Backward-compatible default: previously, X affected Y only when add_pre=True via prognostic
     if use_prognostic is None:
         use_prognostic = add_pre
-
-    # Ensure y_pre is informative: if you ask for y_pre, force some baseline signal in Y
-    if add_pre:
-        use_prognostic = True
+    if add_pre and use_prognostic and confounder_specs is None and x_sampler is None and int(k) == 0:
+        k = 2
 
     # Normalize beta_y
     beta_y_arr: Optional[np.ndarray]
@@ -224,7 +227,7 @@ def generate_rct(
     if g_y is not None:
         g_y_used = g_y
     elif use_prognostic:
-        prognostic = _PrognosticScore(rng, scale=prognostic_scale)
+        prognostic = _PrognosticScore(np.random.default_rng(prognosis_seed), scale=prognostic_scale)
         g_y_used = prognostic
     else:
         g_y_used = None
@@ -233,10 +236,6 @@ def generate_rct(
     split_f = float(split)
     if not (0.0 < split_f < 1.0):
         raise ValueError("split must be in (0,1).")
-
-    # If you want CUPED to work, you must have some baseline X to carry signal.
-    if add_pre and (confounder_specs is None) and (x_sampler is None) and int(k) == 0:
-        k = 2
 
     # Normalize outcome_type
     ttype = outcome_type.lower()
@@ -338,36 +337,11 @@ def generate_rct(
     df = gen.generate(n)
 
     if add_pre:
-        # Build a baseline signal from exactly the same outcome-baseline components
-        # used by the generator (beta_y + g_y), excluding treatment effects.
-        exclude = {"y","d","m","m_obs","tau_link","g0","g1","cate"}
-        x_cols = [c for c in df.columns if c not in exclude]
-        
-        def base_builder(df_in: pd.DataFrame) -> np.ndarray:
-            X = df_in[x_cols].to_numpy(dtype=float)
-            s_base = np.zeros(len(df_in), dtype=float)
-            if beta_y_arr is not None:
-                s_base += X @ beta_y_arr
-            if g_y_used is not None:
-                s_base += np.asarray(g_y_used(X), dtype=float).reshape(-1)
-            # Center for stability
-            return s_base - float(s_base.mean())
-
         spec = PreCorrSpec(
             target_corr=pre_corr,
-            # For skewed/nonnegative outcomes, calibrate correlation in transformed space.
-            transform="none" if outcome_type_cls == "continuous" else "log1p"
+            transform="none" if outcome_type_cls == "continuous" else "log1p",
         )
-        
-        df = add_preperiod_covariate(
-            df=df,
-            y_col="y",
-            d_col="d",
-            pre_name=pre_name,
-            base_builder=base_builder,
-            spec=spec,
-            rng=rng
-        )
+        _add_control_measurements(df, gen, np.zeros(n), [(pre_name, spec)], measurement_seed)
 
     if add_ancillary:
         exclude = {"y", "d", "m", "m_obs", "tau_link", "g0", "g1", "cate"}
@@ -688,7 +662,7 @@ def obs_linear_effect(
     df = gen.generate(n)
 
     if add_ancillary:
-        rng = np.random.default_rng(random_state)
+        rng = np.random.default_rng(gen._next_sampler_seed())
         exclude = {"y", "d", "m", "m_obs", "tau_link", "g0", "g1", "cate"}
         x_cols = [c for c in df.columns if c not in exclude]
         df = _add_ancillary_info(df, n, rng, deterministic_ids, x_cols)
@@ -696,114 +670,78 @@ def obs_linear_effect(
     return df
 
 
-def _add_tweedie_pre(
+def _control_signals(
+    gen: CausalDatasetGenerator, x: np.ndarray, latent: np.ndarray
+) -> tuple[list[np.ndarray], np.ndarray, Optional[np.ndarray]]:
+    """Conditional control mean for the primary measurement and its sampling links."""
+    zero = np.zeros(len(x))
+    location = gen._outcome_location(x, zero, latent, zero)
+    gates = gen._gate_links(x)
+    if gates is None:
+        family = gen._normalize_outcome_type(gen.outcome_type)
+        return [gen._natural_scale_from_link(location, family)], location, None
+
+    gate = gates[:, 0] + gen.u_strength_zi * latent
+    purchase_probability = _sigmoid(gate)
+    expected_spend = purchase_probability * gen._exp_link(location)
+    # A second history measures purchase frequency over ten opportunities.
+    return [expected_spend, 10 * purchase_probability], location, gate
+
+
+def _add_control_measurements(
     df: pd.DataFrame,
-    n: int,
     gen: CausalDatasetGenerator,
-    names: List[str],
-    target_corr: float = 0.6,
-    pre_name: str = "y_pre",
-    A: Optional[np.ndarray] = None,
-    pre_spec: Optional[PreCorrSpec] = None
-) -> pd.DataFrame:
-    """
-    Helper to add a two-part pre-period covariate (y_pre) to a Tweedie-like dataset.
-    Calibrates correlation with the post-period outcome using a shared latent driver
-    and additive noise.
-    """
-    rng = gen.rng
-    if A is None:
-        A = rng.normal(size=n)
+    latent: np.ndarray,
+    measurements: list[tuple[str, PreCorrSpec]],
+    measurement_seed: np.random.SeedSequence,
+) -> None:
+    """Calibrate baseline proxies on a separate all-control population draw."""
+    # Fixed pilot streams keep the measurement law stable between repetitions.
+    pilot_seed, pilot_error_seed = np.random.SeedSequence(714362, spawn_key=(0,)).spawn(2)
+    pilot = replace(gen, seed=pilot_seed, include_oracle=False)
+    pilot_size = 32_768
+    if gen.x_sampler is None:
+        pilot_x, _ = pilot._sample_X(pilot_size)
+    else:
+        # A user sampler can specify a fixed design or carry state. Simulate
+        # independent controls conditional on its empirical covariate distribution.
+        rows = pilot.rng.integers(len(df), size=pilot_size)
+        pilot_x = df[gen.confounder_names_].to_numpy()[rows]
+    pilot_latent = pilot.rng.normal(size=len(pilot_x))
+    pilot_bases, location, gate = _control_signals(pilot, pilot_x, pilot_latent)
+    if gate is None:
+        family = pilot._normalize_outcome_type(pilot.outcome_type)
+        pilot_control = pilot._sample_outcome_from_link(location, family)
+    else:
+        pilot_control = pilot._sample_two_part(location, gate)
 
-    if pre_spec is None:
-        pre_spec = PreCorrSpec(target_corr=target_corr)
-
-    X = df[names].to_numpy()
-    ctrl = (df["d"].to_numpy() == 0)
-    y_post = df["y"].to_numpy()
-
-    # Reuse generator structural components so pre-period signal mirrors post-period DGP.
-    alpha_zi = gen.alpha_zi
-    beta_zi = gen.beta_zi
-    g_zi = gen.g_zi
-    alpha_y = gen.alpha_y
-    beta_y = gen.beta_y
-    g_y = gen.g_y
-    k = gen.gamma_shape
-
-    def sample_pre_base(w_shared: float) -> np.ndarray:
-        # Shared latent driver A enters both zero-inflation and positive-part location.
-        base_zi = np.full(n, float(alpha_zi))
-        if beta_zi is not None:
-            base_zi += X @ beta_zi
-        if g_zi is not None:
-            base_zi += g_zi(X)
-        base_zi += w_shared * A
-
-        loc = np.full(n, float(alpha_y))
-        if beta_y is not None:
-            loc += X @ beta_y
-        if g_y is not None:
-            loc += g_y(X)
-        loc += w_shared * A
-
-        p = _sigmoid(base_zi)
-        is_pos = rng.binomial(1, p, size=n)
-
-        mu = np.exp(np.clip(loc, -20, 20))
-        y_pos = rng.gamma(shape=k, scale=mu / k, size=n)
-
-        return (is_pos * y_pos).astype(float)
-
-    # Use grid search over w_shared to find a base signal that can hit target_corr.
-    # We prefer w_shared closer to 1.0 if possible.
-    best_w = 1.0
-    best_sigma = 0.0
-    best_achieved = -1.0
-    best_pre_base: Optional[np.ndarray] = None
-    best_noise: Optional[np.ndarray] = None
-    
-    # Candidates for w_shared
-    w_candidates = [1.0, 0.5, 2.0, 0.0, 4.0]
-    
-    for w in w_candidates:
-        y_pre_w = sample_pre_base(w)
-        # Calibrate and materialize using the same noise realization to avoid
-        # target-correlation drift from re-sampling later.
-        noise_w = rng.normal(size=n)
-        sigma, achieved = calibrate_sigma_for_target_corr(
-            y_pre_base=y_pre_w[ctrl],
-            y_post=y_post[ctrl],
-            rng=rng,
-            spec=pre_spec,
-            noise=noise_w[ctrl]
+    experimental_bases, _, _ = _control_signals(
+        gen, df[gen.confounder_names_].to_numpy(), latent
+    )
+    error_seeds = measurement_seed.spawn(len(measurements))
+    pilot_error_seeds = pilot_error_seed.spawn(len(measurements))
+    for i, (name, spec) in enumerate(measurements):
+        add_preperiod_covariate(
+            df, "y", "d", name, lambda _, base=experimental_bases[i]: base, spec,
+            np.random.default_rng(error_seeds[i]),
+            calibration=(pilot_bases[i], pilot_control),
+            calibration_rng=np.random.default_rng(pilot_error_seeds[i]),
         )
-        
-        # If we hit the target (within tolerance), we prioritize smaller sigma 
-        # (meaning we rely more on the latent driver)
-        if abs(achieved - pre_spec.target_corr) <= pre_spec.sigma_tol:
-            # We found a w that can hit the target. 
-            # For simplicity, we take the first one that hits it from our prioritized list.
-            best_w = w
-            best_sigma = sigma
-            best_achieved = achieved
-            best_pre_base = y_pre_w
-            best_noise = noise_w
-            break
-            
-        # Otherwise, keep track of the one that gets closest to the target
-        if abs(achieved - pre_spec.target_corr) < abs(best_achieved - pre_spec.target_corr):
-            best_w = w
-            best_sigma = sigma
-            best_achieved = achieved
-            best_pre_base = y_pre_w
-            best_noise = noise_w
 
-    # Materialize from the exact calibrated base/noise pair to avoid drift in achieved corr.
-    if best_pre_base is None or best_noise is None:
-        best_pre_base = sample_pre_base(best_w)
-        best_noise = rng.normal(size=n)
-    df[pre_name] = best_pre_base + best_sigma * best_noise
+
+def _draw_cuped(gen, n, seed, measurements, return_causal_data, expose_latent=False):
+    latent_seed, measurement_seed = np.random.SeedSequence(seed, spawn_key=(711,)).spawn(2)
+    latent = np.random.default_rng(latent_seed).normal(size=n)
+    df = gen.generate(n, U=latent)
+    if expose_latent and any(name == "_latent_A" for name, _ in measurements):
+        raise ValueError("pre_name='_latent_A' collides with a latent diagnostic column.")
+    if measurements:
+        _add_control_measurements(df, gen, latent, measurements, measurement_seed)
+    if gen.include_oracle and expose_latent:
+        df["_latent_A"] = latent
+    if return_causal_data:
+        confounders = gen.confounder_names_ + [name for name, _ in measurements]
+        return CausalData(df=df, treatment="d", outcome="y", confounders=confounders)
     return df
 
 
@@ -820,7 +758,12 @@ def make_cuped_tweedie(
 ) -> Union[pd.DataFrame, CausalData]:
     """
     Tweedie-like DGP with mixed marginals and structured HTE.
-    Features many zeros and a heavy right tail. Suitable for CUPED benchmarking.
+    Control purchase probability is expit(5 A) and the positive amount is
+    Gamma with shape 2 and log mean 2 + A + D*tau(X). A is standard normal
+    independent of baseline X. The oracle conditions on baseline X and
+    integrates over A. The pre-period metric measures expected control revenue
+    with an independent error. Its scale is fitted on a separate control pilot.
+    The target, pilot and realized correlations are in ``df.attrs["preperiod"]``.
 
     Parameters
     ----------
@@ -848,12 +791,18 @@ def make_cuped_tweedie(
     -------
     pd.DataFrame or CausalData
     """
+    measurements = [(pre_name, pre_spec or PreCorrSpec(target_corr=pre_target_corr))] if add_pre else []
+    return _generate_cuped_tweedie(n, seed, theta_log, measurements, include_oracle, return_causal_data)
+
+
+def _generate_cuped_tweedie(n, seed, theta_log, measurements, include_oracle, return_causal_data):
     confounder_specs = [
         {"name": "tenure_months",     "dist": "lognormal", "mu": 2.5, "sigma": 0.5},
         {"name": "avg_sessions_week", "dist": "negbin",    "mu": 5,   "alpha": 0.5},
         {"name": "spend_last_month",  "dist": "lognormal", "mu": 4.0, "sigma": 0.8},
         {"name": "discount_rate",     "dist": "beta",      "mean": 0.1, "kappa": 20},
-        {"name": "platform",          "dist": "categorical", 
+        # The CUPED benchmark historically stratifies platform by discount rank.
+        {"name": "platform",          "dist": "categorical", "rank_from": "discount_rate",
          "categories": ["android", "ios", "web"],
          "probs": [0.65, 0.30, 0.05]},
     ]
@@ -885,11 +834,10 @@ def make_cuped_tweedie(
         # diminishing returns in engagement
         g_s = 1.0 / (1.0 + np.exp(-0.35 * (s - 4.0)))
 
-        ios = X[:, col_map.get("platform_ios", 0)] # fallback if not expanded
+        ios = X[:, col_map["platform_ios"]]
         seg = (1.0 + 0.30 * ios)
 
-        tau_raw = theta_log * g_t * g_s * seg
-        return np.clip(tau_raw, 0.0, 2.5 * theta_log)
+        return theta_log * np.clip(g_t * g_s * seg, 0.0, 2.5)
 
     gen = CausalDatasetGenerator(
         outcome_type="tweedie",
@@ -901,45 +849,13 @@ def make_cuped_tweedie(
         confounder_specs=confounder_specs,
         use_copula=True,
         copula_corr=corr_matrix,
-        u_strength_y=1.0 if add_pre else 0.0,
-        u_strength_zi=1.0 if add_pre else 0.0,
+        u_strength_y=1.0,
+        u_strength_zi=5.0,
         include_oracle=include_oracle,
         seed=seed
     )
 
-    if add_pre:
-        # Shared latent driver
-        rng = np.random.default_rng(seed)
-        A = rng.normal(size=n)
-        df = gen.generate(n, U=A)
-        df = _add_tweedie_pre(
-            df, n, gen, names, 
-            target_corr=pre_target_corr, 
-            pre_name=pre_name, 
-            A=A,
-            pre_spec=pre_spec
-        )
-        if include_oracle:
-            # Expose the shared latent used to construct both y and y_pre for downstream diagnostics.
-            df["_latent_A"] = A
-    else:
-        df = gen.generate(n)
-
-    if not return_causal_data:
-        return df
-
-    # Re-infer confounders including y_pre
-    exclude = {"y", "d", "m", "m_obs", "tau_link", "g0", "g1", "cate", "user_id", "_latent_A"}
-    confounder_cols = [
-        c for c in df.columns
-        if c not in exclude and pd.api.types.is_numeric_dtype(df[c])
-    ]
-    return CausalData(
-        df=df,
-        treatment="d",
-        outcome="y",
-        confounders=confounder_cols
-    )
+    return _draw_cuped(gen, n, seed, measurements, return_causal_data, expose_latent=True)
 
 
 def generate_cuped_binary(
@@ -956,8 +872,12 @@ def generate_cuped_binary(
     """
     Binary CUPED-oriented DGP with richer confounders and structured HTE.
 
-    Designed for CUPED benchmarking with randomized treatment and a calibrated
-    pre-period covariate while preserving exact oracle cate under include_oracle.
+    Treatment is randomized. The control logit is -1.4 + f(X) + 2.8*A
+    with standard normal A independent of baseline X. Treatment adds tau(X).
+    Oracle columns condition on baseline X and integrate over A. Pre-period
+    history measures the conditional control probability with independent
+    noise calibrated on a separate pilot. The target, pilot and realized
+    control correlations are available in ``df.attrs["preperiod"]``.
 
     Parameters
     ----------
@@ -1057,13 +977,13 @@ def generate_cuped_binary(
         g_ref = 0.90 + 0.18 * np.tanh(0.8 * referrals)
         seg = 1.0 + 0.12 * plan_plus + 0.26 * plan_pro + 0.06 * region_eu
 
-        tau_raw = theta_logit * g_t * g_sp * g_o * g_ticket * g_ref * seg
-        return np.clip(tau_raw, 0.0, 2.0 * theta_logit)
+        multiplier = g_t * g_sp * g_o * g_ticket * g_ref * seg
+        return theta_logit * np.clip(multiplier, 0.0, 2.0)
 
     alpha_y = -1.4
     # Shared latent prognostic signal makes y_pre materially informative for CUPED
     # while preserving randomization-based identification (u_strength_d stays 0).
-    shared_strength = 1.2 if add_pre else 0.0
+    shared_strength = 2.8
 
     gen = CausalDatasetGenerator(
         outcome_type="binary",
@@ -1078,53 +998,9 @@ def generate_cuped_binary(
         seed=seed
     )
 
-    if add_pre:
-        rng = np.random.default_rng(seed)
-        A = rng.normal(size=n)
-        df = gen.generate(n, U=A)
-
-        def base_builder(df_in: pd.DataFrame) -> np.ndarray:
-            X = df_in[names].to_numpy(dtype=float)
-            # Probability-scale baseline aligned with binary outcome is more reliable
-            # for variance reduction than raw logit score.
-            lin0 = (
-                float(alpha_y)
-                + np.asarray(baseline_logit_fn(X), dtype=float).reshape(-1)
-                + float(shared_strength) * A
-            )
-            p0 = np.asarray(_sigmoid(np.clip(lin0, -20.0, 20.0)), dtype=float).reshape(-1)
-            return p0 - float(p0.mean())
-
-        spec = pre_spec or PreCorrSpec(
-            target_corr=pre_target_corr,
-            transform="none"
-        )
-        df = add_preperiod_covariate(
-            df=df,
-            y_col="y",
-            d_col="d",
-            pre_name=pre_name,
-            base_builder=base_builder,
-            spec=spec,
-            rng=rng
-        )
-    else:
-        df = gen.generate(n)
-
-    if not return_causal_data:
-        return df
-
-    exclude = {"y", "d", "m", "m_obs", "tau_link", "g0", "g1", "cate", "user_id"}
-    confounder_cols = [
-        c for c in df.columns
-        if c not in exclude and pd.api.types.is_numeric_dtype(df[c])
-    ]
-    return CausalData(
-        df=df,
-        treatment="d",
-        outcome="y",
-        confounders=confounder_cols
-    )
+    spec = pre_spec or PreCorrSpec(target_corr=pre_target_corr, transform="none")
+    measurements = [(pre_name, spec)] if add_pre else []
+    return _draw_cuped(gen, n, seed, measurements, return_causal_data)
 
 
 def make_gold_linear(n: int = 10000, seed: int = 42) -> CausalData:

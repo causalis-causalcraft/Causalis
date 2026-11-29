@@ -7,6 +7,27 @@ import pandas as pd
 import numpy as np
 from causalis.data_contracts import CausalData
 from causalis.dgp import CausalDatasetGenerator
+from causalis.dgp.causaldata import MultiCausalDatasetGenerator
+
+
+@pytest.mark.parametrize("generator", [CausalDatasetGenerator, MultiCausalDatasetGenerator])
+def test_custom_sampler_is_independent_of_latent_noise_on_every_draw(generator):
+    def normal_sample(n, k, seed):
+        return np.random.default_rng(seed).normal(size=(n, k))
+
+    def new_generator():
+        return generator(
+            k=1, x_sampler=normal_sample, theta=0, sigma_y=0, u_strength_y=1, seed=17
+        )
+
+    instance, replica = new_generator(), new_generator()
+    first = instance.generate(4000)
+    second = instance.generate(4000)
+    for frame in (first, second):
+        # With no outcome signal except U, Y is the actual latent draw.
+        assert abs(frame["x1"].corr(frame["y"])) < 0.07
+        pd.testing.assert_frame_equal(frame, replica.generate(4000))
+    assert not np.array_equal(first["x1"], second["x1"])
 
 
 @pytest.fixture

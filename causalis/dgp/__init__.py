@@ -71,6 +71,9 @@ from .organic_activation import generate_organic_activation_data
 from .causaldata import (
     CausalDatasetGenerator,
     generate_obs_clustered,
+    generate_obs_hte_26,
+    generate_obs_hte_binary_26,
+    generate_obs_hte_26_rich,
     generate_rct,
     generate_classic_rct,
     classic_rct_gamma,
@@ -79,8 +82,15 @@ from .causaldata import (
     generate_classic_rct_26,
     classic_rct_gamma_26,
     make_cuped_tweedie, generate_cuped_tweedie_26,
-    generate_cuped_binary, make_cuped_binary_26
+    generate_cuped_binary, make_cuped_binary_26,
+    generate_multitreatment,
+    generate_multi_dml_cx_26,
+    generate_multitreatment_binary_26,
+    generate_multitreatment_gamma_26,
+    generate_multitreatment_irm_26,
 )
+# Preserve the package attribute for callers using dgp.multicausaldata.
+from . import multicausaldata as multicausaldata
 from .panel_data_scm import generate_scm_data
 from .causaldata_instrumental import (
     InstrumentalGenerator,
@@ -99,6 +109,14 @@ __all__ = [
     "generate_rct_causal_data",
     "CausalDatasetGenerator",
     "generate_obs_clustered",
+    "generate_obs_hte_26",
+    "generate_obs_hte_binary_26",
+    "generate_obs_hte_26_rich",
+    "generate_multitreatment",
+    "generate_multi_dml_cx_26",
+    "generate_multitreatment_binary_26",
+    "generate_multitreatment_gamma_26",
+    "generate_multitreatment_irm_26",
     "generate_rct",
     "generate_classic_rct",
     "classic_rct_gamma",

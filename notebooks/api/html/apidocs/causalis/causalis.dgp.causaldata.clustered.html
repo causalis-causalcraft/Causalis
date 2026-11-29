@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.causaldata.clustered &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.causaldata.observational" href="causalis.dgp.causaldata.observational.html" />
+    <link rel="prev" title="causalis.dgp.causaldata.sampling" href="causalis.dgp.causaldata.sampling.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.causaldata.clustered">
+<span id="causalis-dgp-causaldata-clustered"></span><h1><a class="reference internal" href="#module-causalis.dgp.causaldata.clustered" title="causalis.dgp.causaldata.clustered"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.clustered</span></code></a><a class="headerlink" href="#module-causalis.dgp.causaldata.clustered" title="Link to this heading">¶</a></h1>
+<p>Clustered observational samples for testing unconfoundedness estimators.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.clustered.generate_obs_clustered" title="causalis.dgp.causaldata.clustered.generate_obs_clustered"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_obs_clustered</span></code></a></p></td>
+<td><p>Generate binary treatment and a continuous outcome in independent clusters.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.clustered.__all__" title="causalis.dgp.causaldata.clustered.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.clustered.generate_obs_clustered">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.clustered.</span></span><span class="sig-name descname"><span class="pre">generate_obs_clustered</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_clusters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster_sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heterogeneity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_cluster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">treatment_correlation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_oracle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_causal_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.causaldata.html#causalis.data_contracts.causaldata.CausalData" title="causalis.data_contracts.causaldata.CausalData"><span class="pre">causalis.data_contracts.causaldata.CausalData</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.clustered.generate_obs_clustered" title="Link to this definition">¶</a></dt>
+<dd><p>Generate binary treatment and a continuous outcome in independent clusters.</p>
+<p>Clusters represent local customer markets. Observed pre-treatment
+confounders are <code class="docutils literal notranslate"><span class="pre">age_years</span></code> (18–80), <code class="docutils literal notranslate"><span class="pre">tenure_months</span></code> (1–120),
+<code class="docutils literal notranslate"><span class="pre">avg_sessions_week</span></code> (0–60), <code class="docutils literal notranslate"><span class="pre">spend_last_month</span></code> (0–2000),
+<code class="docutils literal notranslate"><span class="pre">income_monthly</span></code> (500–30000), binary <code class="docutils literal notranslate"><span class="pre">premium_user</span></code> and <code class="docutils literal notranslate"><span class="pre">mobile_user</span></code>,
+and cluster-level annual <code class="docutils literal notranslate"><span class="pre">market_median_income</span></code> (20000–125000).
+Income and positive spending are right-skewed; spending includes nonbuyers.
+Session averages come from overdispersed monthly counts. Engagement links
+tenure, premium status, activity and spending; market income shifts customer
+incomes, and mobile usage decreases with age. These are illustrative
+synthetic relationships, without calibration to a particular population.</p>
+<p>With X in the column order above, treatment and outcomes follow</p>
+<p>.. math::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>m(X) &amp;= \operatorname{expit}\{2\tanh[s(X)/2]\}, \\
+g_0(X) &amp;= 5 + X\beta_y, \\
+\tau(X) &amp;= \theta + h\tanh\{\log(I_c/50000)/0.3\}, \\
+Y_i &amp;= g_0(X_i) + D_i\tau(X_i) + B_{c(i)} + \epsilon_i.
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">I_c</span></code> is observed market median income, <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">=</span> <span class="pre">heterogeneity</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">beta_y</span> <span class="pre">=</span> <span class="pre">(0.01,</span> <span class="pre">0.02,</span> <span class="pre">0.12,</span> <span class="pre">0.0075,</span> <span class="pre">0.00008,</span> <span class="pre">0.8,</span> <span class="pre">0.2,</span> <span class="pre">0.000015)</span></code>.
+The treatment score <code class="docutils literal notranslate"><span class="pre">s(X)</span></code> uses centered age, log tenure, log sessions,
+log spending, log income, premium/mobile indicators and observed market
+income. It depends only on observed pre-treatment confounders.
+Outcome shocks satisfy <code class="docutils literal notranslate"><span class="pre">B_c</span> <span class="pre">~</span> <span class="pre">N(0,</span> <span class="pre">sigma_cluster**2)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">epsilon_i</span> <span class="pre">~</span> <span class="pre">N(0,</span> <span class="pre">sigma_y**2)</span></code>. Treatment uses a Gaussian copula:
+<code class="docutils literal notranslate"><span class="pre">D_i</span> <span class="pre">=</span> <span class="pre">1[Phi(sqrt(rho)*Z_c</span> <span class="pre">+</span> <span class="pre">sqrt(1-rho)*Z_i)</span> <span class="pre">&lt;</span> <span class="pre">m(X_i)]</span></code>.
+Assignment shocks, outcome shocks, and confounders use independent random
+streams. Thus treatment and outcome can both depend within clusters while
+<code class="docutils literal notranslate"><span class="pre">(Y(0),</span> <span class="pre">Y(1))</span></code> remains independent of treatment conditional on observed X.
+There are no spillovers between observations.</p>
+<p class="rubric" id="id1">Parameters</p>
+<p>n : int, default=10000
+Total number of observations; must be at least <code class="docutils literal notranslate"><span class="pre">n_clusters</span></code>.
+n_clusters : int, default=100
+Number of independent clusters; must be at least two.
+cluster_sizes : sequence of int, optional
+Positive sizes in cluster order, with length <code class="docutils literal notranslate"><span class="pre">n_clusters</span></code> and sum
+<code class="docutils literal notranslate"><span class="pre">n</span></code>. Otherwise sizes differ by at most one, with larger clusters first.
+Sizes are fixed independently of all sampled variables.
+theta : float, default=1.0
+Population ATE. The sample oracle ATE is <code class="docutils literal notranslate"><span class="pre">df.cate.mean()</span></code>; the sample
+oracle ATTE is <code class="docutils literal notranslate"><span class="pre">df.loc[df.d</span> <span class="pre">==</span> <span class="pre">1,</span> <span class="pre">'cate'].mean()</span></code>. Both weight rows,
+including when cluster sizes differ.
+heterogeneity : float, default=0.5
+Coefficient of the bounded, centered log market-income signal in the
+treatment effect. Set to zero for a constant effect.
+sigma_y : float, default=1.0
+Nonnegative standard deviation of individual outcome noise.
+sigma_cluster : float, default=1.0
+Nonnegative standard deviation of the independent cluster outcome shock.
+Conditional outcome residual ICC is
+<code class="docutils literal notranslate"><span class="pre">sigma_cluster**2</span> <span class="pre">/</span> <span class="pre">(sigma_cluster**2</span> <span class="pre">+</span> <span class="pre">sigma_y**2)</span></code> when defined.
+treatment_correlation : float, default=0.5
+Correlation <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the latent treatment normals within a cluster,
+in [0, 1]. This is not the ICC of the binary treatment. Zero gives
+conditionally independent assignments; one uses a shared threshold.
+seed : int, optional, default=42
+Seed for reproducible independent random streams. None uses fresh entropy.
+include_oracle : bool, default=True
+Include <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">m_obs</span></code>, <code class="docutils literal notranslate"><span class="pre">g0</span></code>, <code class="docutils literal notranslate"><span class="pre">g1</span></code>, <code class="docutils literal notranslate"><span class="pre">cate</span></code>, and <code class="docutils literal notranslate"><span class="pre">tau_link</span></code> in
+DataFrame output. <code class="docutils literal notranslate"><span class="pre">m</span></code> is the marginal propensity given X; <code class="docutils literal notranslate"><span class="pre">m_obs</span></code>
+additionally conditions on the latent cluster assignment shock.
+Outcome means marginalize over the independent cluster outcome shock.
+return_causal_data : bool, default=True
+Return <code class="docutils literal notranslate"><span class="pre">CausalData</span></code> with <code class="docutils literal notranslate"><span class="pre">cluster='cluster'</span></code> and the eight observed
+confounders. This contract retains only analysis columns;
+request False to inspect oracle columns.</p>
+<p class="rubric" id="id2">Returns</p>
+<p>pandas.DataFrame or CausalData
+Rows ordered by integer cluster labels <code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">...,</span> <span class="pre">n_clusters</span> <span class="pre">-</span> <span class="pre">1</span></code>.
+Treatment and binary confounder support are stochastic; very small
+samples may lack one arm or have constant confounders and cannot be
+wrapped as <code class="docutils literal notranslate"><span class="pre">CausalData</span></code> or fitted by <code class="docutils literal notranslate"><span class="pre">IRM</span></code>.</p>
+<p class="rubric" id="id3">Examples</p>
+<blockquote>
+<div><blockquote>
+<div><blockquote>
+<div><p>from causalis.dgp import generate_obs_clustered
+data = generate_obs_clustered(n=600, n_clusters=30, seed=19)
+data.cluster_name, data.cluster.nunique()
+(‘cluster’, 30)
+frame = generate_obs_clustered(
+…     n=600, n_clusters=30, seed=19, return_causal_data=False
+… )
+bool(np.allclose(frame.g1 - frame.g0, frame.cate))
+True</p>
+</div></blockquote>
+</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.clustered.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.clustered.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.dgp.causaldata.clustered.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘generate_obs_clustered’]</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.causaldata.sampling.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.sampling</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.observational.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.observational</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.causaldata.clustered.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

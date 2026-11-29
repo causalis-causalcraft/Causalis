@@ -338,40 +338,34 @@ def _grade(value: float, warn: float, strong: float) -> str:
     return "RED"
 
 
-def _oos_moment_test_from_psi(
+def _fold_stability_table(
     psi_a: np.ndarray,
-    psi_b: np.ndarray,
-    folds: np.ndarray,
-) -> Dict[str, Any]:
-    """Return descriptive fold stability; pooled OOS inference is degenerate.
+    psi_b: Optional[np.ndarray],
+    folds: Optional[np.ndarray],
+) -> pd.DataFrame:
+    """Solve the saved score equation after omitting each fold in turn."""
+    columns = ["fold", "n", "theta_minus_k", "psi_mean", "psi_var"]
+    if psi_b is None or folds is None:
+        return pd.DataFrame(columns=columns)
 
-    Leave-one-fold estimates share their training observations. In particular,
-    equal-size ATE folds cancel exactly when their held-out moments are pooled.
-    An iid or clustered denominator cannot turn that pooled mean into a test.
-    """
     fold_rows = []
-    fold_ids = np.asarray(folds).ravel()
-    for fold_value in np.unique(fold_ids):
-        test = fold_ids == fold_value
-        train = ~test
-        if not np.any(train) or not np.any(test):
+    for fold_value in np.unique(folds):
+        omitted = folds == fold_value
+        retained = ~omitted
+        if not np.any(retained):
             continue
-        mean_a, mean_b = float(np.mean(psi_a[train])), float(np.mean(psi_b[train]))
-        theta = -mean_b / mean_a if np.isfinite(mean_a) and abs(mean_a) > 1e-12 else float("nan")
-        heldout = psi_b[test] + psi_a[test] * theta
+        mean_a = float(np.mean(psi_a[retained]))
+        mean_b = float(np.mean(psi_b[retained]))
+        theta_minus_k = -mean_b / mean_a if abs(mean_a) > 1e-12 else float("nan")
+        heldout = psi_b[omitted] + psi_a[omitted] * theta_minus_k
         fold_rows.append({
-            "fold": fold_value, "n": int(np.sum(test)), "theta_minus_k": theta,
+            "fold": fold_value,
+            "n": heldout.size,
+            "theta_minus_k": theta_minus_k,
             "psi_mean": float(np.mean(heldout)),
             "psi_var": float(np.var(heldout, ddof=1)) if heldout.size > 1 else float("nan"),
         })
-    return {
-        "available": False,
-        "descriptive_available": bool(fold_rows),
-        "reason": "Pooled leave-one-fold moments can cancel algebraically and share training data; fold results are descriptive only.",
-        "oos_tstat_fold": float("nan"), "oos_tstat_strict": float("nan"),
-        "p_value_fold": float("nan"), "p_value_strict": float("nan"),
-        "fold_table": pd.DataFrame(fold_rows, columns=["fold", "n", "theta_minus_k", "psi_mean", "psi_var"]),
-    }
+    return pd.DataFrame(fold_rows, columns=columns)
 
 
 def run_score_diagnostics(
@@ -429,9 +423,12 @@ def run_score_diagnostics(
     Returns
     -------
     Dict[str, Any]
-        Diagnostic report with orthogonality checks, influence summaries,
-        descriptive fold stability, and a summary table. Pooled OOS tests are
-        unavailable because their fold moments can cancel algebraically.
+        Diagnostic report with orthogonality checks and influence summaries.
+        ``fold_table`` gives the estimate with each fold omitted, using the
+        fitted score components. ``max_shift`` is the largest finite absolute
+        difference between these estimates and ``estimate.value``, in outcome
+        units. It is NaN when no fold comparison is available. Its summary flag
+        is ``NA`` because the metric is descriptive.
 
     Raises
     ------
@@ -534,9 +531,10 @@ def run_score_diagnostics(
     if score == "ATE":
         w, w_bar = _resolve_saved_ate_weights(estimate, n)
     else:
-        # Resolve the empirical treated share after the common finite mask.
-        w = np.ones(n, dtype=float)
-        w_bar = np.ones(n, dtype=float)
+        # Match the normalization of the fitted psi_b even after row filtering.
+        treated_share = estimate.n_treated / max(estimate.n_treated + estimate.n_control, 1)
+        w = (d > 0.5) / max(treated_share, 1e-12)
+        w_bar = np.clip(m, overlap_thr, 1.0 - overlap_thr) / max(treated_share, 1e-12)
 
     psi = None
     if psi_raw is not None:
@@ -589,10 +587,6 @@ def run_score_diagnostics(
         folds = folds[finite_rows] if folds is not None else None
         context = context.subset(finite_rows)
     d = (d > 0.5).astype(float)
-    if score == "ATTE":
-        w = d / max(float(np.mean(d)), 1e-12)
-        w_bar = np.clip(m, overlap_thr, 1.0 - overlap_thr) / max(float(np.mean(d)), 1e-12)
-
     if score == "ATE":
         psi_a = -np.ones_like(d, dtype=float)
     else:
@@ -667,24 +661,10 @@ def run_score_diagnostics(
         "t_strong": 4.0,
     }
 
-    oos_moment_test = {
-        "available": False,
-        "descriptive_available": False,
-        "reason": "Fold scores are unavailable; no OOS inference is reported.",
-        "oos_tstat_fold": float("nan"),
-        "oos_tstat_strict": float("nan"),
-        "p_value_fold": float("nan"),
-        "p_value_strict": float("nan"),
-        "fold_table": pd.DataFrame(columns=["fold", "n", "theta_minus_k", "psi_mean", "psi_var"]),
-    }
-    if psi_b is not None and folds is not None and psi_b.size == d.size and folds.size == d.size:
-        oos_moment_test = _oos_moment_test_from_psi(psi_a=psi_a, psi_b=psi_b, folds=folds)
-
-    oos_abs_t_candidates = [
-        abs(float(oos_moment_test["oos_tstat_fold"])) if np.isfinite(oos_moment_test["oos_tstat_fold"]) else np.nan,
-        abs(float(oos_moment_test["oos_tstat_strict"])) if np.isfinite(oos_moment_test["oos_tstat_strict"]) else np.nan,
-    ]
-    oos_abs_t = float(np.nanmax(oos_abs_t_candidates)) if np.any(np.isfinite(oos_abs_t_candidates)) else float("nan")
+    fold_table = _fold_stability_table(psi_a, psi_b, folds)
+    shifts = np.abs(fold_table["theta_minus_k"].to_numpy(dtype=float) - theta)
+    finite_shifts = shifts[np.isfinite(shifts)]
+    max_shift = float(finite_shifts.max()) if finite_shifts.size else float("nan")
 
     flags = {
         "psi_tail_ratio": _grade(
@@ -700,7 +680,6 @@ def run_score_diagnostics(
         "ortho_max_|t|_g1": _grade(max_t_g1, thresholds["t_warn"], thresholds["t_strong"]),
         "ortho_max_|t|_g0": _grade(max_t_g0, thresholds["t_warn"], thresholds["t_strong"]),
         "ortho_max_|t|_m": _grade(max_t_m, thresholds["t_warn"], thresholds["t_strong"]),
-        "oos_moment": _grade(oos_abs_t, thresholds["t_warn"], thresholds["t_strong"]),
     }
 
     level = {"NA": -1, "GREEN": 0, "YELLOW": 1, "RED": 2}
@@ -716,7 +695,8 @@ def run_score_diagnostics(
         },
         "orthogonality_derivatives": ortho,
         "influence_diagnostics": influence,
-        "oos_moment_test": oos_moment_test,
+        "fold_table": fold_table,
+        "max_shift": max_shift,
         "flags": flags,
         "thresholds": thresholds,
         "overall_flag": overall_flag,
@@ -748,11 +728,7 @@ def run_score_diagnostics(
             [
                 {"metric": "max_|t|_g0", "value": max_t_g0, "flag": flags["ortho_max_|t|_g0"]},
                 {"metric": "max_|t|_m", "value": max_t_m, "flag": flags["ortho_max_|t|_m"]},
-                {
-                    "metric": "oos_max_abs_t",
-                    "value": oos_abs_t,
-                    "flag": flags["oos_moment"],
-                },
+                {"metric": "max_shift", "value": max_shift, "flag": "NA"},
             ]
         )
         summary = pd.DataFrame(summary_rows)

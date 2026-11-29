@@ -5,8 +5,7 @@ Outcome shared grouped by treatment for CausalData.
 from __future__ import annotations
 
 import pandas as pd
-from causalis.dgp.causaldata import CausalData
-from causalis.dgp.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData, MultiCausalData
 
 
 def outcome_stats(data: CausalData | MultiCausalData) -> pd.DataFrame:

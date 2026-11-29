@@ -7,8 +7,7 @@ import pandas as pd
 from scipy.stats import ks_2samp
 
 if TYPE_CHECKING:
-    from causalis.dgp.causaldata import CausalData
-    from causalis.dgp.multicausaldata import MultiCausalData
+    from causalis.data_contracts import CausalData, MultiCausalData
 
 
 def _compute_balance_table(

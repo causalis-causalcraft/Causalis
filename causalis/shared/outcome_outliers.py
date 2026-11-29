@@ -5,8 +5,7 @@ from typing import Literal, Optional
 import numpy as np
 import pandas as pd
 
-from causalis.dgp.causaldata import CausalData
-from causalis.dgp.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData, MultiCausalData
 
 
 def outcome_outliers(

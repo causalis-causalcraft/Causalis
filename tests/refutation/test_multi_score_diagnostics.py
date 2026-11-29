@@ -119,3 +119,21 @@ def test_multi_score_diagnostics_support_atte_estimates():
     assert {"d_1 vs d_0", "d_2 vs d_0"}.issubset(set(report["summary"]["comparison"]))
     assert np.allclose(report["orthogonality_derivatives"]["d_gk"].to_numpy(dtype=float), 0.0)
     assert np.allclose(report["orthogonality_derivatives"]["t_gk"].to_numpy(dtype=float), 0.0)
+
+    diagnostic = estimate.diagnostic_data
+    active = diagnostic.d[:, 1:]
+    treated_weights = active / active.mean(axis=0)
+    score = diagnostic.psi_b - treated_weights * estimate.value
+    expected_se = score.std(axis=0, ddof=1) / np.sqrt(len(data.df))
+    comparison = report["influence_diagnostics"]["by_comparison"]
+    np.testing.assert_allclose(comparison["se_plugin"], expected_se)
+    np.testing.assert_allclose(estimate.model_options["std_error"], expected_se)
+
+    fold_table = report["oos_moment_test"]["fold_table"]
+    for row in fold_table.itertuples(index=False):
+        arm = estimate.contrast_labels.index(row.comparison)
+        test = diagnostic.folds == row.fold
+        theta_train = diagnostic.psi_b[~test, arm].sum() / treated_weights[~test, arm].sum()
+        heldout_score = diagnostic.psi_b[test, arm] - treated_weights[test, arm] * theta_train
+        assert row.theta_minus_k == pytest.approx(theta_train)
+        assert row.psi_mean == pytest.approx(heldout_score.mean())

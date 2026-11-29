@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Callable, Literal, Optional, Dict, Any, Tuple
+from typing import Callable, Literal, Optional, Tuple
 import numpy as np
 import pandas as pd
 
@@ -91,18 +91,14 @@ def calibrate_sigma_for_target_corr(
     y_pre_base = np.asarray(y_pre_base, float)
     y_post = np.asarray(y_post, float)
 
+    if y_pre_base.ndim != 1 or y_post.shape != y_pre_base.shape or not y_pre_base.size:
+        raise ValueError("Calibration requires matching, nonempty one-dimensional arrays.")
     if noise is None:
         eps = rng.normal(size=y_pre_base.shape[0])
     else:
         eps = np.asarray(noise, float)
         if eps.shape != y_pre_base.shape:
             raise ValueError("noise must have same shape as y_pre_base.")
-
-    # Corr at sigma=0 is the maximum achievable under this base signal
-    c0 = corr_on_scale(y_pre_base, y_post, transform=spec.transform, winsor_q=spec.winsor_q, method=spec.method)
-    if target >= c0:
-        # cannot increase correlation by adding independent noise; return sigma=0
-        return 0.0, c0
 
     def c(sigma: float) -> float:
         return corr_on_scale(
@@ -114,11 +110,12 @@ def calibrate_sigma_for_target_corr(
         )
 
     lo, hi = float(spec.sigma_lo), float(spec.sigma_hi)
-    clo, chi = c(lo), c(hi)
-
-    # Ensure bracket: need clo > target > chi
+    if not (0 <= lo < hi and np.isfinite(hi)):
+        raise ValueError("sigma bounds must satisfy 0 <= sigma_lo < sigma_hi < infinity.")
+    clo = c(lo)
     if clo <= target:
         return lo, clo
+    chi = c(hi)
     if chi >= target:
         # extend hi if needed (rare if hi is large)
         for mult in (2.0, 5.0, 10.0):
@@ -128,7 +125,7 @@ def calibrate_sigma_for_target_corr(
                 hi, chi = hi2, chi2
                 break
         else:
-            return hi, chi  # best effort
+            return hi2, chi2
 
     for _ in range(int(spec.max_iter)):
         mid = 0.5 * (lo + hi)
@@ -151,47 +148,65 @@ def add_preperiod_covariate(
     spec: PreCorrSpec,
     rng: np.random.Generator,
     mask: Optional[np.ndarray] = None,
+    *,
+    calibration: Optional[tuple[np.ndarray, np.ndarray]] = None,
+    calibration_rng: Optional[np.random.Generator] = None,
 ) -> pd.DataFrame:
-    """
-    Standardized utility to add a calibrated pre-period covariate to a DataFrame.
-    
-    Parameters
-    ----------
-    df : pd.DataFrame
-        The dataset.
-    y_col : str
-        Name of the outcome column.
-    d_col : str
-        Name of the treatment column.
-    pre_name : str
-        Name of the new pre-period covariate column.
-    base_builder : callable
-        Function df -> y_pre_base (np.ndarray) providing the shared signal.
-    spec : PreCorrSpec
-        Specification for target correlation and scale.
-    rng : np.random.Generator
-        Random number generator.
-    mask : np.ndarray, optional
-        Boolean mask of rows to use for calibration (e.g. control group).
-        If None, use control group (d == 0).
-    """
-    y_post = df[y_col].to_numpy()
-    if mask is None:
-        mask = (df[d_col].to_numpy() == 0)
-    
-    y_pre_base = base_builder(df)
-    
-    # To maintain RNG state invariance (reproducibility) regardless of mask size,
-    # we generate noise for the full dataframe first.
-    eps = rng.normal(size=len(df))
+    """Add a measurement whose noise scale is calibrated to a target correlation.
 
-    sigma, achieved = calibrate_sigma_for_target_corr(
-        y_pre_base=y_pre_base[mask],
-        y_post=y_post[mask],
-        rng=rng,
-        spec=spec,
-        noise=eps[mask]
+    With `calibration=(pilot_base, pilot_control_outcomes)`, only the pilot
+    determines the scale. `base_builder` supplies the experimental baseline
+    signal. The experimental control outcomes and optional control mask are
+    used solely to report the realized correlation. All dataset generators
+    use this mode.
+
+    Omitting the pilot performs retrospective, in-sample calibration on the
+    masked rows of `df` (controls by default). This mode uses post-treatment
+    data and creates a descriptive covariate for that realized dataset.
+    `df.attrs["preperiod"]` records the calibration mode, target, calibration
+    and realized correlations for each measurement.
+    """
+    if pre_name in df.columns:
+        raise ValueError(f"pre_name='{pre_name}' collides with an existing generated column.")
+    if mask is None:
+        mask = df[d_col].to_numpy() == 0
+    base = np.asarray(base_builder(df), dtype=float)
+    noise = rng.standard_normal(len(df))
+    if calibration_rng is None:
+        calibration_rng = rng
+    if calibration is None:
+        mode = "retrospective"
+        pilot_base = base[mask]
+        pilot_outcome = df.loc[mask, y_col].to_numpy()
+        pilot_noise = noise[mask]
+    else:
+        mode = "independent_pilot"
+        pilot_base, pilot_outcome = calibration
+        pilot_noise = calibration_rng.standard_normal(len(pilot_base))
+    settings = dict(transform=spec.transform, winsor_q=spec.winsor_q, method=spec.method)
+    sigma, pilot_corr = calibrate_sigma_for_target_corr(
+        pilot_base, pilot_outcome, calibration_rng, spec, noise=pilot_noise
     )
-    
-    df[pre_name] = y_pre_base + sigma * eps
+    if spec.target_corr == 0 or np.ptp(pilot_base) == 0:
+        # No prognostic signal requested or available.
+        df[pre_name] = noise
+        sigma = None
+        pilot_corr = corr_on_scale(pilot_noise, pilot_outcome, **settings)
+    else:
+        df[pre_name] = base + sigma * noise
+    pre = df.loc[mask, pre_name].to_numpy()
+    post = df.loc[mask, y_col].to_numpy()
+    realized = None
+    if len(pre) >= 2 and np.ptp(pre) > 0 and np.ptp(post) > 0:
+        realized = corr_on_scale(pre, post, **settings)
+    df.attrs.setdefault("preperiod", {})[pre_name] = {
+        "mode": mode,
+        "target_corr": spec.target_corr,
+        "pilot_corr": pilot_corr,
+        "control_corr": realized,
+        "pilot_target_attained": bool(abs(pilot_corr - spec.target_corr) <= spec.sigma_tol),
+        "sigma": sigma,
+        "pilot_size": len(pilot_base),
+        **settings,
+    }
     return df

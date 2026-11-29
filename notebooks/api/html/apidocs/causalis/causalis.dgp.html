@@ -15,7 +15,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="causalis.dgp.panel_data_scm" href="causalis.dgp.panel_data_scm.html" />
-    <link rel="prev" title="causalis.data_contracts.multicausaldata" href="causalis.data_contracts.multicausaldata.html" />
+    <link rel="prev" title="causalis.datasets" href="causalis.datasets.html" />
    
   <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
   
@@ -91,6 +91,8 @@ data, and synthetic-control style panel data.</p>
 optional pre-period covariates.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">obs_linear_effect</span></code> and <code class="docutils literal notranslate"><span class="pre">obs_linear_26_dataset</span></code> for observational data
 with confounding and ground-truth nuisance objects.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generate_obs_clustered</span></code> for observational data with one-way dependence
+in treatment assignments and outcome residuals.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">generate_iv_data</span></code> for binary-instrument IV data compatible with
 <code class="docutils literal notranslate"><span class="pre">IVCausalData</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">generate_scm_data</span></code> for synthetic panel data with one treated unit and a
@@ -100,6 +102,8 @@ never-treated groups.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">generate_multitreatment</span></code> for one-hot multi-arm treatment assignment.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">generate_rct_causal_data</span></code> for multiple outcomes sharing a randomized
 assignment, directly usable with <code class="docutils literal notranslate"><span class="pre">RctCausalData</span></code> and CUPED.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generate_organic_activation_data</span></code> for organic staggered product activation,
+monthly/cumulative LTV, three analysis views and isolated oracle effects.</p></li>
 </ul>
 <section id="subpackages">
 <h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading">¶</a></h2>
@@ -111,13 +115,34 @@ assignment, directly usable with <code class="docutils literal notranslate"><spa
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.multi_coverage.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_coverage</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.multi_observational.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_observational</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.preperiod.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.preperiod</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.cuped.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.cuped</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.coverage.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.coverage</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.rich.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.rich</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.functional.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.functional</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.sampling.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.sampling</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.clustered.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.clustered</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.observational.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.observational</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.classic_rct.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.classic_rct</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.cx.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.cx</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.multi_functional.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_functional</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.base.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.base</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.causaldata.multi_base.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_base</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="causalis.dgp.organic_activation.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.organic_activation.diagnostics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.diagnostics</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.organic_activation.base.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.base</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.organic_activation.views.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.organic_activation.views</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="causalis.dgp.multicausaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.multicausaldata.coverage.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata.coverage</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="causalis.dgp.multicausaldata.functional.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata.functional</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.multicausaldata.observational.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata.observational</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="causalis.dgp.multicausaldata.cx.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata.cx</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="causalis.dgp.multicausaldata.base.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.multicausaldata.base</span></code></a></li>
 </ul>
 </li>
@@ -160,7 +185,7 @@ assignment, directly usable with <code class="docutils literal notranslate"><spa
 <dl class="py data">
 <dt class="sig sig-object py" id="causalis.dgp.__all__">
 <span class="sig-prename descclassname"><span class="pre">causalis.dgp.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.dgp.__all__" title="Link to this definition">¶</a></dt>
-<dd><p>[‘generate_rct_causal_data’, ‘CausalDatasetGenerator’, ‘generate_rct’, ‘generate_classic_rct’, ‘clas…</p>
+<dd><p>[‘generate_organic_activation_data’, ‘generate_rct_causal_data’, ‘CausalDatasetGenerator’, ‘generate…</p>
 </dd></dl>
 
 </section>
@@ -206,7 +231,7 @@ assignment, directly usable with <code class="docutils literal notranslate"><spa
   <li><a href="../../reference.html">Documentation overview</a><ul>
   <li><a href="../index.html">API Modules</a><ul>
   <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
-      <li>Previous: <a href="causalis.data_contracts.multicausaldata.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.data_contracts.multicausaldata</span></code></a></li>
+      <li>Previous: <a href="causalis.datasets.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.datasets</span></code></a></li>
       <li>Next: <a href="causalis.dgp.panel_data_scm.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.panel_data_scm</span></code></a></li>
   </ul></li>
   </ul></li>

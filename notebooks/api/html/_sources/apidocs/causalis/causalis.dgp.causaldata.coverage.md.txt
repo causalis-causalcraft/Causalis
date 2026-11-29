@@ -1,0 +1,150 @@
+# {py:mod}`causalis.dgp.causaldata.coverage`
+
+```{py:module} causalis.dgp.causaldata.coverage
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`IRMCoverageSample <causalis.dgp.causaldata.coverage.IRMCoverageSample>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`generate_irm_linear <causalis.dgp.causaldata.coverage.generate_irm_linear>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_linear
+    :summary:
+    ```
+* - {py:obj}`generate_irm_binary <causalis.dgp.causaldata.coverage.generate_irm_binary>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_binary
+    :summary:
+    ```
+* - {py:obj}`generate_irm_two_part <causalis.dgp.causaldata.coverage.generate_irm_two_part>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_two_part
+    :summary:
+    ```
+* - {py:obj}`generate_irm_clustered <causalis.dgp.causaldata.coverage.generate_irm_clustered>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_clustered
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.dgp.causaldata.coverage.__all__>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.coverage.__all__
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} IRMCoverageSample
+:canonical: causalis.dgp.causaldata.coverage.IRMCoverageSample
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample
+```
+
+````{py:attribute} data
+:canonical: causalis.dgp.causaldata.coverage.IRMCoverageSample.data
+:type: causalis.data_contracts.causaldata.CausalData
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample.data
+```
+
+````
+
+````{py:attribute} oracle
+:canonical: causalis.dgp.causaldata.coverage.IRMCoverageSample.oracle
+:type: pandas.DataFrame
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample.oracle
+```
+
+````
+
+````{py:attribute} ate
+:canonical: causalis.dgp.causaldata.coverage.IRMCoverageSample.ate
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample.ate
+```
+
+````
+
+````{py:attribute} atte
+:canonical: causalis.dgp.causaldata.coverage.IRMCoverageSample.atte
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.IRMCoverageSample.atte
+```
+
+````
+
+`````
+
+````{py:function} generate_irm_linear(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.coverage.IRMCoverageSample
+:canonical: causalis.dgp.causaldata.coverage.generate_irm_linear
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_linear
+```
+````
+
+````{py:function} generate_irm_binary(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.coverage.IRMCoverageSample
+:canonical: causalis.dgp.causaldata.coverage.generate_irm_binary
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_binary
+```
+````
+
+````{py:function} generate_irm_two_part(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.coverage.IRMCoverageSample
+:canonical: causalis.dgp.causaldata.coverage.generate_irm_two_part
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_two_part
+```
+````
+
+````{py:function} generate_irm_clustered(n: int = 3000, seed: int = 42, *, n_clusters: int | None = None) -> causalis.dgp.causaldata.coverage.IRMCoverageSample
+:canonical: causalis.dgp.causaldata.coverage.generate_irm_clustered
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.generate_irm_clustered
+```
+````
+
+````{py:data} __all__
+:canonical: causalis.dgp.causaldata.coverage.__all__
+:value: >
+   ['IRMCoverageSample', 'generate_irm_linear', 'generate_irm_binary', 'generate_irm_two_part', 'genera...
+
+```{autodoc2-docstring} causalis.dgp.causaldata.coverage.__all__
+```
+
+````

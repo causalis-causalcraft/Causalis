@@ -35,54 +35,30 @@
             
   <section id="module-causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity">
 <span id="causalis-scenarios-unconfoundedness-refutation-unconfoundedness-sensitivity"></span><h1><a class="reference internal" href="#module-causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity</span></code></a><a class="headerlink" href="#module-causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity" title="Link to this heading">¶</a></h1>
-<p>Sensitivity analysis and benchmarking for unconfoundedness.</p>
-<p>This module provides tools to assess the robustness of causal estimates to
-potential unobserved confounding. It implements the sensitivity framework
-based on partial $R^2$ as described in Cinelli &amp; Hazlett (2020), adapted for
-non-linear and semi-parametric models via influence functions.</p>
-<p>The framework assumes the existence of an unobserved confounder $U$ and
-quantifies the bias as a function of:</p>
-<ul class="simple">
-<li><p>$R^2_{Y \sim U | D, X}$: How much of the outcome variance $U$ explains.</p></li>
-<li><p>$R^2_{D \sim U | X}$: How much of the treatment variance $U$ explains.</p></li>
-</ul>
-<p>The bias-aware estimate is then:</p>
-<p>.. math::</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\hat{\tau}_{adj} = \hat{\tau} \pm \text{bias}(R^2_{Y \sim U}, R^2_{D \sim U})
-</pre></div>
-</div>
+<p>Public sensitivity API for binary unconfoundedness models.</p>
+<p>Input adaptation, numerical inference, benchmark refits, decision policy, and
+report rendering live in separate private modules. This facade preserves the
+established imports and owns the caching performed by standalone analyses.</p>
+<p>Confounder strengths follow Chernozhukov et al. (2022), “Long Story Short”:
+<code class="docutils literal notranslate"><span class="pre">cf_y</span></code> is the share of short-model residual outcome variance explained by
+the omitted confounder. <code class="docutils literal notranslate"><span class="pre">cf_d</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">R^2_{alpha</span> <span class="pre">~</span> <span class="pre">alpha_s}</span></code> is the share of
+long Riesz-representer variance not explained by the short representer.
+The bias bound is
+<code class="docutils literal notranslate"><span class="pre">abs(rho)</span> <span class="pre">*</span> <span class="pre">sqrt(sigma2</span> <span class="pre">*</span> <span class="pre">nu2)</span> <span class="pre">*</span> <span class="pre">sqrt(cf_y</span> <span class="pre">*</span> <span class="pre">cf_d</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">cf_d))</span></code>.</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <section id="functions">
 <h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
 <table class="autosummary longtable docutils align-left">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_irm_sensitivity_elements" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_irm_sensitivity_elements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_irm_sensitivity_elements</span></code></a></p></td>
-<td><p>Compute DoubleML-style sensitivity elements for binary-treatment IRM.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_bias_aware_ci</span></code></a></p></td>
+<td><p>Compute orthogonal bias-aware confidence intervals for binary IRM.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_bias_aware_ci</span></code></a></p></td>
-<td><p>Compute bias-aware confidence intervals.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.format_bias_aware_summary" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.format_bias_aware_summary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_bias_aware_summary</span></code></a></p></td>
-<td><p>Render a single, unified bias-aware summary string.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sensitivity_summary</span></code></a></p></td>
-<td><p>Render a single, unified bias-aware summary string.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sensitivity_benchmark</span></code></a></p></td>
-<td><p>Benchmark confounders one by one using genuine short-model IRM refits.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sensitivity_benchmark_group</span></code></a></p></td>
-<td><p>Benchmark a group of confounders using one genuine short-model IRM refit.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sensitivity_analysis</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sensitivity_analysis</span></code></a></p></td>
 <td><p>Compute bias-aware components and cache them.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interpret_sensitivity_analysis</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interpret_sensitivity_analysis</span></code></a></p></td>
 <td><p>Run sensitivity analysis and return a structured interpretation.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.run_sensitivity_protocol" title="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.run_sensitivity_protocol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_sensitivity_protocol</span></code></a></p></td>
-<td><p>Run a binary, benchmark-calibrated sensitivity decision protocol.</p></td>
 </tr>
 </tbody>
 </table>
@@ -106,145 +82,38 @@ quantifies the bias as a function of:</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_irm_sensitivity_elements">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">compute_irm_sensitivity_elements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m_hat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w_bar</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inv_m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inv_1m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">score</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ATE'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_irm_sensitivity_elements" title="Link to this definition">¶</a></dt>
-<dd><p>Compute DoubleML-style sensitivity elements for binary-treatment IRM.</p>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">compute_bias_aware_ci</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci" title="Link to this definition">¶</a></dt>
-<dd><p>Compute bias-aware confidence intervals.</p>
-<p>Returns a dict with:</p>
-<ul class="simple">
-<li><p>theta, se, alpha, z</p></li>
-<li><p>sampling_ci</p></li>
-<li><p>theta_bounds_cofounding = [theta_lower, theta_upper] = theta ± bound_width</p></li>
-<li><p>bias_aware_ci = [theta - (bound_width + z<em>se), theta + (bound_width + z</em>se)]</p></li>
-<li><p>max_bias_base, max_bias, bound_width and components (sigma2, nu2)</p></li>
-</ul>
-<p class="rubric" id="id19">Parameters</p>
-<p>effect_estimation : Dict[str, Any] or Any
-The effect estimation object.
-r2_y : float
-Sensitivity parameter for the outcome (R^2 form, R_Y^2).
-r2_d : float
-Sensitivity parameter for the treatment (R^2 form, R_D^2).
-rho : float, default 1.0
-Correlation parameter.
-H0 : float, default 0.0
-Null hypothesis for robustness values.
-alpha : float, default 0.05
-Significance level.
-use_signed_rr : bool, default False
-Whether to use signed rr in the quadratic combination of sensitivity components.
-If True and m_alpha/rr are available, the bias bound is computed via the
-per-unit quadratic form and RV/RVa are not reported.</p>
-<p class="rubric" id="id20">Returns</p>
-<p>dict
-Dictionary with bias-aware results.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.format_bias_aware_summary">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">format_bias_aware_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.format_bias_aware_summary" title="Link to this definition">¶</a></dt>
-<dd><p>Render a single, unified bias-aware summary string.</p>
-<p class="rubric" id="id21">Parameters</p>
-<p>res : Dict[str, Any]
-The result dictionary from compute_bias_aware_ci.
-label : str, optional, default None
-The label for the estimand.</p>
-<p class="rubric" id="id22">Returns</p>
-<p>str
-Formatted summary string.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">get_sensitivity_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary" title="Link to this definition">¶</a></dt>
-<dd><p>Render a single, unified bias-aware summary string.</p>
-<p>If bias-aware components are missing, shows a sampling-only variant with max_bias=0
-and then formats via <code class="docutils literal notranslate"><span class="pre">format_bias_aware_summary</span></code> for consistency.</p>
-<p class="rubric" id="id23">Parameters</p>
-<p>effect_estimation : Dict[str, Any] or Any
-The effect estimation object.
-label : str, optional, default None
-The label for the estimand.</p>
-<p class="rubric" id="id24">Returns</p>
-<p>Optional[str]
-Formatted summary string or None if extraction fails.</p>
-<p class="rubric" id="id25">Notes</p>
-<p>The summary reports the point estimate, standard error, and confidence
-intervals under both the null (no unobserved confounding) and the assumed
-level of confounding ($R^2_Y, R^2_D$).</p>
-<p>It also includes the Robustness Value (RV), which is the minimum strength
-of confounding ($R^2_Y = R^2_D$) required to change the conclusion
-(e.g., make the estimate non-significant or zero).</p>
-<p class="rubric" id="id26">Examples</p>
-<blockquote>
-<div><blockquote>
-<div><blockquote>
-<div><p>from causalis.scenarios.unconfoundedness.refutation.unconfoundedness import sensitivity_analysis, get_sensitivity_summary</p>
-<p class="rubric" id="id27">Assuming ‘estimate’ is a fitted CausalEstimate from IRM</p>
-<p>res = sensitivity_analysis(estimate, r2_y=0.05, r2_d=0.05) # doctest: +SKIP
-summary = get_sensitivity_summary(estimate) # doctest: +SKIP
-print(summary) # doctest: +SKIP</p>
-</div></blockquote>
-</div></blockquote>
-</div></blockquote>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">sensitivity_benchmark</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">benchmarking_set</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="pre">all</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark" title="Link to this definition">¶</a></dt>
-<dd><p>Benchmark confounders one by one using genuine short-model IRM refits.</p>
-<p>Each requested confounder is excluded separately. The returned DataFrame
-therefore contains one row and one short-model estimate per confounder.
-Pass <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> to benchmark all confounders in <code class="docutils literal notranslate"><span class="pre">data.confounders</span></code> order.</p>
-<p class="rubric" id="id28">See Also</p>
-<p>sensitivity_benchmark_group
-Exclude several confounders together in one short-model refit.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">sensitivity_benchmark_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">benchmarking_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group" title="Link to this definition">¶</a></dt>
-<dd><p>Benchmark a group of confounders using one genuine short-model IRM refit.</p>
-<p>All features in <code class="docutils literal notranslate"><span class="pre">benchmarking_group</span></code> are excluded together. Group-level
-confounding strengths and <code class="docutils literal notranslate"><span class="pre">rho</span></code> are calibrated jointly from long/short
-IRM sensitivity elements and the actual effect-estimate shift.</p>
-<p class="rubric" id="id29">Parameters</p>
-<p>effect_estimation : dict or Any
-Estimate/model container exposing a fitted IRM-like model.
-data : CausalData
-The exact causal dataset and row order used to fit the long model.
-benchmarking_group : list[str]
-Non-empty group of confounders to exclude together. Duplicate names are
-ignored while preserving their first occurrence.
-fit_args : dict, optional
-Additional keyword arguments passed to <code class="docutils literal notranslate"><span class="pre">IRM.estimate(...)</span></code> for the
-short model. Short-model diagnostics are disabled by default.</p>
-<p class="rubric" id="id30">Returns</p>
-<p>pandas.DataFrame
-One-row DataFrame retaining <code class="docutils literal notranslate"><span class="pre">benchmark_group</span></code>, <code class="docutils literal notranslate"><span class="pre">r2_y</span></code>, <code class="docutils literal notranslate"><span class="pre">r2_d</span></code>,
-<code class="docutils literal notranslate"><span class="pre">rho</span></code>, <code class="docutils literal notranslate"><span class="pre">theta_long</span></code>, <code class="docutils literal notranslate"><span class="pre">theta_short</span></code>, and <code class="docutils literal notranslate"><span class="pre">delta</span></code> and appending
-element-based gain statistics and calibration audit fields. The group
-is stored as a tuple in <code class="docutils literal notranslate"><span class="pre">benchmark_group</span></code>.</p>
-<p class="rubric" id="id31">Notes</p>
-<p>At least one long-model confounder must remain after removing the group.
-Runtime is normally dominated by the single short-model refit.</p>
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">compute_bias_aware_ci</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci" title="Link to this definition">¶</a></dt>
+<dd><p>Compute orthogonal bias-aware confidence intervals for binary IRM.</p>
+<p>The bound width is
+<code class="docutils literal notranslate"><span class="pre">abs(rho)</span> <span class="pre">*</span> <span class="pre">sqrt(sigma2</span> <span class="pre">*</span> <span class="pre">nu2</span> <span class="pre">*</span> <span class="pre">cf_y</span> <span class="pre">*</span> <span class="pre">cf_d</span> <span class="pre">/</span> <span class="pre">(1-cf_d))</span></code>.
+<code class="docutils literal notranslate"><span class="pre">cf_y</span></code> is the explained residual outcome share in [0, 1); <code class="docutils literal notranslate"><span class="pre">cf_d</span></code> is
+the Riesz-representer strength in [0, 1). There is no additional odds
+transformation of the outcome channel.</p>
+<p>Complete finite influence-function vectors are required for inference.
+<code class="docutils literal notranslate"><span class="pre">RV</span></code> and <code class="docutils literal notranslate"><span class="pre">RVa</span></code> use equal strength <code class="docutils literal notranslate"><span class="pre">cf_y=cf_d</span></code>; <code class="docutils literal notranslate"><span class="pre">RVa</span></code> accounts for
+the changing standard error of the relevant bound. Unattainable robustness
+values (e.g. rho=0 for an initially significant effect) are NaN.
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code> is a two-sided significance level. <code class="docutils literal notranslate"><span class="pre">use_signed_rr=True</span></code> is
+rejected because the former quadratic construction is not a valid bias
+bound in this framework. The result dictionary retains its existing keys.</p>
+<p>Stored cluster membership automatically selects joint one-way CR1
+covariance and Student’s t reference with G-1 degrees of freedom. The
+sensitivity moments and confounding widths remain observation weighted.
+<code class="docutils literal notranslate"><span class="pre">r2_y</span></code> and <code class="docutils literal notranslate"><span class="pre">r2_d</span></code> are deprecated aliases, used directly without
+an odds conversion; do not pass a canonical name and its alias together.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis" title="Link to this definition">¶</a></dt>
 <dd><p>Compute bias-aware components and cache them.</p>
 <p>This function turns a fitted estimate into a simple hidden-confounding
 stress test. In the default mode, the bound width is</p>
 <p>.. math::</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>|\rho| \cdot \sqrt{\sigma^2 \nu^2}
 \cdot
-\sqrt{\frac{r2_y}{1-r2_y}\frac{r2_d}{1-r2_d}},
+\sqrt{cf_y\frac{cf_d}{1-cf_d}},
 </pre></div>
 </div>
 <p>so the reported confounding interval is</p>
@@ -252,17 +121,18 @@ stress test. In the default mode, the bound width is</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[\theta - \text{bound\_width}, \theta + \text{bound\_width}].
 </pre></div>
 </div>
-<p>Here :math:<code class="docutils literal notranslate"><span class="pre">r2_y</span></code> controls how much residual outcome variation an omitted
-confounder could explain, :math:<code class="docutils literal notranslate"><span class="pre">r2_d</span></code> does the same for treatment
-assignment, and :math:<code class="docutils literal notranslate"><span class="pre">\rho</span></code> sets the sign and strength alignment between
-the two channels.</p>
-<p class="rubric" id="id32">Parameters</p>
+<p>Here :math:<code class="docutils literal notranslate"><span class="pre">cf_y</span></code> controls how much residual outcome variation an omitted
+confounder could explain. :math:<code class="docutils literal notranslate"><span class="pre">cf_d</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">R^2_{\alpha</span> <span class="pre">\sim</span> <span class="pre">\alpha_s}</span></code>
+measures the share of long Riesz-representer variance unexplained by the
+short representer, and :math:<code class="docutils literal notranslate"><span class="pre">|\rho|</span></code> sets their adversity. The sign of
+rho does not change these symmetric bounds.</p>
+<p class="rubric" id="id4">Parameters</p>
 <p>effect_estimation : Dict[str, Any] or Any
 The effect estimation object.
-r2_y : float
-Sensitivity parameter for the outcome (R^2 form, R_Y^2; converted to odds form internally).
-r2_d : float
-Sensitivity parameter for the treatment (R^2 form, R_D^2).
+cf_y : float
+Explained residual outcome share in [0, 1), without an odds transformation.
+cf_d : float
+Riesz-representer strength in [0, 1).
 rho : float, default 1.0
 Correlation parameter.
 H0 : float, default 0.0
@@ -270,10 +140,11 @@ Null hypothesis for robustness values.
 alpha : float, default 0.05
 Significance level.
 use_signed_rr : bool, default False
-Whether to use signed rr in the quadratic combination of sensitivity components.
-If True and m_alpha/rr are available, the bias bound is computed via the
-per-unit quadratic form and RV/RVa are not reported.</p>
-<p class="rubric" id="id33">Returns</p>
+Retained for signature compatibility. True is rejected because the former
+quadratic construction is not a valid sensitivity bound.
+r2_y, r2_d : float, optional
+Deprecated aliases for cf_y and cf_d, used directly without conversion.</p>
+<p class="rubric" id="id5">Returns</p>
 <p>dict
 Dictionary with bias-aware results:
 - theta, se, alpha, z
@@ -281,8 +152,8 @@ Dictionary with bias-aware results:
 - theta_bounds_cofounding = (theta - bound_width, theta + bound_width)
 - bias_aware_ci = faithful CI for the bounds
 - max_bias and components (sigma2, nu2)
-- params (r2_y, r2_d, rho, use_signed_rr)</p>
-<p class="rubric" id="id34">Examples</p>
+- params (cf_y, cf_d, rho, use_signed_rr)</p>
+<p class="rubric" id="id6">Examples</p>
 <blockquote>
 <div><blockquote>
 <div><blockquote>
@@ -313,7 +184,7 @@ irm = IRM(
 …     random_state=3141,
 … )
 estimate = irm.fit().estimate(score=”ATE”)
-out = sensitivity_analysis(estimate, r2_y=0.02, r2_d=0.02, rho=1.0)
+out = sensitivity_analysis(estimate, cf_y=0.02, cf_d=0.02, rho=1.0)
 out[“theta_bounds_cofounding”]  # doctest: +SKIP
 out[“bias_aware_ci”]  # doctest: +SKIP</p>
 </div></blockquote>
@@ -323,15 +194,15 @@ out[“bias_aware_ci”]  # doctest: +SKIP</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">interpret_sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">interpret_sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_signed_rr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis" title="Link to this definition">¶</a></dt>
 <dd><p>Run sensitivity analysis and return a structured interpretation.</p>
-<p class="rubric" id="id35">Parameters</p>
+<p class="rubric" id="id7">Parameters</p>
 <p>effect_estimation : Dict[str, Any] or Any
 The effect estimation object.
-r2_y : float
-Sensitivity parameter for outcome residual confounding strength.
-r2_d : float
-Sensitivity parameter for treatment residual confounding strength.
+cf_y : float
+Explained short-model residual outcome share in [0, 1).
+cf_d : float
+Unexplained long Riesz-representer variance share in [0, 1).
 rho : float, default 1.0
 Correlation parameter for unobserved confounding.
 H0 : float, default 0.0
@@ -339,111 +210,27 @@ Null hypothesis used for significance checks.
 alpha : float, default 0.05
 Significance level.
 use_signed_rr : bool, default False
-Whether to use signed rr in the quadratic sensitivity combination.</p>
-<p class="rubric" id="id36">Returns</p>
+Retained for signature compatibility; True is unsupported and rejected.
+r2_y, r2_d : float, optional
+Deprecated aliases for cf_y and cf_d, used directly without conversion.</p>
+<p class="rubric" id="id8">Returns</p>
 <p>Dict[str, Any]
 Dictionary with:
 - raw: the output of <code class="docutils literal notranslate"><span class="pre">sensitivity_analysis(...)</span></code>
 - interpretation: machine-readable interpretation fields
 - summary: compact human-readable interpretation</p>
-<p class="rubric" id="id37">Notes</p>
+<p class="rubric" id="id9">Notes</p>
 <p>This function wraps <code class="docutils literal notranslate"><span class="pre">sensitivity_analysis</span></code> and provides a textual
 interpretation of the results, including whether the estimate remains
 significant under the assumed confounding.</p>
-<p class="rubric" id="id38">Examples</p>
+<p class="rubric" id="id10">Examples</p>
 <blockquote>
 <div><blockquote>
 <div><blockquote>
 <div><p>from causalis.scenarios.unconfoundedness.refutation.unconfoundedness import interpret_sensitivity_analysis</p>
-<p class="rubric" id="id39">Assuming ‘estimate’ is a fitted CausalEstimate</p>
-<p>interpretation = interpret_sensitivity_analysis(estimate, r2_y=0.01, r2_d=0.01) # doctest: +SKIP
+<p class="rubric" id="id11">Assuming ‘estimate’ is a fitted CausalEstimate</p>
+<p>interpretation = interpret_sensitivity_analysis(estimate, cf_y=0.01, cf_d=0.01) # doctest: +SKIP
 print(interpretation[“summary”]) # doctest: +SKIP</p>
-</div></blockquote>
-</div></blockquote>
-</div></blockquote>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.run_sensitivity_protocol">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.</span></span><span class="sig-name descname"><span class="pre">run_sensitivity_protocol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">effect_estimation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">benchmark_groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decision_threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="pre">auto</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">positive</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">negative</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stress_multiplier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preconditions_passed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.run_sensitivity_protocol" title="Link to this definition">¶</a></dt>
-<dd><p>Run a binary, benchmark-calibrated sensitivity decision protocol.</p>
-<p>The primary decision uses one-times benchmark strength and the benchmark’s
-estimated <code class="docutils literal notranslate"><span class="pre">rho</span></code>. Every primary benchmark must pass. A benchmark passes
-when its bias-aware confidence interval lies strictly beyond the
-pre-specified practical threshold in <code class="docutils literal notranslate"><span class="pre">direction</span></code>. The two-times and
-<code class="docutils literal notranslate"><span class="pre">rho=1</span></code> adversarial scenarios are reported as stress tests and do not
-change the primary PASS/FAIL decision.</p>
-<p class="rubric" id="id40">Parameters</p>
-<p>effect_estimation : dict or Any
-Fitted IRM-like estimate accepted by :func:<code class="docutils literal notranslate"><span class="pre">sensitivity_analysis</span></code>.
-data : CausalData
-Exact data and row order used to fit the long model.
-benchmark_groups : mapping[str, list[str]]
-Non-empty mapping from meaningful benchmark labels to groups of
-observed pre-treatment confounders. Each group is omitted in its own
-genuine short-model refit.
-decision_threshold : float
-Pre-specified practically meaningful effect boundary. For a positive
-claim, the lower bias-aware CI endpoint must exceed this value. For a
-negative claim, the upper endpoint must be below it.
-direction : {“auto”, “positive”, “negative”}, default “auto”
-Direction relative to <code class="docutils literal notranslate"><span class="pre">decision_threshold</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> selects
-<code class="docutils literal notranslate"><span class="pre">&quot;positive&quot;</span></code> when the original estimate is at or above the threshold
-and <code class="docutils literal notranslate"><span class="pre">&quot;negative&quot;</span></code> otherwise, using the same direction for every
-scenario. Automatic selection requires a finite estimate. An estimate
-equal to the threshold does not pass the strict CI rule. Explicit
-directions are never overridden; use one for a pre-specified
-directional causal claim.
-alpha : float, default 0.05
-Two-sided significance level used for bias-aware confidence intervals.
-stress_multiplier : float, default 2.0
-Strength multiplier for the secondary stress scenario. Each partial
-R-squared is multiplied on the odds/Cohen-f-squared scale.
-preconditions_passed : bool, default True
-External design gate covering the causal adjustment set, overlap,
-nuisance-model quality, and estimator stability. <code class="docutils literal notranslate"><span class="pre">False</span></code> forces the
-overall result to FAIL while still returning sensitivity diagnostics.
-fit_args : dict, optional
-Additional keyword arguments for each short-model estimate.</p>
-<p class="rubric" id="id41">Returns</p>
-<p>dict
-A report with <code class="docutils literal notranslate"><span class="pre">status</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;PASS&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;FAIL&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">passed</span></code>,
-benchmark and scenario DataFrames, raw scenario details, warnings, and
-a standard human-readable conclusion. <code class="docutils literal notranslate"><span class="pre">primary</span></code> determines status;
-<code class="docutils literal notranslate"><span class="pre">stress</span></code> and <code class="docutils literal notranslate"><span class="pre">adversarial</span></code> describe the robustness margin.
-<code class="docutils literal notranslate"><span class="pre">direction</span></code> contains the resolved positive/negative direction;
-<code class="docutils literal notranslate"><span class="pre">warnings</span></code> records when it was inferred from the estimate.</p>
-<p class="rubric" id="id42">Notes</p>
-<p>The robustness values <code class="docutils literal notranslate"><span class="pre">rv</span></code> and <code class="docutils literal notranslate"><span class="pre">rva</span></code> are reported but are not used as
-universal pass/fail cutoffs. Benchmark selection and <code class="docutils literal notranslate"><span class="pre">decision_threshold</span></code>
-must be justified before inspecting the effect estimate. <code class="docutils literal notranslate"><span class="pre">rho</span></code> for both
-singleton and multi-feature benchmarks is calibrated from long/short
-sensitivity elements. A value of <code class="docutils literal notranslate"><span class="pre">+/-1</span></code> in primary or stress can mean
-either that <code class="docutils literal notranslate"><span class="pre">rho_raw</span></code> saturated at the correlation boundary or that
-DoubleML’s non-positive-gain fallback was used. Only the adversarial
-scenario forces <code class="docutils literal notranslate"><span class="pre">rho=1</span></code> independently of the benchmark effect shift.</p>
-<p>DoubleML-compatible boundary calibration clips non-positive raw gains to
-zero and keeps the scenario numerically evaluable. Raw values and boundary
-flags remain available in <code class="docutils literal notranslate"><span class="pre">benchmarks</span></code> for audit. Missing/non-finite
-sensitivity elements and an upper-bound <code class="docutils literal notranslate"><span class="pre">cf_d=1</span></code> still fail closed,
-because Causalis sensitivity bounds require finite inputs below one.</p>
-<p>The current IRM estimator supports <code class="docutils literal notranslate"><span class="pre">n_rep=1</span></code> only. Repeated cross-fitting
-stability must therefore be assessed outside this function until IRM adds
-repeated-split support.</p>
-<p class="rubric" id="id43">Examples</p>
-<blockquote>
-<div><blockquote>
-<div><blockquote>
-<div><p>report = run_sensitivity_protocol(  # doctest: +SKIP
-…     estimate,
-…     data,
-…     benchmark_groups={“engagement”: [“sessions”, “activity_days”]},
-…     decision_threshold=0.0,
-…     direction=”auto”,
-… )
-report[“status”]  # doctest: +SKIP
-‘PASS’
-report[“primary”][[“benchmark”, “ci_lower”, “ci_upper”, “passed”]]  # doctest: +SKIP</p>
 </div></blockquote>
 </div></blockquote>
 </div></blockquote>

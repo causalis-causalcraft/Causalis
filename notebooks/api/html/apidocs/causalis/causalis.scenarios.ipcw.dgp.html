@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.scenarios.ipcw.dgp &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.scenarios.ipcw.model" href="causalis.scenarios.ipcw.model.html" />
+    <link rel="prev" title="causalis.scenarios.ipcw.refutation.diagnostic_plots" href="causalis.scenarios.ipcw.refutation.diagnostic_plots.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.scenarios.ipcw.dgp">
+<span id="causalis-scenarios-ipcw-dgp"></span><h1><a class="reference internal" href="#module-causalis.scenarios.ipcw.dgp" title="causalis.scenarios.ipcw.dgp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.dgp</span></code></a><a class="headerlink" href="#module-causalis.scenarios.ipcw.dgp" title="Link to this heading">¶</a></h1>
+<p>Single-trial organic-activation data for the IPCW ATT scenario.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.ipcw.dgp.generate_ipcw_data" title="causalis.scenarios.ipcw.dgp.generate_ipcw_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_ipcw_data</span></code></a></p></td>
+<td><p>Generate one artificial-censoring trial and a separate oracle.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.ipcw.dgp.__all__" title="causalis.scenarios.ipcw.dgp.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.ipcw.dgp.generate_ipcw_data">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.ipcw.dgp.</span></span><span class="sig-name descname"><span class="pre">generate_ipcw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_clients</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_periods</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'baseline'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_ipcw_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">dgp_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="causalis.data_contracts.ipcw_data.html#causalis.data_contracts.ipcw_data.IPCWData" title="causalis.data_contracts.ipcw_data.IPCWData"><span class="pre">causalis.data_contracts.ipcw_data.IPCWData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.ipcw.dgp.generate_ipcw_data" title="Link to this definition">¶</a></dt>
+<dd><p>Generate one artificial-censoring trial and a separate oracle.</p>
+<p class="rubric" id="id1">Parameters</p>
+<p>n_clients, n_periods : int
+Number of clients and calendar periods in the underlying panel.
+g, horizon : int
+Trial baseline period and complete follow-up length, including baseline.
+scenario : str
+An organic-activation scenario, such as <code class="docutils literal notranslate"><span class="pre">&quot;baseline&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;observed_timevarying_confounding&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;null_effect&quot;</span></code>.
+seed : int or None
+Seed passed to the organic-activation generator.
+return_ipcw_data : bool
+Return :class:<code class="docutils literal notranslate"><span class="pre">IPCWData</span></code> by default; use <code class="docutils literal notranslate"><span class="pre">False</span></code> for the trial frame.
+**dgp_params
+Additional <code class="docutils literal notranslate"><span class="pre">OrganicActivationConfig</span></code> fields. <code class="docutils literal notranslate"><span class="pre">main_cohorts</span></code> is fixed
+to <code class="docutils literal notranslate"><span class="pre">(g,)</span></code> so that the aggregate oracle matches the returned trial.</p>
+<p class="rubric" id="id2">Returns</p>
+<p>data : IPCWData or pandas.DataFrame
+The trial returned by <code class="docutils literal notranslate"><span class="pre">make_ipcw_view</span></code>. Its model-feature allowlists
+contain observed variables only.
+oracle : dict
+Original organic-activation oracle, kept separate from model data.
+<code class="docutils literal notranslate"><span class="pre">att_aggregate['att_no_activation']</span></code> contains monthly true effects;
+their sum is the total ATT targeted by this scenario.
+metadata : dict
+Organic-activation design metadata with <code class="docutils literal notranslate"><span class="pre">main_cohorts</span> <span class="pre">==</span> <span class="pre">(g,)</span></code>.</p>
+<p class="rubric" id="id3">Notes</p>
+<p>The number of generated panel clients can exceed the trial’s baseline
+population: clients must have entered before <code class="docutils literal notranslate"><span class="pre">g</span></code> and remain untreated
+before its activation decision. Empty random treatment cohorts are not
+resampled. Changing the selection scenario may invalidate IPCW’s identifying
+assumptions even though the oracle remains available for comparison.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.scenarios.ipcw.dgp.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.ipcw.dgp.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.scenarios.ipcw.dgp.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘generate_ipcw_data’]</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.scenarios.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios</span></code></a><ul>
+  <li><a href="causalis.scenarios.ipcw.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw</span></code></a><ul>
+      <li>Previous: <a href="causalis.scenarios.ipcw.refutation.diagnostic_plots.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.refutation.diagnostic_plots</span></code></a></li>
+      <li>Next: <a href="causalis.scenarios.ipcw.model.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.ipcw.model</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.scenarios.ipcw.dgp.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

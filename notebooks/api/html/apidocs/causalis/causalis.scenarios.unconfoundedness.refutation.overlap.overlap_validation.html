@@ -90,6 +90,15 @@ leverage points. The report combines:</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">support_rate</span></code> metric describes empirical common support in the
 observed sample. It does not prove the theoretical positivity assumption
 and does not test for unobserved confounding.</p>
+<p>Summaries weight observations, including with unequal cluster sizes.
+<code class="docutils literal notranslate"><span class="pre">ate_ess</span></code> retains ATE inverse-propensity ESS; <code class="docutils literal notranslate"><span class="pre">att_ess</span></code> uses constant
+treated weights and control odds <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">m)</span></code>. ESS summary rows and
+flags use the requested score. Both payloads describe Kish row-weight
+concentration, not the number of independent
+observations. For clustered estimates, <code class="docutils literal notranslate"><span class="pre">cluster_weight_concentration</span></code>
+additionally summarizes weight mass across clusters; it is not a
+correlation-adjusted variance effective sample size. Pure-arm clusters are
+reported descriptively and do not by themselves violate positivity.</p>
 <p class="rubric" id="id1">Parameters</p>
 <p>data : CausalData
 Dataset used to fit the estimator.

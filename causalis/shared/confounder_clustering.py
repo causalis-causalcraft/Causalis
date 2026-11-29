@@ -10,8 +10,7 @@ from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
 if TYPE_CHECKING:
-    from causalis.dgp.causaldata import CausalData
-    from causalis.dgp.multicausaldata import MultiCausalData
+    from causalis.data_contracts import CausalData, MultiCausalData
 
 
 CorrelationMethod = Literal["pearson", "spearman"]

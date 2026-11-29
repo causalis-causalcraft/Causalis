@@ -102,7 +102,18 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
-````{py:method} from_df(df: pandas.DataFrame, treatment: str, outcome: str, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None, user_id: typing.Optional[str] = None, **kwargs: typing.Any) -> causalis.data_contracts.causaldata.CausalData
+````{py:attribute} cluster_name
+:canonical: causalis.data_contracts.causaldata.CausalData.cluster_name
+:type: typing.Optional[str]
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.cluster_name
+```
+
+````
+
+````{py:method} from_df(df: pandas.DataFrame, treatment: str, outcome: str, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None, user_id: typing.Optional[str] = None, *, cluster: typing.Optional[str] = None, **kwargs: typing.Any) -> causalis.data_contracts.causaldata.CausalData
 :canonical: causalis.data_contracts.causaldata.CausalData.from_df
 :classmethod:
 
@@ -147,6 +158,15 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
+````{py:property} cluster
+:canonical: causalis.data_contracts.causaldata.CausalData.cluster
+:type: pandas.Series
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.cluster
+```
+
+````
+
 ````{py:property} X
 :canonical: causalis.data_contracts.causaldata.CausalData.X
 :type: pandas.DataFrame
@@ -156,7 +176,7 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
-````{py:method} get_df(columns: typing.Optional[typing.List[str]] = None, include_treatment: bool = True, include_outcome: bool = True, include_confounders: bool = True, include_user_id: bool = False) -> pandas.DataFrame
+````{py:method} get_df(columns: typing.Optional[typing.List[str]] = None, include_treatment: bool = True, include_outcome: bool = True, include_confounders: bool = True, include_user_id: bool = False, *, include_cluster: bool = False) -> pandas.DataFrame
 :canonical: causalis.data_contracts.causaldata.CausalData.get_df
 
 ```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.get_df

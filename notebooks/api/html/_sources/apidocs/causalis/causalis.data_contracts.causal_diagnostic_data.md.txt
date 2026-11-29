@@ -204,6 +204,39 @@ Bases: {py:obj}`causalis.data_contracts.causal_diagnostic_data.DiagnosticData`
 
 ````
 
+````{py:attribute} cluster_codes
+:canonical: causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.cluster_codes
+:type: typing.Optional[numpy.ndarray]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.cluster_codes
+```
+
+````
+
+````{py:attribute} cluster_name
+:canonical: causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.cluster_name
+:type: typing.Optional[str]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.cluster_name
+```
+
+````
+
+````{py:attribute} sample_fingerprint
+:canonical: causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.sample_fingerprint
+:type: typing.Optional[typing.Dict[str, typing.Any]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.sample_fingerprint
+```
+
+````
+
 ````{py:attribute} overlap_policy
 :canonical: causalis.data_contracts.causal_diagnostic_data.UnconfoundednessDiagnosticData.overlap_policy
 :type: str

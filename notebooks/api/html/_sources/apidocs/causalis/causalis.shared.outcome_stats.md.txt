@@ -23,7 +23,7 @@
 
 ### API
 
-````{py:function} outcome_stats(data: causalis.dgp.causaldata.CausalData | causalis.dgp.multicausaldata.MultiCausalData) -> pandas.DataFrame
+````{py:function} outcome_stats(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData) -> pandas.DataFrame
 :canonical: causalis.shared.outcome_stats.outcome_stats
 
 ```{autodoc2-docstring} causalis.shared.outcome_stats.outcome_stats

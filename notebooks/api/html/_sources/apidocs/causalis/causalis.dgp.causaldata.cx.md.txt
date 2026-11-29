@@ -1,0 +1,31 @@
+# {py:mod}`causalis.dgp.causaldata.cx`
+
+```{py:module} causalis.dgp.causaldata.cx
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.cx
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`generate_multi_dml_cx_26 <causalis.dgp.causaldata.cx.generate_multi_dml_cx_26>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.cx.generate_multi_dml_cx_26
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} generate_multi_dml_cx_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True, *, independent_streams: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.multicausaldata.MultiCausalData]
+:canonical: causalis.dgp.causaldata.cx.generate_multi_dml_cx_26
+
+```{autodoc2-docstring} causalis.dgp.causaldata.cx.generate_multi_dml_cx_26
+```
+````

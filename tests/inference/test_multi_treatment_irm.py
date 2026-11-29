@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.stats import norm
 from sklearn.dummy import DummyRegressor
 from sklearn.base import BaseEstimator
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -322,7 +323,7 @@ def test_multi_treatment_irm_atte_score_matches_closed_form_and_disables_hajek()
 
     np.testing.assert_allclose(psi_b, expected_psi_b, atol=1e-12, rtol=0.0)
     np.testing.assert_allclose(h, d / m_hat, atol=1e-12, rtol=0.0)
-    np.testing.assert_allclose(psi_a, -np.ones(y.shape[0], dtype=float), atol=0.0, rtol=0.0)
+    np.testing.assert_allclose(psi_a, -dk / pk, atol=0.0, rtol=0.0)
 
 
 def test_multi_treatment_irm_atte_api_uses_single_score():
@@ -397,7 +398,7 @@ def test_multi_treatment_irm_ate_is_stable_after_atte_calls():
     np.testing.assert_allclose(ate_before.ci_upper_absolute, ate_after.ci_upper_absolute, rtol=1e-10, atol=1e-12)
 
 
-def test_multi_treatment_irm_atte_relative_outputs_use_per_arm_control_mean():
+def test_multi_treatment_irm_atte_intervals_match_closed_form():
     data = _make_selection_multi_causal_data(seed=321)
     model = MultiTreatmentIRM(
         data=data,
@@ -409,17 +410,41 @@ def test_multi_treatment_irm_atte_relative_outputs_use_per_arm_control_mean():
 
     result = model.estimate(score="ATTE")
 
-    assert result.control_mean_by_arm is not None
-    assert result.control_mean_by_arm.shape == (2,)
-    np.testing.assert_allclose(
-        result.value_relative,
-        100.0 * result.value / result.control_mean_by_arm,
-        rtol=1e-10,
-        atol=1e-12,
+    df = data.get_df()
+    treatment = data.treatments.to_numpy(dtype=float)
+    treated_share = treatment[:, 1:].mean(axis=0)
+    treated_weight = treatment[:, 1:] / treated_share
+    control_weight = (
+        treatment[:, [0]] * model.m_hat_[:, 1:] / model.m_hat_[:, [0]] / treated_share
     )
+    g0 = model.g_hat_[:, [0]]
+    residual = df["y"].to_numpy()[:, None] - g0
+    effect_signal = (treated_weight - control_weight) * residual
+    effect = effect_signal.mean(axis=0)
+    influence = effect_signal - treated_weight * effect
+    expected_se = influence.std(axis=0, ddof=1) / np.sqrt(len(df))
+    critical = norm.ppf(1 - result.alpha / 2)
+
+    np.testing.assert_allclose(result.value, effect)
+    np.testing.assert_allclose(model.psi_, influence, atol=1e-12)
+    np.testing.assert_allclose(result.model_options["std_error"], expected_se)
+    np.testing.assert_allclose(result.ci_lower_absolute, effect - critical * expected_se)
+    np.testing.assert_allclose(result.ci_upper_absolute, effect + critical * expected_se)
+
+    control_signal = treated_weight * g0 + control_weight * residual
+    control_mean = control_signal.mean(axis=0)
+    relative = 100.0 * effect / control_mean
+    # The common treated-share denominator cancels in the relative effect.
+    relative_influence = 100.0 * (effect_signal - effect / control_mean * control_signal) / control_mean
+    relative_se = relative_influence.std(axis=0, ddof=1) / np.sqrt(len(df))
+
+    assert result.control_mean_by_arm is not None
+    np.testing.assert_allclose(result.control_mean_by_arm, control_mean)
+    np.testing.assert_allclose(result.value_relative, relative)
+    np.testing.assert_allclose(result.ci_lower_relative, relative - critical * relative_se)
+    np.testing.assert_allclose(result.ci_upper_relative, relative + critical * relative_se)
 
     summary = result.summary()
-    df = data.get_df()
     raw_control_mean = df.loc[df["d0"] == 1, "y"].mean()
     assert not np.allclose(result.control_mean_by_arm, raw_control_mean)
     for contrast in result.contrast_labels:

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.data_contracts.ipcw_estimate &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.data_contracts.rct_estimates" href="causalis.data_contracts.rct_estimates.html" />
+    <link rel="prev" title="causalis.data_contracts.multicausal_estimate" href="causalis.data_contracts.multicausal_estimate.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.data_contracts.ipcw_estimate">
+<span id="causalis-data-contracts-ipcw-estimate"></span><h1><a class="reference internal" href="#module-causalis.data_contracts.ipcw_estimate" title="causalis.data_contracts.ipcw_estimate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.data_contracts.ipcw_estimate</span></code></a><a class="headerlink" href="#module-causalis.data_contracts.ipcw_estimate" title="Link to this heading">¶</a></h1>
+<p>Result and diagnostic contracts for fixed-horizon IPCW estimates.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData" title="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IPCWDiagnosticData</span></code></a></p></td>
+<td><p>Keyed nuisance predictions, support and weights retained by IPCW.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate" title="causalis.data_contracts.ipcw_estimate.IPCWEstimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IPCWEstimate</span></code></a></p></td>
+<td><p>ATT for the sum of outcomes over a single trial’s fixed horizon.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.data_contracts.ipcw_estimate.__all__" title="causalis.data_contracts.ipcw_estimate.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.data_contracts.ipcw_estimate.</span></span><span class="sig-name descname"><span class="pre">IPCWDiagnosticData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="causalis.data_contracts.causal_diagnostic_data.html#causalis.data_contracts.causal_diagnostic_data.DiagnosticData" title="causalis.data_contracts.causal_diagnostic_data.DiagnosticData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">causalis.data_contracts.causal_diagnostic_data.DiagnosticData</span></code></a></p>
+<p>Keyed nuisance predictions, support and weights retained by IPCW.</p>
+<p><code class="docutils literal notranslate"><span class="pre">row_data</span></code> is keyed by unit and follow-up period; <code class="docutils literal notranslate"><span class="pre">baseline_data</span></code> has
+one row per unit. The estimator supplies normalized key names so reports
+can consume results independently of the source role column names.</p>
+<p class="rubric">Initialization</p>
+<p>Create a new model by parsing and validating input data from keyword arguments.</p>
+<p>Raises [<code class="docutils literal notranslate"><span class="pre">ValidationError</span></code>][pydantic_core.ValidationError] if the input data cannot be
+validated to form a valid model.</p>
+<p><code class="docutils literal notranslate"><span class="pre">self</span></code> is explicitly positional-only to allow <code class="docutils literal notranslate"><span class="pre">self</span></code> as a field name.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.model_config">
+<span class="sig-name descname"><span class="pre">model_config</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.model_config" title="Link to this definition">¶</a></dt>
+<dd><p>‘ConfigDict(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.row_data">
+<span class="sig-name descname"><span class="pre">row_data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.row_data" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.baseline_data">
+<span class="sig-name descname"><span class="pre">baseline_data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.baseline_data" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.support">
+<span class="sig-name descname"><span class="pre">support</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.support" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.weight_summary">
+<span class="sig-name descname"><span class="pre">weight_summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.weight_summary" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.data_contracts.ipcw_estimate.</span></span><span class="sig-name descname"><span class="pre">IPCWEstimate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">pydantic.BaseModel</span></code></p>
+<p>ATT for the sum of outcomes over a single trial’s fixed horizon.</p>
+<p><code class="docutils literal notranslate"><span class="pre">treatment_mean</span></code> is the observed treated horizon-total mean;
+<code class="docutils literal notranslate"><span class="pre">control_mean</span></code> is the weighted no-activation counterfactual total for
+that target population. Their difference is <code class="docutils literal notranslate"><span class="pre">value</span></code>. Inference fields
+are <code class="docutils literal notranslate"><span class="pre">None</span></code> when bootstrap inference was not requested. Monthly and
+cumulative effect tables retain the same follow-up indexing.</p>
+<p class="rubric">Initialization</p>
+<p>Create a new model by parsing and validating input data from keyword arguments.</p>
+<p>Raises [<code class="docutils literal notranslate"><span class="pre">ValidationError</span></code>][pydantic_core.ValidationError] if the input data cannot be
+validated to form a valid model.</p>
+<p><code class="docutils literal notranslate"><span class="pre">self</span></code> is explicitly positional-only to allow <code class="docutils literal notranslate"><span class="pre">self</span></code> as a field name.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_config">
+<span class="sig-name descname"><span class="pre">model_config</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_config" title="Link to this definition">¶</a></dt>
+<dd><p>‘ConfigDict(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.estimand">
+<span class="sig-name descname"><span class="pre">estimand</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="pre">ATT_no_activation</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.estimand" title="Link to this definition">¶</a></dt>
+<dd><p>‘ATT_no_activation’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.model">
+<span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.model" title="Link to this definition">¶</a></dt>
+<dd><p>‘IPCW’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.value">
+<span class="sig-name descname"><span class="pre">value</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.value" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.std_error">
+<span class="sig-name descname"><span class="pre">std_error</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.std_error" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower_absolute">
+<span class="sig-name descname"><span class="pre">ci_lower_absolute</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower_absolute" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper_absolute">
+<span class="sig-name descname"><span class="pre">ci_upper_absolute</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper_absolute" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.p_value">
+<span class="sig-name descname"><span class="pre">p_value</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.p_value" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.is_significant">
+<span class="sig-name descname"><span class="pre">is_significant</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.is_significant" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.alpha">
+<span class="sig-name descname"><span class="pre">alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.alpha" title="Link to this definition">¶</a></dt>
+<dd><p>0.05</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_treated">
+<span class="sig-name descname"><span class="pre">n_treated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_treated" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_control">
+<span class="sig-name descname"><span class="pre">n_control</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_control" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.horizon">
+<span class="sig-name descname"><span class="pre">horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.horizon" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.trial_id">
+<span class="sig-name descname"><span class="pre">trial_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Hashable</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.trial_id" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment_mean">
+<span class="sig-name descname"><span class="pre">treatment_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment_mean" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.control_mean">
+<span class="sig-name descname"><span class="pre">control_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.control_mean" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.outcome">
+<span class="sig-name descname"><span class="pre">outcome</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.outcome" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment">
+<span class="sig-name descname"><span class="pre">treatment</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.baseline_covariates">
+<span class="sig-name descname"><span class="pre">baseline_covariates</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.baseline_covariates" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.censoring_covariates">
+<span class="sig-name descname"><span class="pre">censoring_covariates</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.censoring_covariates" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_options">
+<span class="sig-name descname"><span class="pre">model_options</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_options" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.period_effects">
+<span class="sig-name descname"><span class="pre">period_effects</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.period_effects" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.cumulative_effects">
+<span class="sig-name descname"><span class="pre">cumulative_effects</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.cumulative_effects" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.diagnostic_data">
+<span class="sig-name descname"><span class="pre">diagnostic_data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData" title="causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData"><span class="pre">causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.diagnostic_data" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.created_at">
+<span class="sig-name descname"><span class="pre">created_at</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime.datetime</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.created_at" title="Link to this definition">¶</a></dt>
+<dd><p>‘Field(…)’</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.att">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">att</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.att" title="Link to this definition">¶</a></dt>
+<dd><p>Alias for the horizon-total ATT.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.se">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">se</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.se" title="Link to this definition">¶</a></dt>
+<dd><p>Alias for the bootstrap standard error.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ci_lower</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ci_upper</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.IPCWEstimate.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.IPCWEstimate.summary" title="Link to this definition">¶</a></dt>
+<dd><p>Return scalar ATT, uncertainty and trial metadata as a table.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.data_contracts.ipcw_estimate.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.data_contracts.ipcw_estimate.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.data_contracts.ipcw_estimate.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘IPCWDiagnosticData’, ‘IPCWEstimate’]</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.data_contracts.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.data_contracts</span></code></a><ul>
+      <li>Previous: <a href="causalis.data_contracts.multicausal_estimate.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.data_contracts.multicausal_estimate</span></code></a></li>
+      <li>Next: <a href="causalis.data_contracts.rct_estimates.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.data_contracts.rct_estimates</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.data_contracts.ipcw_estimate.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

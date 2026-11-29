@@ -1,0 +1,34 @@
+# {py:mod}`causalis.datasets`
+
+```{py:module} causalis.datasets
+```
+
+```{autodoc2-docstring} causalis.datasets
+:allowtitles:
+```
+
+## Package Contents
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.datasets.__all__>`
+  - ```{autodoc2-docstring} causalis.datasets.__all__
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} __all__
+:canonical: causalis.datasets.__all__
+:value: >
+   ['fetch_401k', 'fetch_hillstrom', 'fetch_pennsylvania_bonus', 'load_401k_eligibility', 'load_hillstr...
+
+```{autodoc2-docstring} causalis.datasets.__all__
+```
+
+````

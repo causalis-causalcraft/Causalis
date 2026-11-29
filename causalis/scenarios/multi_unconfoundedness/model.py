@@ -144,7 +144,7 @@ class MultiTreatmentIRM(BaseEstimator):
 
     .. math::
 
-        \mathbb{E}_n[\psi_a(W_i; \hat\eta)\theta_k + \psi_{b, k}(W_i; \hat\eta)] = 0,
+        \mathbb{E}_n[\psi_{a, k}(W_i; \hat\eta)\theta_k + \psi_{b, k}(W_i; \hat\eta)] = 0,
 
     which yields the closed-form estimate
 
@@ -153,7 +153,7 @@ class MultiTreatmentIRM(BaseEstimator):
         \hat\theta_k
         =
         -\frac{\mathbb{E}_n[\psi_{b, k}(W_i; \hat\eta)]}
-        {\mathbb{E}_n[\psi_a(W_i; \hat\eta)]}.
+        {\mathbb{E}_n[\psi_{a, k}(W_i; \hat\eta)]}.
 
     For the pairwise ATE, the score component for each active arm :math:`k > 0`
     is
@@ -168,7 +168,7 @@ class MultiTreatmentIRM(BaseEstimator):
         -
         (Y - \hat g_0(X)) \frac{d_0}{\tilde m_0(X)},
 
-    with :math:`\psi_a = -1`. Here :math:`d_k = 1\{D=k\}` and
+    with :math:`\psi_{a, k} = -1`. Here :math:`d_k = 1\{D=k\}` and
     :math:`\tilde m_k` denotes the trimmed-and-renormalized propensity for arm
     :math:`k`.
 
@@ -186,8 +186,8 @@ class MultiTreatmentIRM(BaseEstimator):
         \frac{\tilde m_k(X)}{\tilde m_0(X)}
         (Y - \hat g_0(X)).
 
-    For ATTE, :math:`\psi_a = -1` in the solved moment equation and the
-    returned estimate object keeps the same shape and fields as for ATE.
+    For ATTE, :math:`\psi_{a, k} = -d_k / p_k`. This coefficient accounts for
+    variability in the estimated treatment share in Wald inference.
     """
     def __init__(
         self,
@@ -727,6 +727,7 @@ class MultiTreatmentIRM(BaseEstimator):
         score_u = str(self.score if score is None else score).upper()
         h = self._normalize_ipw_terms(d, m_hat, score=score_u)
         if score_u == "ATE":
+            psi_a = -np.ones(y.shape[0], dtype=float)
             # For each active arm k>0, compare k vs baseline arm 0 in one vectorized expression.
             psi_b = (
                 (g_hat[:, 1:] - g_hat[:, [0]])
@@ -759,8 +760,9 @@ class MultiTreatmentIRM(BaseEstimator):
 
             # For ATTE, Y(k) is observed for treated units in arm k, so the
             # orthogonal score keeps only the baseline nuisance in final form.
-            psi_b = (dk / pk[None, :]) * residual0 - (d0 / pk[None, :]) * ratio * residual0
-        psi_a = -np.ones(y.shape[0], dtype=float)
+            treated_weights = dk / pk
+            psi_a = -treated_weights
+            psi_b = treated_weights * residual0 - (d0 / pk) * ratio * residual0
         return y_col, u, h, psi_a, psi_b
 
     def _solve_moment_and_inference(
@@ -772,14 +774,15 @@ class MultiTreatmentIRM(BaseEstimator):
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
         """Solve E_n[psi_a * theta + psi_b] = 0 and compute Wald inference."""
         n = psi_a.shape[0]
-        J = float(np.mean(psi_a))
-        if abs(J) < 1e-16:
+        psi_a_columns = psi_a[:, None] if psi_a.ndim == 1 else psi_a
+        J = np.mean(psi_a_columns, axis=0)
+        if np.any(np.abs(J) < 1e-16):
             theta_hat = np.full(self.n_treatments - 1, np.nan, dtype=float)
             influence = np.zeros((n, self.n_treatments - 1), dtype=float)
             se = np.full(self.n_treatments - 1, np.nan, dtype=float)
         else:
             theta_hat = -np.mean(psi_b, axis=0) / J
-            psi_res = psi_b + psi_a[:, None] * theta_hat[None, :]
+            psi_res = psi_b + psi_a_columns * theta_hat
             influence = -psi_res / J
             var = (
                 np.var(influence, axis=0, ddof=1) / n
@@ -851,9 +854,10 @@ class MultiTreatmentIRM(BaseEstimator):
         dk = d[:, 1:].astype(float)
         pk = dk.mean(axis=0)
         ratio = m_hat[:, 1:] / m_hat[:, [0]]
-        psi_mu_c = (dk / pk[None, :]) * g0_hat + (ratio / pk[None, :]) * d0 * residual0
+        treated_weights = dk / pk
+        psi_mu_c = treated_weights * g0_hat + (ratio / pk) * d0 * residual0
         mu_c = np.mean(psi_mu_c, axis=0)
-        psi_mu_c_centered = psi_mu_c - mu_c[None, :]
+        psi_mu_c_centered = psi_mu_c - treated_weights * mu_c
 
         tau_rel = np.full_like(theta_hat, np.nan, dtype=float)
         ci_low_rel = np.full_like(theta_hat, np.nan, dtype=float)

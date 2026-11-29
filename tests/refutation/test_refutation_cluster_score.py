@@ -83,8 +83,8 @@ def test_clustered_dgp_score_plugin_matches_estimator(score):
     assert report["influence_diagnostics"]["se_plugin"] == pytest.approx(model.se_[0], rel=1e-12)
     saved = run_score_diagnostics(None, estimate)
     pd.testing.assert_frame_equal(saved["orthogonality_derivatives"], report["orthogonality_derivatives"])
-    assert saved["oos_moment_test"]["available"] is False
-    assert saved["oos_moment_test"]["descriptive_available"] is True
+    pd.testing.assert_frame_equal(saved["fold_table"], report["fold_table"])
+    assert saved["max_shift"] == pytest.approx(report["max_shift"])
 
 
 @pytest.mark.parametrize("clustered", [False, True])

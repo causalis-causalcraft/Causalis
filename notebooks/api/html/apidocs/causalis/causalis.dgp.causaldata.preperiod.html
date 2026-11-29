@@ -14,8 +14,8 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="causalis.dgp.causaldata.functional" href="causalis.dgp.causaldata.functional.html" />
-    <link rel="prev" title="causalis.dgp.causaldata" href="causalis.dgp.causaldata.html" />
+    <link rel="next" title="causalis.dgp.causaldata.cuped" href="causalis.dgp.causaldata.cuped.html" />
+    <link rel="prev" title="causalis.dgp.causaldata.multi_observational" href="causalis.dgp.causaldata.multi_observational.html" />
    
   <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
   
@@ -59,7 +59,7 @@
 Returns (sigma, achieved_corr).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.preperiod.add_preperiod_covariate" title="causalis.dgp.causaldata.preperiod.add_preperiod_covariate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_preperiod_covariate</span></code></a></p></td>
-<td><p>Standardized utility to add a calibrated pre-period covariate to a DataFrame.</p></td>
+<td><p>Add a measurement whose noise scale is calibrated to a target correlation.</p></td>
 </tr>
 </tbody>
 </table>
@@ -158,26 +158,18 @@ Returns (sigma, achieved_corr).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.preperiod.add_preperiod_covariate">
-<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.preperiod.</span></span><span class="sig-name descname"><span class="pre">add_preperiod_covariate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pre_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_builder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#causalis.dgp.causaldata.preperiod.PreCorrSpec" title="causalis.dgp.causaldata.preperiod.PreCorrSpec"><span class="pre">causalis.dgp.causaldata.preperiod.PreCorrSpec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.random.Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.preperiod.add_preperiod_covariate" title="Link to this definition">¶</a></dt>
-<dd><p>Standardized utility to add a calibrated pre-period covariate to a DataFrame.</p>
-<p class="rubric" id="id1">Parameters</p>
-<p>df : pd.DataFrame
-The dataset.
-y_col : str
-Name of the outcome column.
-d_col : str
-Name of the treatment column.
-pre_name : str
-Name of the new pre-period covariate column.
-base_builder : callable
-Function df -&gt; y_pre_base (np.ndarray) providing the shared signal.
-spec : PreCorrSpec
-Specification for target correlation and scale.
-rng : np.random.Generator
-Random number generator.
-mask : np.ndarray, optional
-Boolean mask of rows to use for calibration (e.g. control group).
-If None, use control group (d == 0).</p>
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.preperiod.</span></span><span class="sig-name descname"><span class="pre">add_preperiod_covariate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pre_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_builder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#causalis.dgp.causaldata.preperiod.PreCorrSpec" title="causalis.dgp.causaldata.preperiod.PreCorrSpec"><span class="pre">causalis.dgp.causaldata.preperiod.PreCorrSpec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.random.Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration_rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.random.Generator</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.preperiod.add_preperiod_covariate" title="Link to this definition">¶</a></dt>
+<dd><p>Add a measurement whose noise scale is calibrated to a target correlation.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">calibration=(pilot_base,</span> <span class="pre">pilot_control_outcomes)</span></code>, only the pilot
+determines the scale. <code class="docutils literal notranslate"><span class="pre">base_builder</span></code> supplies the experimental baseline
+signal. The experimental control outcomes and optional control mask are
+used solely to report the realized correlation. All dataset generators
+use this mode.</p>
+<p>Omitting the pilot performs retrospective, in-sample calibration on the
+masked rows of <code class="docutils literal notranslate"><span class="pre">df</span></code> (controls by default). This mode uses post-treatment
+data and creates a descriptive covariate for that realized dataset.
+<code class="docutils literal notranslate"><span class="pre">df.attrs[&quot;preperiod&quot;]</span></code> records the calibration mode, target, calibration
+and realized correlations for each measurement.</p>
 </dd></dl>
 
 </section>
@@ -225,8 +217,8 @@ If None, use control group (d == 0).</p>
   <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
   <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
   <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
-      <li>Previous: <a href="causalis.dgp.causaldata.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a></li>
-      <li>Next: <a href="causalis.dgp.causaldata.functional.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.functional</span></code></a></li>
+      <li>Previous: <a href="causalis.dgp.causaldata.multi_observational.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.multi_observational</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.cuped.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.cuped</span></code></a></li>
   </ul></li>
   </ul></li>
   </ul></li>

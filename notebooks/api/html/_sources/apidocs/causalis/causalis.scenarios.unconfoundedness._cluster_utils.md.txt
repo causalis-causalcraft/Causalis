@@ -1,0 +1,57 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._cluster_utils`
+
+```{py:module} causalis.scenarios.unconfoundedness._cluster_utils
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`compact_cluster_codes <causalis.scenarios.unconfoundedness._cluster_utils.compact_cluster_codes>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.compact_cluster_codes
+    :summary:
+    ```
+* - {py:obj}`inference_metadata <causalis.scenarios.unconfoundedness._cluster_utils.inference_metadata>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.inference_metadata
+    :summary:
+    ```
+* - {py:obj}`mean_covariance <causalis.scenarios.unconfoundedness._cluster_utils.mean_covariance>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.mean_covariance
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} compact_cluster_codes(codes: typing.Any, n: int) -> numpy.ndarray
+:canonical: causalis.scenarios.unconfoundedness._cluster_utils.compact_cluster_codes
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.compact_cluster_codes
+```
+````
+
+````{py:function} inference_metadata(codes: numpy.ndarray | None) -> dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness._cluster_utils.inference_metadata
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.inference_metadata
+```
+````
+
+````{py:function} mean_covariance(*influence_vectors: numpy.ndarray, cluster_codes: numpy.ndarray | None = None) -> numpy.ndarray
+:canonical: causalis.scenarios.unconfoundedness._cluster_utils.mean_covariance
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._cluster_utils.mean_covariance
+```
+````

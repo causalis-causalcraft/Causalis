@@ -1,0 +1,454 @@
+# {py:mod}`causalis.data_contracts.ipcw_estimate`
+
+```{py:module} causalis.data_contracts.ipcw_estimate
+```
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`IPCWDiagnosticData <causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData>`
+  - ```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData
+    :summary:
+    ```
+* - {py:obj}`IPCWEstimate <causalis.data_contracts.ipcw_estimate.IPCWEstimate>`
+  - ```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.data_contracts.ipcw_estimate.__all__>`
+  - ```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.__all__
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} IPCWDiagnosticData(/, **data: typing.Any)
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData
+
+Bases: {py:obj}`causalis.data_contracts.causal_diagnostic_data.DiagnosticData`
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.__init__
+```
+
+````{py:attribute} model_config
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.model_config
+:value: >
+   'ConfigDict(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.model_config
+```
+
+````
+
+````{py:attribute} row_data
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.row_data
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.row_data
+```
+
+````
+
+````{py:attribute} baseline_data
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.baseline_data
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.baseline_data
+```
+
+````
+
+````{py:attribute} support
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.support
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.support
+```
+
+````
+
+````{py:attribute} weight_summary
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.weight_summary
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData.weight_summary
+```
+
+````
+
+`````
+
+`````{py:class} IPCWEstimate(/, **data: typing.Any)
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate
+
+Bases: {py:obj}`pydantic.BaseModel`
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.__init__
+```
+
+````{py:attribute} model_config
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_config
+:value: >
+   'ConfigDict(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_config
+```
+
+````
+
+````{py:attribute} estimand
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.estimand
+:type: typing.Literal[ATT_no_activation]
+:value: >
+   'ATT_no_activation'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.estimand
+```
+
+````
+
+````{py:attribute} model
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.model
+:type: str
+:value: >
+   'IPCW'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.model
+```
+
+````
+
+````{py:attribute} value
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.value
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.value
+```
+
+````
+
+````{py:attribute} std_error
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.std_error
+:type: float | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.std_error
+```
+
+````
+
+````{py:attribute} ci_lower_absolute
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower_absolute
+:type: float | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower_absolute
+```
+
+````
+
+````{py:attribute} ci_upper_absolute
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper_absolute
+:type: float | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper_absolute
+```
+
+````
+
+````{py:attribute} p_value
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.p_value
+:type: float | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.p_value
+```
+
+````
+
+````{py:attribute} is_significant
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.is_significant
+:type: bool | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.is_significant
+```
+
+````
+
+````{py:attribute} alpha
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.alpha
+:type: float
+:value: >
+   0.05
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.alpha
+```
+
+````
+
+````{py:attribute} n_treated
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_treated
+:type: int
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_treated
+```
+
+````
+
+````{py:attribute} n_control
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_control
+:type: int
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.n_control
+```
+
+````
+
+````{py:attribute} horizon
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.horizon
+:type: int
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.horizon
+```
+
+````
+
+````{py:attribute} trial_id
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.trial_id
+:type: typing.Hashable
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.trial_id
+```
+
+````
+
+````{py:attribute} treatment_mean
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment_mean
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment_mean
+```
+
+````
+
+````{py:attribute} control_mean
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.control_mean
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.control_mean
+```
+
+````
+
+````{py:attribute} outcome
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.outcome
+:type: str
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.outcome
+```
+
+````
+
+````{py:attribute} treatment
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment
+:type: str
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.treatment
+```
+
+````
+
+````{py:attribute} baseline_covariates
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.baseline_covariates
+:type: list[str]
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.baseline_covariates
+```
+
+````
+
+````{py:attribute} censoring_covariates
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.censoring_covariates
+:type: list[str]
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.censoring_covariates
+```
+
+````
+
+````{py:attribute} model_options
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_options
+:type: dict[str, typing.Any]
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.model_options
+```
+
+````
+
+````{py:attribute} period_effects
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.period_effects
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.period_effects
+```
+
+````
+
+````{py:attribute} cumulative_effects
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.cumulative_effects
+:type: pandas.DataFrame
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.cumulative_effects
+```
+
+````
+
+````{py:attribute} diagnostic_data
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.diagnostic_data
+:type: causalis.data_contracts.ipcw_estimate.IPCWDiagnosticData | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.diagnostic_data
+```
+
+````
+
+````{py:attribute} created_at
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.created_at
+:type: datetime.datetime
+:value: >
+   'Field(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.created_at
+```
+
+````
+
+````{py:property} att
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.att
+:type: float
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.att
+```
+
+````
+
+````{py:property} se
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.se
+:type: float | None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.se
+```
+
+````
+
+````{py:property} ci_lower
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower
+:type: float | None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_lower
+```
+
+````
+
+````{py:property} ci_upper
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper
+:type: float | None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.ci_upper
+```
+
+````
+
+````{py:method} summary() -> pandas.DataFrame
+:canonical: causalis.data_contracts.ipcw_estimate.IPCWEstimate.summary
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.IPCWEstimate.summary
+```
+
+````
+
+`````
+
+````{py:data} __all__
+:canonical: causalis.data_contracts.ipcw_estimate.__all__
+:value: >
+   ['IPCWDiagnosticData', 'IPCWEstimate']
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_estimate.__all__
+```
+
+````

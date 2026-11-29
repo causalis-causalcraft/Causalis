@@ -1,0 +1,53 @@
+# {py:mod}`causalis.scenarios.ipcw.dgp`
+
+```{py:module} causalis.scenarios.ipcw.dgp
+```
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.dgp
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`generate_ipcw_data <causalis.scenarios.ipcw.dgp.generate_ipcw_data>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.dgp.generate_ipcw_data
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.scenarios.ipcw.dgp.__all__>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.dgp.__all__
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} generate_ipcw_data(n_clients: int = 5000, n_periods: int = 24, g: int = 10, horizon: int = 6, scenario: str = 'baseline', seed: int | None = 42, return_ipcw_data: bool = True, **dgp_params: typing.Any) -> tuple[causalis.data_contracts.ipcw_data.IPCWData | pandas.DataFrame, dict[str, typing.Any], dict[str, typing.Any]]
+:canonical: causalis.scenarios.ipcw.dgp.generate_ipcw_data
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.dgp.generate_ipcw_data
+```
+````
+
+````{py:data} __all__
+:canonical: causalis.scenarios.ipcw.dgp.__all__
+:value: >
+   ['generate_ipcw_data']
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.dgp.__all__
+```
+
+````

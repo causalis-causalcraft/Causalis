@@ -1,0 +1,792 @@
+# {py:mod}`causalis.dgp.organic_activation.base`
+
+```{py:module} causalis.dgp.organic_activation.base
+```
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`OrganicActivationConfig <causalis.dgp.organic_activation.base.OrganicActivationConfig>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig
+    :summary:
+    ```
+* - {py:obj}`OrganicActivationGenerator <causalis.dgp.organic_activation.base.OrganicActivationGenerator>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationGenerator
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`replay_activation <causalis.dgp.organic_activation.base.replay_activation>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.replay_activation
+    :summary:
+    ```
+* - {py:obj}`generate_organic_activation_data <causalis.dgp.organic_activation.base.generate_organic_activation_data>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.generate_organic_activation_data
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`SCENARIOS <causalis.dgp.organic_activation.base.SCENARIOS>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.SCENARIOS
+    :summary:
+    ```
+* - {py:obj}`generate_data <causalis.dgp.organic_activation.base.generate_data>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.base.generate_data
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} SCENARIOS
+:canonical: causalis.dgp.organic_activation.base.SCENARIOS
+:value: >
+   ('baseline', 'latent_level_confounding', 'observed_timevarying_confounding', 'hidden_timevarying_con...
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.SCENARIOS
+```
+
+````
+
+`````{py:class} OrganicActivationConfig
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig
+```
+
+````{py:attribute} n_clients
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.n_clients
+:type: int
+:value: >
+   50000
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.n_clients
+```
+
+````
+
+````{py:attribute} n_periods
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.n_periods
+:type: int
+:value: >
+   24
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.n_periods
+```
+
+````
+
+````{py:attribute} horizon
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.horizon
+:type: int
+:value: >
+   6
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.horizon
+```
+
+````
+
+````{py:attribute} scenario
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.scenario
+:type: str
+:value: >
+   'baseline'
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.scenario
+```
+
+````
+
+````{py:attribute} seed
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.seed
+:type: int | None
+:value: >
+   42
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.seed
+```
+
+````
+
+````{py:attribute} entry_max
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.entry_max
+:type: int
+:value: >
+   9
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.entry_max
+```
+
+````
+
+````{py:attribute} main_cohorts
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.main_cohorts
+:type: tuple[int, ...]
+:value: >
+   'tuple(...)'
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.main_cohorts
+```
+
+````
+
+````{py:attribute} calendar_start
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.calendar_start
+:type: str
+:value: >
+   '2024-01'
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.calendar_start
+```
+
+````
+
+````{py:attribute} income_log_mean
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_mean
+:type: float
+:value: >
+   'float(...)'
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_mean
+```
+
+````
+
+````{py:attribute} income_log_std
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_std
+:type: float
+:value: >
+   0.6
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.income_log_std
+```
+
+````
+
+````{py:attribute} salary_probability
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.salary_probability
+:type: float
+:value: >
+   0.55
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.salary_probability
+```
+
+````
+
+````{py:attribute} segment_probabilities
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.segment_probabilities
+:type: tuple[float, ...]
+:value: >
+   (0.55, 0.3, 0.15)
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.segment_probabilities
+```
+
+````
+
+````{py:attribute} digital_alpha
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_alpha
+:type: float
+:value: >
+   2.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_alpha
+```
+
+````
+
+````{py:attribute} digital_beta
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_beta
+:type: float
+:value: >
+   2.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.digital_beta
+```
+
+````
+
+````{py:attribute} state_rho
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.state_rho
+:type: float
+:value: >
+   0.65
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.state_rho
+```
+
+````
+
+````{py:attribute} state_innovation_std
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.state_innovation_std
+:type: float
+:value: >
+   0.7
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.state_innovation_std
+```
+
+````
+
+````{py:attribute} state_income
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.state_income
+:type: float
+:value: >
+   0.35
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.state_income
+```
+
+````
+
+````{py:attribute} state_salary
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.state_salary
+:type: float
+:value: >
+   0.25
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.state_salary
+```
+
+````
+
+````{py:attribute} state_digital
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.state_digital
+:type: float
+:value: >
+   0.6
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.state_digital
+```
+
+````
+
+````{py:attribute} latent_level_std
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.latent_level_std
+:type: float
+:value: >
+   250.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.latent_level_std
+```
+
+````
+
+````{py:attribute} hidden_rho
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_rho
+:type: float
+:value: >
+   0.55
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_rho
+```
+
+````
+
+````{py:attribute} hidden_innovation_std
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_innovation_std
+:type: float
+:value: >
+   1.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hidden_innovation_std
+```
+
+````
+
+````{py:attribute} hazard_intercept
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_intercept
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_intercept
+```
+
+````
+
+````{py:attribute} hazard_tenure
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_tenure
+:type: float
+:value: >
+   0.15
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_tenure
+```
+
+````
+
+````{py:attribute} hazard_seasonality
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_seasonality
+:type: float
+:value: >
+   0.2
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_seasonality
+```
+
+````
+
+````{py:attribute} hazard_income
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_income
+:type: float
+:value: >
+   0.55
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_income
+```
+
+````
+
+````{py:attribute} hazard_salary
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_salary
+:type: float
+:value: >
+   0.45
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_salary
+```
+
+````
+
+````{py:attribute} hazard_segment
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_segment
+:type: float
+:value: >
+   0.25
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_segment
+```
+
+````
+
+````{py:attribute} hazard_digital
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_digital
+:type: float
+:value: >
+   1.1
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_digital
+```
+
+````
+
+````{py:attribute} hazard_interaction
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_interaction
+:type: float
+:value: >
+   0.35
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_interaction
+```
+
+````
+
+````{py:attribute} hazard_score_bound
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_score_bound
+:type: float
+:value: >
+   2.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_score_bound
+```
+
+````
+
+````{py:attribute} hazard_latent
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_latent
+:type: float
+:value: >
+   0.9
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_latent
+```
+
+````
+
+````{py:attribute} hazard_observed_state
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_observed_state
+:type: float
+:value: >
+   0.8
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_observed_state
+```
+
+````
+
+````{py:attribute} hazard_hidden_state
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_hidden_state
+:type: float
+:value: >
+   0.9
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.hazard_hidden_state
+```
+
+````
+
+````{py:attribute} weak_overlap_strength
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.weak_overlap_strength
+:type: float
+:value: >
+   10.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.weak_overlap_strength
+```
+
+````
+
+````{py:attribute} outcome_intercept
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_intercept
+:type: float
+:value: >
+   300.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_intercept
+```
+
+````
+
+````{py:attribute} outcome_income
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_income
+:type: float
+:value: >
+   200.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_income
+```
+
+````
+
+````{py:attribute} outcome_salary
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_salary
+:type: float
+:value: >
+   130.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_salary
+```
+
+````
+
+````{py:attribute} outcome_segment
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_segment
+:type: float
+:value: >
+   90.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_segment
+```
+
+````
+
+````{py:attribute} outcome_digital
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_digital
+:type: float
+:value: >
+   80.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_digital
+```
+
+````
+
+````{py:attribute} outcome_interaction
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_interaction
+:type: float
+:value: >
+   100.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_interaction
+```
+
+````
+
+````{py:attribute} outcome_tenure
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_tenure
+:type: float
+:value: >
+   60.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_tenure
+```
+
+````
+
+````{py:attribute} outcome_seasonality
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonality
+:type: float
+:value: >
+   100.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonality
+```
+
+````
+
+````{py:attribute} outcome_seasonal_harmonic
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonal_harmonic
+:type: float
+:value: >
+   0.5
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_seasonal_harmonic
+```
+
+````
+
+````{py:attribute} outcome_covariate_trend
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_covariate_trend
+:type: float
+:value: >
+   6.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_covariate_trend
+```
+
+````
+
+````{py:attribute} outcome_trend_income
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_income
+:type: float
+:value: >
+   0.6
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_income
+```
+
+````
+
+````{py:attribute} outcome_trend_salary
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_salary
+:type: float
+:value: >
+   1.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_salary
+```
+
+````
+
+````{py:attribute} outcome_trend_segment
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_segment
+:type: float
+:value: >
+   0.2
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_trend_segment
+```
+
+````
+
+````{py:attribute} outcome_observed_state
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_observed_state
+:type: float
+:value: >
+   160.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_observed_state
+```
+
+````
+
+````{py:attribute} outcome_hidden_state
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_hidden_state
+:type: float
+:value: >
+   180.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_hidden_state
+```
+
+````
+
+````{py:attribute} outcome_noise_std
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_std
+:type: float
+:value: >
+   260.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_std
+```
+
+````
+
+````{py:attribute} outcome_noise_df
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_df
+:type: float
+:value: >
+   5.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_noise_df
+```
+
+````
+
+````{py:attribute} outcome_asymmetry_scale
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_scale
+:type: float
+:value: >
+   60.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_scale
+```
+
+````
+
+````{py:attribute} outcome_asymmetry_sigma
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_sigma
+:type: float
+:value: >
+   0.6
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.outcome_asymmetry_sigma
+```
+
+````
+
+````{py:attribute} effect_base
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_base
+:type: float
+:value: >
+   220.0
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_base
+```
+
+````
+
+````{py:attribute} effect_income
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_income
+:type: float
+:value: >
+   0.25
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_income
+```
+
+````
+
+````{py:attribute} effect_salary
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_salary
+:type: float
+:value: >
+   0.2
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_salary
+```
+
+````
+
+````{py:attribute} effect_digital
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_digital
+:type: float
+:value: >
+   0.25
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_digital
+```
+
+````
+
+````{py:attribute} effect_ramp
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_ramp
+:type: float
+:value: >
+   2.5
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_ramp
+```
+
+````
+
+````{py:attribute} effect_slope
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_slope
+:type: float
+:value: >
+   0.02
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.effect_slope
+```
+
+````
+
+````{py:method} __post_init__() -> None
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationConfig.__post_init__
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationConfig.__post_init__
+```
+
+````
+
+`````
+
+````{py:function} replay_activation(exogenous: dict[str, numpy.ndarray], config: causalis.dgp.organic_activation.base.OrganicActivationConfig, *, skip_period: int | None = None, force_start_period: int | None = None, never_activate: bool = False) -> numpy.ndarray
+:canonical: causalis.dgp.organic_activation.base.replay_activation
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.replay_activation
+```
+````
+
+`````{py:class} OrganicActivationGenerator(config: causalis.dgp.organic_activation.base.OrganicActivationConfig)
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationGenerator
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationGenerator
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationGenerator.__init__
+```
+
+````{py:method} generate() -> tuple[pandas.DataFrame, dict[str, typing.Any], dict[str, typing.Any]]
+:canonical: causalis.dgp.organic_activation.base.OrganicActivationGenerator.generate
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.OrganicActivationGenerator.generate
+```
+
+````
+
+`````
+
+````{py:function} generate_organic_activation_data(n_clients: int = 50000, n_periods: int = 24, horizon: int = 6, scenario: str = 'baseline', seed: int | None = 42, **dgp_params: typing.Any) -> tuple[pandas.DataFrame, dict[str, typing.Any], dict[str, typing.Any]]
+:canonical: causalis.dgp.organic_activation.base.generate_organic_activation_data
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.generate_organic_activation_data
+```
+````
+
+````{py:data} generate_data
+:canonical: causalis.dgp.organic_activation.base.generate_data
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.base.generate_data
+```
+
+````

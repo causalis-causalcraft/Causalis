@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.dgp.causaldata.coverage &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="causalis.dgp.causaldata.rich" href="causalis.dgp.causaldata.rich.html" />
+    <link rel="prev" title="causalis.dgp.causaldata.cuped" href="causalis.dgp.causaldata.cuped.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.dgp.causaldata.coverage">
+<span id="causalis-dgp-causaldata-coverage"></span><h1><a class="reference internal" href="#module-causalis.dgp.causaldata.coverage" title="causalis.dgp.causaldata.coverage"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.coverage</span></code></a><a class="headerlink" href="#module-causalis.dgp.causaldata.coverage" title="Link to this heading">¶</a></h1>
+<p>Observational simulation designs with exact population effects for IRM.</p>
+<p>Each draw samples customers with replacement from a fixed, fully synthetic
+population. The covariates have realistic units and jointly varying customer
+attributes. The generators average conditional effects over the entire
+reference population to compute ground truth.</p>
+<p>Very small draws may lack a treatment arm or covariate variation and fail
+<code class="docutils literal notranslate"><span class="pre">CausalData</span></code> validation or provide too little support to fit IRM.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="causalis.dgp.causaldata.coverage.IRMCoverageSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IRMCoverageSample</span></code></a></p></td>
+<td><p>A generated dataset and its population and row-level ground truth.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.generate_irm_linear" title="causalis.dgp.causaldata.coverage.generate_irm_linear"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_irm_linear</span></code></a></p></td>
+<td><p>Generate an additive Gaussian outcome with a constant effect of 1.25.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.generate_irm_binary" title="causalis.dgp.causaldata.coverage.generate_irm_binary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_irm_binary</span></code></a></p></td>
+<td><p>Generate binary conversion with lower treatment prevalence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.generate_irm_two_part" title="causalis.dgp.causaldata.coverage.generate_irm_two_part"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_irm_two_part</span></code></a></p></td>
+<td><p>Generate purchase spending with a point mass at zero and a Gamma tail.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.generate_irm_clustered" title="causalis.dgp.causaldata.coverage.generate_irm_clustered"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_irm_clustered</span></code></a></p></td>
+<td><p>Generate a continuous outcome for independent markets of varying sizes.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.dgp.causaldata.coverage.__all__" title="causalis.dgp.causaldata.coverage.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.IRMCoverageSample">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">IRMCoverageSample</span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="Link to this definition">¶</a></dt>
+<dd><p>A generated dataset and its population and row-level ground truth.</p>
+<p><code class="docutils literal notranslate"><span class="pre">data</span></code> contains the observed outcome, treatment, pre-treatment covariates
+and, for clustered samples, a cluster identifier. <code class="docutils literal notranslate"><span class="pre">oracle</span></code> has the same
+row index and stores the marginal propensity <code class="docutils literal notranslate"><span class="pre">m</span></code>, the potential-outcome
+means <code class="docutils literal notranslate"><span class="pre">g0</span></code> and <code class="docutils literal notranslate"><span class="pre">g1</span></code>, and their difference <code class="docutils literal notranslate"><span class="pre">cate</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ate</span></code> averages the conditional effect over all reference customers.
+<code class="docutils literal notranslate"><span class="pre">atte</span></code> averages it over those customers using propensity weights, which
+integrates over the treatment assignment. Both targets are fixed across
+seeds and sample sizes and are on the observed outcome scale.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.IRMCoverageSample.data">
+<span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.causaldata.html#causalis.data_contracts.causaldata.CausalData" title="causalis.data_contracts.causaldata.CausalData"><span class="pre">causalis.data_contracts.causaldata.CausalData</span></a></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample.data" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.IRMCoverageSample.oracle">
+<span class="sig-name descname"><span class="pre">oracle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample.oracle" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.IRMCoverageSample.ate">
+<span class="sig-name descname"><span class="pre">ate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample.ate" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.IRMCoverageSample.atte">
+<span class="sig-name descname"><span class="pre">atte</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample.atte" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.generate_irm_linear">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">generate_irm_linear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="causalis.dgp.causaldata.coverage.IRMCoverageSample"><span class="pre">causalis.dgp.causaldata.coverage.IRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.generate_irm_linear" title="Link to this definition">¶</a></dt>
+<dd><p>Generate an additive Gaussian outcome with a constant effect of 1.25.</p>
+<p>Measured customer attributes influence logistic treatment assignment and
+the outcome mean. Outcome noise is independent of assignment.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.generate_irm_binary">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">generate_irm_binary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="causalis.dgp.causaldata.coverage.IRMCoverageSample"><span class="pre">causalis.dgp.causaldata.coverage.IRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.generate_irm_binary" title="Link to this definition">¶</a></dt>
+<dd><p>Generate binary conversion with lower treatment prevalence.</p>
+<p>The conversion risk and the treatment’s log-odds effect depend on observed
+customer attributes. Conversion and assignment draws use independent
+innovations, and the oracle effect is a risk difference.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.generate_irm_two_part">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">generate_irm_two_part</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="causalis.dgp.causaldata.coverage.IRMCoverageSample"><span class="pre">causalis.dgp.causaldata.coverage.IRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.generate_irm_two_part" title="Link to this definition">¶</a></dt>
+<dd><p>Generate purchase spending with a point mass at zero and a Gamma tail.</p>
+<p>Treatment can shift both purchase probability and mean spending among
+buyers. The positive-amount mean is total expected spend divided by the
+probability of purchase. This produces skewed individual outcomes with
+an additive conditional mean and a heterogeneous effect of treatment.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.generate_irm_clustered">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">generate_irm_clustered</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">42</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_clusters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.dgp.causaldata.coverage.IRMCoverageSample" title="causalis.dgp.causaldata.coverage.IRMCoverageSample"><span class="pre">causalis.dgp.causaldata.coverage.IRMCoverageSample</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.generate_irm_clustered" title="Link to this definition">¶</a></dt>
+<dd><p>Generate a continuous outcome for independent markets of varying sizes.</p>
+<p>Unequal market sizes are drawn independently of customer attributes and
+assignment and outcome innovations. Market and individual Gaussian
+assignment shocks form a copula with unit-variance marginals, preserving
+the marginal logistic propensity. A separate market shock enters both
+potential outcomes. This induces within-market dependence while retaining
+conditional unconfoundedness and customer-weighted population effects.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.coverage.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.dgp.causaldata.coverage.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.dgp.causaldata.coverage.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘IRMCoverageSample’, ‘generate_irm_linear’, ‘generate_irm_binary’, ‘generate_irm_two_part’, ‘genera…</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">API Modules</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  <li><a href="../index.html">API Modules</a><ul>
+  <li><a href="causalis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis</span></code></a><ul>
+  <li><a href="causalis.dgp.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp</span></code></a><ul>
+  <li><a href="causalis.dgp.causaldata.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata</span></code></a><ul>
+      <li>Previous: <a href="causalis.dgp.causaldata.cuped.html" title="previous chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.cuped</span></code></a></li>
+      <li>Next: <a href="causalis.dgp.causaldata.rich.html" title="next chapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.dgp.causaldata.rich</span></code></a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.dgp.causaldata.coverage.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

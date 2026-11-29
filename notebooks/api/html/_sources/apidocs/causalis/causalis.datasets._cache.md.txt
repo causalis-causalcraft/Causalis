@@ -1,0 +1,35 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.datasets._cache`
+
+```{py:module} causalis.datasets._cache
+```
+
+```{autodoc2-docstring} causalis.datasets._cache
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`cached_path <causalis.datasets._cache.cached_path>`
+  - ```{autodoc2-docstring} causalis.datasets._cache.cached_path
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} cached_path(*, filename: str, url: str, sha256: str, cache_dir: str | os.PathLike[str] | None, download_if_missing: bool) -> pathlib.Path
+:canonical: causalis.datasets._cache.cached_path
+
+```{autodoc2-docstring} causalis.datasets._cache.cached_path
+```
+````

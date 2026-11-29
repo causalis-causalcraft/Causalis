@@ -15,6 +15,7 @@
 :maxdepth: 3
 
 causalis.data_contracts
+causalis.datasets
 causalis.dgp
 causalis.scenarios
 causalis.shared

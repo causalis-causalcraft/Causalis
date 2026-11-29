@@ -1,0 +1,248 @@
+# {py:mod}`causalis.data_contracts.ipcw_data`
+
+```{py:module} causalis.data_contracts.ipcw_data
+```
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`IPCWData <causalis.data_contracts.ipcw_data.IPCWData>`
+  - ```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.data_contracts.ipcw_data.__all__>`
+  - ```{autodoc2-docstring} causalis.data_contracts.ipcw_data.__all__
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} IPCWData(/, **data: typing.Any)
+:canonical: causalis.data_contracts.ipcw_data.IPCWData
+
+Bases: {py:obj}`pydantic.BaseModel`
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.__init__
+```
+
+````{py:attribute} model_config
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.model_config
+:value: >
+   'ConfigDict(...)'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.model_config
+```
+
+````
+
+````{py:attribute} df
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.df
+:type: pandas.DataFrame
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.df
+```
+
+````
+
+````{py:attribute} outcome
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.outcome
+:type: str
+:value: >
+   'ltv_monthly'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.outcome
+```
+
+````
+
+````{py:attribute} treatment
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.treatment
+:type: str
+:value: >
+   'baseline_d'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.treatment
+```
+
+````
+
+````{py:attribute} unit_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.unit_col
+:type: str
+:value: >
+   'client_id'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.unit_col
+```
+
+````
+
+````{py:attribute} trial_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.trial_col
+:type: str
+:value: >
+   'trial_id'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.trial_col
+```
+
+````
+
+````{py:attribute} time_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.time_col
+:type: str
+:value: >
+   'period'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.time_col
+```
+
+````
+
+````{py:attribute} followup_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.followup_col
+:type: str
+:value: >
+   'followup_month'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.followup_col
+```
+
+````
+
+````{py:attribute} at_risk_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.at_risk_col
+:type: str
+:value: >
+   'at_risk_of_censoring'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.at_risk_col
+```
+
+````
+
+````{py:attribute} censor_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.censor_col
+:type: str
+:value: >
+   'censor_now'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.censor_col
+```
+
+````
+
+````{py:attribute} outcome_usable_col
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.outcome_usable_col
+:type: str
+:value: >
+   'outcome_usable'
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.outcome_usable_col
+```
+
+````
+
+````{py:attribute} baseline_covariates
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.baseline_covariates
+:type: list[str] | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.baseline_covariates
+```
+
+````
+
+````{py:attribute} censoring_covariates
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.censoring_covariates
+:type: list[str] | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.censoring_covariates
+```
+
+````
+
+````{py:method} from_df(df: pandas.DataFrame, **kwargs: typing.Any) -> causalis.data_contracts.ipcw_data.IPCWData
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.from_df
+:classmethod:
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.from_df
+```
+
+````
+
+````{py:method} get_df() -> pandas.DataFrame
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.get_df
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.get_df
+```
+
+````
+
+````{py:property} horizon
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.horizon
+:type: int
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.horizon
+```
+
+````
+
+````{py:property} trial_id
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.trial_id
+:type: typing.Hashable
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.trial_id
+```
+
+````
+
+````{py:property} n_units
+:canonical: causalis.data_contracts.ipcw_data.IPCWData.n_units
+:type: int
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.IPCWData.n_units
+```
+
+````
+
+`````
+
+````{py:data} __all__
+:canonical: causalis.data_contracts.ipcw_data.__all__
+:value: >
+   ['IPCWData']
+
+```{autodoc2-docstring} causalis.data_contracts.ipcw_data.__all__
+```
+
+````

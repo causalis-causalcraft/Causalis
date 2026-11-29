@@ -1,0 +1,42 @@
+# {py:mod}`causalis.dgp.organic_activation.diagnostics`
+
+```{py:module} causalis.dgp.organic_activation.diagnostics
+```
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.diagnostics
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`validate_data <causalis.dgp.organic_activation.diagnostics.validate_data>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.diagnostics.validate_data
+    :summary:
+    ```
+* - {py:obj}`summarize_data <causalis.dgp.organic_activation.diagnostics.summarize_data>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.diagnostics.summarize_data
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} validate_data(df: pandas.DataFrame, oracle: dict[str, typing.Any], metadata: dict[str, typing.Any]) -> dict[str, bool]
+:canonical: causalis.dgp.organic_activation.diagnostics.validate_data
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.diagnostics.validate_data
+```
+````
+
+````{py:function} summarize_data(df: pandas.DataFrame, oracle: dict[str, typing.Any], metadata: dict[str, typing.Any]) -> dict[str, typing.Any]
+:canonical: causalis.dgp.organic_activation.diagnostics.summarize_data
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.diagnostics.summarize_data
+```
+````

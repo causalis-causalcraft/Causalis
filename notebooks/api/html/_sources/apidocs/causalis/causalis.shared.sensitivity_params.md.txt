@@ -1,0 +1,75 @@
+# {py:mod}`causalis.shared.sensitivity_params`
+
+```{py:module} causalis.shared.sensitivity_params
+```
+
+```{autodoc2-docstring} causalis.shared.sensitivity_params
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`resolve_strength_aliases <causalis.shared.sensitivity_params.resolve_strength_aliases>`
+  - ```{autodoc2-docstring} causalis.shared.sensitivity_params.resolve_strength_aliases
+    :summary:
+    ```
+* - {py:obj}`bias_factor <causalis.shared.sensitivity_params.bias_factor>`
+  - ```{autodoc2-docstring} causalis.shared.sensitivity_params.bias_factor
+    :summary:
+    ```
+* - {py:obj}`robustness_value <causalis.shared.sensitivity_params.robustness_value>`
+  - ```{autodoc2-docstring} causalis.shared.sensitivity_params.robustness_value
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.shared.sensitivity_params.__all__>`
+  - ```{autodoc2-docstring} causalis.shared.sensitivity_params.__all__
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} __all__
+:canonical: causalis.shared.sensitivity_params.__all__
+:value: >
+   ['resolve_strength_aliases', 'bias_factor', 'robustness_value']
+
+```{autodoc2-docstring} causalis.shared.sensitivity_params.__all__
+```
+
+````
+
+````{py:function} resolve_strength_aliases(*, cf_y: typing.Optional[typing.Any], cf_d: typing.Optional[typing.Any], r2_y: typing.Optional[typing.Any] = None, r2_d: typing.Optional[typing.Any] = None, default: typing.Optional[float] = None) -> typing.Tuple[typing.Any, typing.Any]
+:canonical: causalis.shared.sensitivity_params.resolve_strength_aliases
+
+```{autodoc2-docstring} causalis.shared.sensitivity_params.resolve_strength_aliases
+```
+````
+
+````{py:function} bias_factor(cf_y: typing.Any, cf_d: typing.Any) -> numpy.ndarray
+:canonical: causalis.shared.sensitivity_params.bias_factor
+
+```{autodoc2-docstring} causalis.shared.sensitivity_params.bias_factor
+```
+````
+
+````{py:function} robustness_value(delta: typing.Any, scale: typing.Any) -> numpy.ndarray
+:canonical: causalis.shared.sensitivity_params.robustness_value
+
+```{autodoc2-docstring} causalis.shared.sensitivity_params.robustness_value
+```
+````

@@ -1,0 +1,150 @@
+# {py:mod}`causalis.dgp.causaldata.multi_coverage`
+
+```{py:module} causalis.dgp.causaldata.multi_coverage
+```
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`MultiIRMCoverageSample <causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`generate_multi_irm_linear <causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear
+    :summary:
+    ```
+* - {py:obj}`generate_multi_irm_binary <causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary
+    :summary:
+    ```
+* - {py:obj}`generate_multi_irm_count <causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count
+    :summary:
+    ```
+* - {py:obj}`generate_multi_irm_gamma <causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`__all__ <causalis.dgp.causaldata.multi_coverage.__all__>`
+  - ```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.__all__
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} MultiIRMCoverageSample
+:canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+```
+
+````{py:attribute} data
+:canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.data
+:type: causalis.data_contracts.multicausaldata.MultiCausalData
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.data
+```
+
+````
+
+````{py:attribute} oracle
+:canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.oracle
+:type: pandas.DataFrame
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.oracle
+```
+
+````
+
+````{py:attribute} ate
+:canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.ate
+:type: pandas.Series
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.ate
+```
+
+````
+
+````{py:attribute} atte
+:canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.atte
+:type: pandas.Series
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.atte
+```
+
+````
+
+`````
+
+````{py:function} generate_multi_irm_linear(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+:canonical: causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_linear
+```
+````
+
+````{py:function} generate_multi_irm_binary(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+:canonical: causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_binary
+```
+````
+
+````{py:function} generate_multi_irm_count(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+:canonical: causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_count
+```
+````
+
+````{py:function} generate_multi_irm_gamma(n: int = 3000, seed: int = 42) -> causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample
+:canonical: causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.generate_multi_irm_gamma
+```
+````
+
+````{py:data} __all__
+:canonical: causalis.dgp.causaldata.multi_coverage.__all__
+:value: >
+   ['MultiIRMCoverageSample', 'generate_multi_irm_linear', 'generate_multi_irm_binary', 'generate_multi...
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_coverage.__all__
+```
+
+````

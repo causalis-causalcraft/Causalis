@@ -24,6 +24,7 @@ causalis.shared.rct_design
 
 causalis.shared.outcome_outliers
 causalis.shared.confounders_balance
+causalis.shared.sensitivity_params
 causalis.shared.outcome_plots
 causalis.shared.outcome_stats
 causalis.shared.confounder_clustering

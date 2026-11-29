@@ -1,0 +1,46 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`sensitivity_benchmark <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark
+    :summary:
+    ```
+* - {py:obj}`sensitivity_benchmark_group <causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark_group>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark_group
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} sensitivity_benchmark(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, data: causalis.dgp.causaldata.CausalData, benchmarking_set: typing.List[str] | typing.Literal[all], fit_args: typing.Optional[typing.Dict[str, typing.Any]] = None) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark
+```
+````
+
+````{py:function} sensitivity_benchmark_group(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, data: causalis.dgp.causaldata.CausalData, benchmarking_group: typing.List[str], fit_args: typing.Optional[typing.Dict[str, typing.Any]] = None) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark_group
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness._sensitivity_benchmark.sensitivity_benchmark_group
+```
+````

@@ -1,0 +1,145 @@
+# {py:mod}`causalis.dgp.organic_activation.views`
+
+```{py:module} causalis.dgp.organic_activation.views
+```
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`make_did_pair <causalis.dgp.organic_activation.views.make_did_pair>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_did_pair
+    :summary:
+    ```
+* - {py:obj}`make_dml_view <causalis.dgp.organic_activation.views.make_dml_view>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_dml_view
+    :summary:
+    ```
+* - {py:obj}`make_ipcw_view <causalis.dgp.organic_activation.views.make_ipcw_view>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_ipcw_view
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`STATIC_FEATURES <causalis.dgp.organic_activation.views.STATIC_FEATURES>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.STATIC_FEATURES
+    :summary:
+    ```
+* - {py:obj}`DID_FEATURES <causalis.dgp.organic_activation.views.DID_FEATURES>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.DID_FEATURES
+    :summary:
+    ```
+* - {py:obj}`DML_FEATURES <causalis.dgp.organic_activation.views.DML_FEATURES>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.DML_FEATURES
+    :summary:
+    ```
+* - {py:obj}`IPCW_BASELINE_FEATURES <causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES
+    :summary:
+    ```
+* - {py:obj}`IPCW_CENSOR_FEATURES <causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES
+    :summary:
+    ```
+* - {py:obj}`__all__ <causalis.dgp.organic_activation.views.__all__>`
+  - ```{autodoc2-docstring} causalis.dgp.organic_activation.views.__all__
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} STATIC_FEATURES
+:canonical: causalis.dgp.organic_activation.views.STATIC_FEATURES
+:value: >
+   ('x_income', 'x_salary', 'x_segment', 'x_digital', 'x_noise_1', 'x_noise_2')
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.STATIC_FEATURES
+```
+
+````
+
+````{py:data} DID_FEATURES
+:canonical: causalis.dgp.organic_activation.views.DID_FEATURES
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.DID_FEATURES
+```
+
+````
+
+````{py:data} DML_FEATURES
+:canonical: causalis.dgp.organic_activation.views.DML_FEATURES
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.DML_FEATURES
+```
+
+````
+
+````{py:data} IPCW_BASELINE_FEATURES
+:canonical: causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES
+:value: >
+   'tuple(...)'
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.IPCW_BASELINE_FEATURES
+```
+
+````
+
+````{py:data} IPCW_CENSOR_FEATURES
+:canonical: causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.IPCW_CENSOR_FEATURES
+```
+
+````
+
+````{py:function} make_did_pair(df: pandas.DataFrame, g: int, t: int) -> pandas.DataFrame
+:canonical: causalis.dgp.organic_activation.views.make_did_pair
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_did_pair
+```
+````
+
+````{py:function} make_dml_view(df: pandas.DataFrame, g: int = 10, horizon: int = 6) -> pandas.DataFrame
+:canonical: causalis.dgp.organic_activation.views.make_dml_view
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_dml_view
+```
+````
+
+````{py:function} make_ipcw_view(df: pandas.DataFrame, g: int = 10, horizon: int = 6) -> pandas.DataFrame
+:canonical: causalis.dgp.organic_activation.views.make_ipcw_view
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.make_ipcw_view
+```
+````
+
+````{py:data} __all__
+:canonical: causalis.dgp.organic_activation.views.__all__
+:value: >
+   ['STATIC_FEATURES', 'DID_FEATURES', 'DML_FEATURES', 'IPCW_BASELINE_FEATURES', 'IPCW_CENSOR_FEATURES'...
+
+```{autodoc2-docstring} causalis.dgp.organic_activation.views.__all__
+```
+
+````

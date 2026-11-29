@@ -1,0 +1,56 @@
+# {py:mod}`causalis.scenarios.ipcw.model`
+
+```{py:module} causalis.scenarios.ipcw.model
+```
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.model
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`IPCW <causalis.scenarios.ipcw.model.IPCW>`
+  - ```{autodoc2-docstring} causalis.scenarios.ipcw.model.IPCW
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} IPCW(data: causalis.data_contracts.ipcw_data.IPCWData | None = None, ml_m: typing.Any = None, ml_c: typing.Any = None, *, n_folds: int = 4, propensity_clip: float = 0.01, censoring_clip: float = 0.01, random_state: int | None = None, n_jobs: int = 1, store_diagnostics: bool = True)
+:canonical: causalis.scenarios.ipcw.model.IPCW
+
+Bases: {py:obj}`sklearn.base.BaseEstimator`
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.model.IPCW
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.model.IPCW.__init__
+```
+
+````{py:method} fit(data: causalis.data_contracts.ipcw_data.IPCWData | None = None) -> causalis.scenarios.ipcw.model.IPCW
+:canonical: causalis.scenarios.ipcw.model.IPCW.fit
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.model.IPCW.fit
+```
+
+````
+
+````{py:method} estimate(*, alpha: float = 0.05, n_bootstrap: int = 199) -> causalis.data_contracts.ipcw_estimate.IPCWEstimate
+:canonical: causalis.scenarios.ipcw.model.IPCW.estimate
+
+```{autodoc2-docstring} causalis.scenarios.ipcw.model.IPCW.estimate
+```
+
+````
+
+`````
