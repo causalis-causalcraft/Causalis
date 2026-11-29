@@ -3,7 +3,11 @@ import pandas as pd
 import pytest
 
 from causalis.data_contracts import CallawaySantAnnaDIDEstimate, PanelDataDID
-from causalis.scenarios.did import CallawaySantAnnaDID, generate_did_gamma_26
+from causalis.scenarios.did import (
+    CallawaySantAnnaDID,
+    did_post_inference_cell_table,
+    generate_did_gamma_26,
+)
 
 
 def _staggered_panel(*, include_never: bool = True, cluster_col: bool = False) -> PanelDataDID:
@@ -47,6 +51,23 @@ def _staggered_panel(*, include_never: bool = True, cluster_col: bool = False) -
     if cluster_col:
         kwargs["cluster_col"] = "cluster"
     return PanelDataDID(**kwargs)
+
+
+def _two_period_panel(treated_changes, control_changes) -> PanelDataDID:
+    periods = pd.period_range("2020-01", periods=2, freq="M")
+    rows = [
+        {
+            "unit": unit,
+            "time": period,
+            "y": change if post else 0.0,
+            "d": int(post and unit < len(treated_changes)),
+        }
+        for unit, change in enumerate([*treated_changes, *control_changes])
+        for post, period in enumerate(periods)
+    ]
+    return PanelDataDID(
+        df=pd.DataFrame(rows), y="y", unit_col="unit", time_col="time", treated_time="d"
+    )
 
 
 def test_dr_att_gt_and_aggregates_match_manual_staggered_did():
@@ -277,4 +298,41 @@ def test_ipw_and_dr_influence_scores_are_invariant_to_common_time_trends():
             resid - float(np.mean(w0 * resid))
         )
         np.testing.assert_allclose(ud["influence_score"].to_numpy(), expected_scores.to_numpy())
+
+
+@pytest.mark.parametrize("scale", [1.0, 1e12])
+def test_ipw_wald_inference_uses_small_positive_standard_errors(scale):
+    panel = _two_period_panel(
+        [scale * 1e-16, scale * (1e-16 + 1e-25)] * 5,
+        [0.0, scale * 1e-25] * 5,
+    )
+    estimate = CallawaySantAnnaDID(estimator="ipw").fit(panel).estimate()
+    cell = did_post_inference_cell_table(estimate).iloc[0]
+
+    assert cell.se > 0.0
+    assert cell.ci_lower > 0.0
+    assert cell.p_value < 0.05
+    assert cell.t_stat == pytest.approx(cell.att / cell.se)
+
+
+@pytest.mark.parametrize("offset", [0.0, float(2**52)])
+def test_ipw_preserves_att_and_se_under_large_common_shift(offset):
+    panel = _two_period_panel([offset, offset], [offset, offset + 1.0])
+    estimate = CallawaySantAnnaDID(estimator="ipw").fit(panel).estimate()
+
+    assert estimate.att == pytest.approx(-0.5)
+    assert estimate.se == pytest.approx(np.sqrt(0.125))
+
+
+@pytest.mark.filterwarnings("error::RuntimeWarning")
+def test_deterministic_ipw_effect_has_defined_simultaneous_intervals():
+    panel = _two_period_panel([3.0, 3.0], [1.0, 1.0])
+    estimate = CallawaySantAnnaDID(estimator="ipw").fit(panel).estimate(
+        bootstrap_replications=100, random_state=0
+    )
+
+    for table in (estimate.att_gt, estimate.event_study()):
+        cell = table.iloc[0]
+        assert cell.se == 0.0
+        assert cell.sim_ci_lower == cell.sim_ci_upper == 2.0
 
