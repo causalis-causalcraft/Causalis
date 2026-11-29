@@ -103,9 +103,9 @@ def _safe_t_stat(estimate: pd.Series, se: pd.Series) -> pd.Series:
     out = np.full(estimate_values.shape[0], np.nan, dtype=float)
     positive = np.isfinite(se_values) & (se_values > 0.0)
     out[positive] = estimate_values[positive] / se_values[positive]
-    zero = np.isfinite(se_values) & (se_values == 0.0) & np.isfinite(estimate_values)
-    out[zero & (np.abs(estimate_values) <= 1e-16)] = 0.0
-    out[zero & (np.abs(estimate_values) > 1e-16)] = np.inf
+    zero = (se_values == 0.0) & np.isfinite(estimate_values)
+    out[zero & (estimate_values == 0.0)] = 0.0
+    out[zero & (estimate_values != 0.0)] = np.inf
     return pd.Series(out, index=estimate.index)
 
 

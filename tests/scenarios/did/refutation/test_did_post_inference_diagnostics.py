@@ -25,7 +25,8 @@ def _panel() -> PanelDataDID:
     periods = pd.period_range("2020-01", periods=6, freq="M")
     units = {
         "A1": ("2020-04", 2.0, 10.0, 0.0, "north"),
-        "A2": ("2020-04", 2.0, 11.0, 0.2, "north"),
+        # Vary post effects across clusters while keeping placebo changes constant.
+        "A2": ("2020-04", 2.5, 11.0, 0.2, "south"),
         "B1": ("2020-05", 3.0, 20.0, 1.0, "south"),
         "B2": ("2020-05", 3.0, 21.0, 1.2, "south"),
         "C1": (None, 0.0, 30.0, 0.5, "control"),
@@ -101,6 +102,8 @@ def test_post_inference_report_accepts_panel_and_estimate():
     assert report.loc[0, "flag"] == "GREEN"
     assert "I can rely on the results" in report.loc[0, "message"]
     assert {"t_stat", "abs_t_stat"}.issubset(cells.columns)
+    placebo = cells.loc[~cells["is_post_treatment"], ["att", "se", "t_stat"]]
+    assert not placebo.empty and placebo.eq(0.0).all().all()
     assert {"rank", "abs_influence_share"}.issubset(influence.columns)
     assert {"cluster", "abs_influence_share"}.issubset(cluster_influence.columns)
 

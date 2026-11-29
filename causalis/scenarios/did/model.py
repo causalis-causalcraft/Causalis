@@ -122,7 +122,7 @@ def _validate_propensity_clip(propensity_clip: float) -> float:
 def _normal_p_value(estimate: float, se: float) -> float:
     if se > 0.0:
         return float(2.0 * norm.sf(abs(estimate / se)))
-    return 1.0 if abs(estimate) <= 1e-16 else float("nan")
+    return 1.0 if se == 0.0 and estimate == 0.0 else float("nan")
 
 
 def _effective_sample_size(weights: np.ndarray) -> float:
@@ -307,10 +307,15 @@ def _fit_logistic_propensity(
 def _fit_outcome_regression(design: np.ndarray, delta_y: np.ndarray, control: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     if not bool(control.any()):
         raise ValueError("Outcome regression requires at least one comparison unit.")
-    beta, *_ = np.linalg.lstsq(design[control], delta_y[control], rcond=None)
+    control_delta = delta_y[control]
+    beta, _, rank, _ = np.linalg.lstsq(design[control], control_delta, rcond=None)
     beta = np.asarray(beta, dtype=float)
     if not np.isfinite(beta).all():
         raise RuntimeError("Outcome regression produced non-finite coefficients.")
+    if rank == design.shape[1] and np.all(control_delta == control_delta[0]):
+        # The intercept is the exact fit for a constant response in a full-rank design.
+        beta.fill(0.0)
+        beta[0] = control_delta[0]
     return beta, design @ beta
 
 
@@ -396,9 +401,12 @@ def _add_inference(
     out["is_significant"] = out["p_value"] < alpha
     out["inference"] = inference
     if bootstrap_replications > 0 and simultaneous:
-        denom = np.where(se > 0.0, se, np.nan)
-        max_abs_t = np.nanmax(np.abs(shifts / denom[None, :]), axis=1)
-        critical_value = float(np.nanquantile(max_abs_t, 1.0 - alpha))
+        positive = se > 0.0
+        if positive.any():
+            max_abs_t = np.max(np.abs(shifts[:, positive] / se[positive]), axis=1)
+            critical_value = float(np.quantile(max_abs_t, 1.0 - alpha))
+        else:
+            critical_value = 0.0 if (se == 0.0).any() else float("nan")
         out["simultaneous_critical_value"] = critical_value
         out["sim_ci_lower"] = estimates - critical_value * se
         out["sim_ci_upper"] = estimates + critical_value * se
@@ -570,8 +578,16 @@ def _fit_cell(
         outcome_hat = np.zeros(delta_y.shape[0], dtype=float)
 
     residualized_delta = delta_y - outcome_hat
-    att = float(np.mean((treated_weights - control_weights) * residualized_delta))
-    raw_scores = (treated_weights - control_weights) * residualized_delta - treated_weights * att
+    # Remove a common offset before taking the difference of the two weighted means.
+    reference = np.clip(0.0, residualized_delta.min(), residualized_delta.max())
+    residualized_delta -= reference
+    att_treated = float(np.mean(treated_weights * residualized_delta))
+    att_control = float(np.mean(control_weights * residualized_delta))
+    att = att_treated - att_control
+    raw_scores = (
+        treated_weights * (residualized_delta - att_treated)
+        - control_weights * (residualized_delta - att_control)
+    )
     used_control_weights = control_weights
 
     control_design = design[control]
