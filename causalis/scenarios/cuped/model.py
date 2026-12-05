@@ -273,7 +273,7 @@ class CUPEDModel:
             design_source = None
             for name in outcomes:
                 projection = CausalData.model_construct(
-                    df=pair_df, treatment_name=arm, outcome_name=name,
+                    df=pair_df, treatment_names=[arm], outcome_name=name,
                     confounders_names=list(data.confounders_names), user_id_name=None,
                 )
                 child = copy(self)

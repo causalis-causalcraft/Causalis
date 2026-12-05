@@ -5,9 +5,9 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from causalis.data_contracts.causal_diagnostic_data import DiagnosticData
+from causalis.data_contracts.causal_diagnostic_data import DiagnosticData, MultiUnconfoundednessDiagnosticData
 
 
 class MultiCausalEstimate(BaseModel):
@@ -39,7 +39,9 @@ class MultiCausalEstimate(BaseModel):
     p_value : float, optional
         The p-value from the test.
     is_significant : bool
-        Whether the result is statistically significant at alpha.
+        Pointwise test decision for each active arm at alpha.
+    is_significant_bonferroni : list of bool, optional
+        Test decisions controlling the family-wise error rate over active arms.
     n_treated : int
         Number of units in the treatment group.
     n_control : int
@@ -70,6 +72,7 @@ class MultiCausalEstimate(BaseModel):
     alpha: float
     p_value: Optional[np.ndarray] = None
     is_significant: List[bool]
+    is_significant_bonferroni: Optional[List[bool]] = None
     n_treated: int
     n_control: int
     outcome: str
@@ -81,7 +84,40 @@ class MultiCausalEstimate(BaseModel):
     contrast_labels: List[str] = Field(default_factory=list)
     confounders: List[str] = Field(default_factory=list)
     time: str = Field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d"))
-    diagnostic_data: Optional[DiagnosticData] = None
+    diagnostic_data: MultiUnconfoundednessDiagnosticData | DiagnosticData | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _restore_legacy_significance(cls, value):
+        # Older IRM estimates stored only the Bonferroni decision alongside
+        # pointwise p-values and intervals.
+        if (
+            isinstance(value, dict)
+            and value.get("model") in {"IRM", "MultiTreatmentIRM"}
+            and "is_significant_bonferroni" not in value
+            and value.get("p_value") is not None
+            and value.get("value") is not None
+            and "alpha" in value
+        ):
+            n_effects = np.asarray(value["value"]).size
+            p_values = cls._as_1d_array(value["p_value"], n_effects, name="p_value").astype(float)
+            alpha = float(value["alpha"])
+            return dict(
+                value,
+                is_significant=p_values < alpha,
+                is_significant_bonferroni=p_values < alpha / max(1, n_effects),
+            )
+        return value
+
+    @field_validator("diagnostic_data", mode="before")
+    @classmethod
+    def _restore_diagnostic_data(cls, value):
+        if isinstance(value, dict):
+            # Older dumps serialized the empty base class, discarding the arrays.
+            return MultiUnconfoundednessDiagnosticData.model_validate(value) if value else None
+        if type(value) is DiagnosticData:
+            return None
+        return value
 
     @staticmethod
     def _as_1d_array(x: Any, n_expected: int, *, name: str) -> np.ndarray:
@@ -151,6 +187,11 @@ class MultiCausalEstimate(BaseModel):
             ci_high_rel = self._as_1d_array(self.ci_upper_relative, n_effects, name="ci_upper_relative").astype(float)
 
         is_significant = self._as_1d_array(self.is_significant, n_effects, name="is_significant").astype(bool)
+        bonferroni = None
+        if self.is_significant_bonferroni is not None:
+            bonferroni = self._as_1d_array(
+                self.is_significant_bonferroni, n_effects, name="is_significant_bonferroni",
+            ).astype(bool)
 
         n_treated_by_arm = None
         if self.n_treated_by_arm is not None:
@@ -178,6 +219,9 @@ class MultiCausalEstimate(BaseModel):
             n_treated_i = int(n_treated_by_arm[i]) if n_treated_by_arm is not None else int(self.n_treated)
             treatment_mean_i = _fmt_float(float(treatment_mean[i])) if treatment_mean is not None else None
 
+            significance = {"is_significant": bool(is_significant[i])}
+            if bonferroni is not None:
+                significance["is_significant_bonferroni"] = bool(bonferroni[i])
             summary_columns[contrast] = {
                 "outcome": self.outcome,
                 "estimand": self.estimand,
@@ -186,7 +230,7 @@ class MultiCausalEstimate(BaseModel):
                 "value_relative": value_rel_str,
                 "alpha": _fmt_float(float(self.alpha)),
                 "p_value": _fmt_float(float(p_value[i])) if p_value is not None else None,
-                "is_significant": bool(is_significant[i]),
+                **significance,
                 "n_treated": n_treated_i,
                 "n_control": int(self.n_control),
                 "treatment_mean": treatment_mean_i,

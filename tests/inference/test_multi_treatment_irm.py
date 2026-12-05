@@ -2,17 +2,19 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy.stats import norm
-from sklearn.dummy import DummyRegressor
+from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.base import BaseEstimator
 from sklearn.linear_model import LinearRegression, LogisticRegression
 
 import causalis.scenarios.multi_unconfoundedness.model as multi_irm_module
 from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.model import MultiTreatmentIRM
+from causalis.scenarios.unconfoundedness import IRM
+from causalis.scenarios.unconfoundedness._multi_utils import _trim_multiclass_propensity
 
 
-def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
+def _make_multi_causal_data(n: int = 180, seed: int = 42) -> CausalData:
     rng = np.random.default_rng(seed)
     x1 = rng.normal(0.0, 1.0, size=n)
     x2 = rng.normal(0.0, 1.0, size=n)
@@ -35,7 +37,7 @@ def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
         }
     )
 
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=["d0", "d1", "d2"],
@@ -44,7 +46,7 @@ def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
     )
 
 
-def _make_selection_multi_causal_data(n: int = 900, seed: int = 123) -> MultiCausalData:
+def _make_selection_multi_causal_data(n: int = 900, seed: int = 123) -> CausalData:
     rng = np.random.default_rng(seed)
     x1 = rng.normal(0.0, 1.0, size=n)
     x2 = rng.normal(0.0, 1.0, size=n)
@@ -78,7 +80,7 @@ def _make_selection_multi_causal_data(n: int = 900, seed: int = 123) -> MultiCau
             "d2": d[:, 2],
         }
     )
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=["d0", "d1", "d2"],
@@ -102,15 +104,15 @@ def test_multi_treatment_irm_returns_multicausal_estimate():
     assert isinstance(result, MultiCausalEstimate)
     assert result.value.shape == (2,)
     assert result.p_value.shape == (2,)
-    assert result.n_control == int(np.sum(data.get_df()["d0"].to_numpy() == 1))
-    assert result.n_treated == int(np.sum(data.get_df()[["d1", "d2"]].to_numpy() == 1))
+    assert result.n_control == int(np.sum(data.df["d0"].to_numpy() == 1))
+    assert result.n_treated == int(np.sum(data.df[["d1", "d2"]].to_numpy() == 1))
     assert result.contrast_labels == ["d1 vs d0", "d2 vs d0"]
     assert np.array_equal(
         result.n_treated_by_arm,
         np.array(
             [
-                int(np.sum(data.get_df()["d1"].to_numpy() == 1)),
-                int(np.sum(data.get_df()["d2"].to_numpy() == 1)),
+                int(np.sum(data.df["d1"].to_numpy() == 1)),
+                int(np.sum(data.df["d2"].to_numpy() == 1)),
             ]
         ),
     )
@@ -143,20 +145,21 @@ def test_multi_treatment_irm_summary_uses_causalestimate_style_with_one_column_p
         "alpha",
         "p_value",
         "is_significant",
+        "is_significant_bonferroni",
         "n_treated",
         "n_control",
         "treatment_mean",
         "control_mean",
         "time",
     ]
-    assert summary.loc["outcome"].tolist() == [data.outcome, data.outcome]
+    assert summary.loc["outcome"].tolist() == [data.outcome_name, data.outcome_name]
     assert "ci_abs:" in summary.loc["value", "d1 vs d0"]
     assert "ci_abs:" in summary.loc["value", "d2 vs d0"]
-    assert summary.loc["n_treated", "d1 vs d0"] == int(np.sum(data.get_df()["d1"].to_numpy() == 1))
-    assert summary.loc["n_treated", "d2 vs d0"] == int(np.sum(data.get_df()["d2"].to_numpy() == 1))
-    assert summary.loc["n_control", "d1 vs d0"] == int(np.sum(data.get_df()["d0"].to_numpy() == 1))
-    assert summary.loc["n_control", "d2 vs d0"] == int(np.sum(data.get_df()["d0"].to_numpy() == 1))
-    df = data.get_df()
+    assert summary.loc["n_treated", "d1 vs d0"] == int(np.sum(data.df["d1"].to_numpy() == 1))
+    assert summary.loc["n_treated", "d2 vs d0"] == int(np.sum(data.df["d2"].to_numpy() == 1))
+    assert summary.loc["n_control", "d1 vs d0"] == int(np.sum(data.df["d0"].to_numpy() == 1))
+    assert summary.loc["n_control", "d2 vs d0"] == int(np.sum(data.df["d0"].to_numpy() == 1))
+    df = data.df
     raw_control_mean = df.loc[df["d0"] == 1, "y"].mean()
     for arm, contrast in zip(["d1", "d2"], result.contrast_labels):
         raw_treatment_mean = df.loc[df[arm] == 1, "y"].mean()
@@ -165,14 +168,14 @@ def test_multi_treatment_irm_summary_uses_causalestimate_style_with_one_column_p
     pd.testing.assert_frame_equal(model.summary_, summary)
 
 
-def test_multi_treatment_irm_fit_requires_multicausaldata():
+def test_multi_treatment_irm_requires_one_hot_data():
     model = MultiTreatmentIRM(
         ml_g=DummyRegressor(strategy="mean"),
         ml_m=LogisticRegression(max_iter=1000),
         n_folds=2,
     )
-    with pytest.raises(TypeError, match="MultiCausalData"):
-        model.fit(data="not_multicausaldata")
+    with pytest.raises(TypeError, match="one-hot CausalData"):
+        model.fit(data="invalid")
 
 
 def test_multi_treatment_irm_enforces_probabilistic_classifier_for_ml_m():
@@ -237,7 +240,7 @@ def test_multi_treatment_irm_handles_single_class_binary_outcome_arm_fold():
             "d2": d[:, 2],
         }
     )
-    data = MultiCausalData(
+    data = CausalData(
         df=df,
         outcome="y",
         treatment_names=["d0", "d1", "d2"],
@@ -410,8 +413,8 @@ def test_multi_treatment_irm_atte_intervals_match_closed_form():
 
     result = model.estimate(score="ATTE")
 
-    df = data.get_df()
-    treatment = data.treatments.to_numpy(dtype=float)
+    df = data.df
+    treatment = df[data.treatment_names].to_numpy(dtype=float)
     treated_share = treatment[:, 1:].mean(axis=0)
     treated_weight = treatment[:, 1:] / treated_share
     control_weight = (
@@ -468,7 +471,7 @@ def test_multi_treatment_irm_atte_runs_on_small_synthetic_data():
     assert np.all(np.isfinite(atte.value_relative))
 
 
-def test_multi_treatment_irm_atte_diagnostics_skip_ate_sensitivity_and_report_effective_ipw():
+def test_multi_treatment_irm_atte_diagnostics_include_atte_sensitivity_and_effective_ipw():
     data = _make_selection_multi_causal_data(seed=777)
     model = MultiTreatmentIRM(
         data=data,
@@ -489,13 +492,10 @@ def test_multi_treatment_irm_atte_diagnostics_skip_ate_sensitivity_and_report_ef
     assert model.normalize_ipw_effective_ is False
     assert diag.score == "ATTE"
     assert diag.normalize_ipw is False
-    assert diag.sigma2 is None
-    assert diag.nu2 is None
-    assert diag.psi_sigma2 is None
-    assert diag.psi_nu2 is None
-    assert diag.riesz_rep is None
-    assert diag.m_alpha is None
-    assert diag.psi is None
+    assert diag.sigma2 >= 0
+    np.testing.assert_array_equal(diag.psi, model.psi_)
+    for key in ("nu2", "psi_sigma2", "psi_nu2", "riesz_rep", "m_alpha"):
+        assert np.isfinite(getattr(diag, key)).all()
 
 
 def test_multi_treatment_irm_rejects_trimming_threshold_above_one_over_k():
@@ -523,7 +523,7 @@ def test_diagnostics_use_cached_x_without_reloading_dataframe(monkeypatch):
     def _unexpected_get_df(*args, **kwargs):
         raise AssertionError("estimate() unexpectedly reloaded the dataframe")
 
-    monkeypatch.setattr(MultiCausalData, "get_df", _unexpected_get_df)
+    monkeypatch.setattr(CausalData, "get_df", _unexpected_get_df)
     result = model.estimate(score="ATE")
 
     assert result.diagnostic_data is not None
@@ -562,7 +562,7 @@ def test_lightweight_mode_estimate_uses_cached_targets_without_reloading_datafra
     def _unexpected_get_df(*args, **kwargs):
         raise AssertionError("estimate() unexpectedly reloaded the dataframe")
 
-    monkeypatch.setattr(MultiCausalData, "get_df", _unexpected_get_df)
+    monkeypatch.setattr(CausalData, "get_df", _unexpected_get_df)
     result = model.estimate(score="ATE")
 
     assert result.diagnostic_data is None
@@ -678,3 +678,115 @@ def test_default_catboost_parallelism_is_reduced_only_for_internal_defaults(monk
     assert model_custom._ml_m_is_default is False
     assert model_custom.ml_g.get_params()["thread_count"] == -1
     assert model_custom.ml_m.get_params()["thread_count"] == -1
+
+
+def _fit_three_arm_example(outcomes, *, ml_g=None, normalize_ipw=False):
+    arms = np.tile([0, 1, 2], 6)
+    x = np.repeat(np.arange(1.0, 7.0), 3)
+    df = pd.DataFrame({
+        "c": arms == 0, "a": arms == 1, "b": arms == 2,
+        "x": x, "y": outcomes(x, arms),
+    })
+    data = CausalData.from_df(
+        df, outcome="y", treatment_names=["c", "a", "b"], control_treatment="c",
+        confounders=["x"],
+    )
+    return IRM(
+        data, ml_g=LinearRegression() if ml_g is None else ml_g,
+        ml_m=DummyClassifier(strategy="uniform"), n_folds=3,
+        random_state=10, normalize_ipw=normalize_ipw,
+    ).fit()
+
+
+@pytest.mark.parametrize("scale", [1.0, 1e-307])
+def test_one_hot_relative_ate_has_zero_variance_for_proportional_arm_signals(scale):
+    model = _fit_three_arm_example(lambda x, arms: (arms + 1) * x * scale)
+    model.set_params(relative_baseline_min=0)
+    result = model.estimate()
+    np.testing.assert_allclose(result.value_relative, [100.0, 200.0])
+    np.testing.assert_allclose(result.ci_lower_relative, result.value_relative, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(result.ci_upper_relative, result.value_relative, rtol=0, atol=1e-12)
+    assert model.confint().index.tolist() == result.contrast_labels
+
+
+def test_one_hot_hajek_has_zero_variance_for_constant_within_arm_residuals():
+    model = _fit_three_arm_example(
+        lambda x, arms: 3 + arms, ml_g=DummyRegressor(strategy="constant", constant=0),
+        normalize_ipw=True,
+    )
+    result = model.estimate()
+    np.testing.assert_allclose(result.value, [1.0, 2.0])
+    np.testing.assert_array_equal(model.se, [0.0, 0.0])
+    np.testing.assert_array_equal(result.p_value, [0.0, 0.0])
+    np.testing.assert_allclose(result.value_relative, 100 * np.array([1.0, 2.0]) / 3)
+    np.testing.assert_array_equal(result.ci_lower_relative, result.ci_upper_relative)
+    np.testing.assert_array_equal(result.diagnostic_data.psi, np.zeros((18, 2)))
+
+
+def test_one_hot_weak_baseline_leaves_absolute_inference_available():
+    model = _fit_three_arm_example(lambda x, arms: x - 3.49 + arms)
+    for score in ("ATE", "ATTE"):
+        with pytest.warns(RuntimeWarning, match="baseline"):
+            result = model.estimate(score)
+        np.testing.assert_allclose(result.value, [1.0, 2.0])
+        assert np.isfinite(result.ci_lower_absolute).all()
+        assert np.isnan(result.value_relative).all()
+        assert np.isnan(result.ci_lower_relative).all()
+
+
+def test_one_hot_pointwise_and_bonferroni_decisions_are_explicit():
+    rng = np.random.default_rng(1)
+    model = _fit_three_arm_example(lambda x, arms: 3 + rng.normal(size=len(x)) + 0.4 * (arms == 1))
+    result = model.estimate(diagnostic_data=False)
+    assert 0.025 < result.p_value[0] < result.alpha
+    assert result.ci_lower_absolute[0] > 0
+    assert result.is_significant[0]
+    assert not result.is_significant_bonferroni[0]
+    legacy = result.model_dump(exclude={"is_significant_bonferroni"})
+    legacy["is_significant"] = [True]
+    restored = MultiCausalEstimate.model_validate(legacy)
+    assert restored.is_significant == result.is_significant
+    assert restored.is_significant_bonferroni == result.is_significant_bonferroni
+    pd.testing.assert_frame_equal(restored.summary(), result.summary())
+
+    explicit = result.model_dump()
+    explicit["is_significant_bonferroni"] = [False]
+    restored = MultiCausalEstimate.model_validate(explicit)
+    assert restored.summary().loc["is_significant_bonferroni"].tolist() == [False, False]
+    explicit["is_significant_bonferroni"] = [False, True, True]
+    with pytest.raises(ValueError, match="is_significant_bonferroni.*length 2"):
+        MultiCausalEstimate.model_validate(explicit).summary()
+
+
+def test_one_hot_numeric_classifier_uses_conditional_class_mean_in_every_fold():
+    model = _fit_three_arm_example(
+        lambda x, arms: np.where(arms == 2, 9.0, np.where(x < 3, 10.0, 2.0)),
+        ml_g=DummyClassifier(strategy="prior"),
+    )
+    for fold in np.unique(model.folds_):
+        test = model.folds_ == fold
+        for arm in range(3):
+            y_train = model._y[(~test) & (model._d[:, arm] == 1)]
+            np.testing.assert_allclose(model.g_hat_[test, arm], y_train.mean())
+
+
+def test_multiclass_clipping_enforces_floor_on_simplex_and_matches_binary():
+    p = np.array([[1.0, 0.0, 0.0], [0.60, 0.39, 0.01], [0.25, 0.5, 0.25]])
+    expected = [[0.60, 0.20, 0.20], [0.505, 0.295, 0.20], p[-1]]
+    projected = _trim_multiclass_propensity(p, 0.2)
+    np.testing.assert_allclose(projected, expected)
+    assert np.all(projected >= 0.2)
+    np.testing.assert_allclose(projected.sum(axis=1), 1.0)
+    binary = np.array([[.999, .001], [.001, .999], [.4, .6]])
+    np.testing.assert_allclose(_trim_multiclass_propensity(binary, .2), np.clip(binary, .2, .8))
+
+
+def test_one_hot_zero_clipping_preserves_rare_probabilities_and_rejects_boundaries():
+    p = np.array([[0.7, 0.3 - 1e-15, 1e-15]])
+    np.testing.assert_allclose(_trim_multiclass_propensity(p, 0.0), p, rtol=1e-14, atol=0)
+    model = IRM(
+        _make_multi_causal_data(), ml_g=DummyRegressor(),
+        ml_m=DummyClassifier(strategy="most_frequent"), overlap_threshold=0, n_folds=3,
+    )
+    with pytest.raises(ValueError, match="strictly between"):
+        model.fit()

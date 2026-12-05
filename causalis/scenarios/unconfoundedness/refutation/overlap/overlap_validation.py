@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, NamedTuple, Optional
 
 import numpy as np
 import pandas as pd
 from scipy.special import logit
 
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
+from ._grouped_support import SortedSupportSample, validate_confounder_bins
 from causalis.scenarios.unconfoundedness.refutation._shared import (
     _aligned_data_array,
     _normalize_score,
@@ -20,7 +22,22 @@ _SUPPORT_EPSILON = 1e-8
 _SUPPORT_CALIPER_MULTIPLIER = 0.2
 _SUPPORT_SEARCH_BLOCK_SIZE = 65_536
 
+_SUPPORT_THRESHOLDS = {"support_rate_warn": 0.95, "support_rate_strong": 0.90}
+
+_CALIBRATION_THRESHOLDS: Dict[str, float] = {
+    "ece_warn": 0.10,
+    "ece_strong": 0.20,
+    "slope_warn_lo": 0.8,
+    "slope_warn_hi": 1.2,
+    "slope_strong_lo": 0.6,
+    "slope_strong_hi": 1.4,
+    "intercept_warn": 0.2,
+    "intercept_strong": 0.4,
+}
+
 _DEFAULT_THRESHOLDS: Dict[str, float] = {
+    **_CALIBRATION_THRESHOLDS,
+    **_SUPPORT_THRESHOLDS,
     "edge_mass_warn_001": 0.02,
     "edge_mass_strong_001": 0.05,
     "edge_mass_warn_002": 0.05,
@@ -37,16 +54,6 @@ _DEFAULT_THRESHOLDS: Dict[str, float] = {
     "clip_share_strong": 0.05,
     "tail_vs_med_warn": 10.0,
     "tail_vs_med_strong": 100.0,
-    "ece_warn": 0.10,
-    "ece_strong": 0.20,
-    "slope_warn_lo": 0.8,
-    "slope_warn_hi": 1.2,
-    "slope_strong_lo": 0.6,
-    "slope_strong_hi": 1.4,
-    "intercept_warn": 0.2,
-    "intercept_strong": 0.4,
-    "support_rate_warn": 0.95,
-    "support_rate_strong": 0.90,
 }
 
 
@@ -105,6 +112,7 @@ def _count_with_nearest_support(
     target_sorted: np.ndarray,
     *,
     caliper: float,
+    source_positions: np.ndarray | None = None,
     block_size: int = _SUPPORT_SEARCH_BLOCK_SIZE,
 ) -> int:
     """Count source values with a target neighbour inside the caliper."""
@@ -113,21 +121,33 @@ def _count_with_nearest_support(
 
     for start in range(0, int(source_sorted.size), int(block_size)):
         source = source_sorted[start : start + int(block_size)]
-        insertion = np.searchsorted(target_sorted, source, side="left")
-
-        right_index = np.minimum(insertion, target_last)
-        nearest = np.abs(source - target_sorted[right_index])
-
-        has_left = insertion > 0
-        if np.any(has_left):
-            left_distance = np.abs(
-                source[has_left] - target_sorted[insertion[has_left] - 1]
-            )
-            nearest[has_left] = np.minimum(nearest[has_left], left_distance)
-
-        supported += int(np.count_nonzero(nearest <= caliper))
+        if source_positions is None:
+            insertion = np.searchsorted(target_sorted, source, side="left")
+        else:
+            # Merged position minus same-arm rank gives the number of opposite
+            # rows before this row, including when several scores are tied.
+            stop = start + source.size
+            insertion = source_positions[start:stop] - np.arange(start, stop)
+        left = target_sorted[np.maximum(0, insertion - 1)]
+        right = target_sorted[np.minimum(insertion, target_last)]
+        nearby = (np.abs(source - left) <= caliper) | (np.abs(right - source) <= caliper)
+        supported += int(np.count_nonzero(nearby))
 
     return supported
+
+
+class _CaliperSupport(NamedTuple):
+    treated_rate: float
+    control_rate: float
+    rate: float
+    caliper: float
+    unsupported_n: int
+
+
+def _to_support_logits(propensity: np.ndarray) -> np.ndarray:
+    """Transform a private, sorted propensity buffer in place."""
+    np.clip(propensity, _SUPPORT_EPSILON, 1.0 - _SUPPORT_EPSILON, out=propensity)
+    return logit(propensity, out=propensity)
 
 
 def _common_support_from_sorted_propensity(
@@ -135,8 +155,19 @@ def _common_support_from_sorted_propensity(
     control_sorted: np.ndarray,
     *,
     score: str,
-) -> tuple[float, float, float, float]:
-    """Compute caliper common-support rates using sorted propensity arrays."""
+) -> _CaliperSupport:
+    return _common_support_from_logits(
+        _to_support_logits(treated_sorted), _to_support_logits(control_sorted), score
+    )
+
+
+def _common_support_from_logits(
+    treated_sorted: np.ndarray,
+    control_sorted: np.ndarray,
+    score: str,
+    sorted_treatment: np.ndarray | None = None,
+) -> _CaliperSupport:
+    """Compute directional support and count unsupported target observations."""
     n_treated = int(treated_sorted.size)
     n_control = int(control_sorted.size)
     if n_treated < 2 or n_control < 2:
@@ -145,21 +176,6 @@ def _common_support_from_sorted_propensity(
             "two control observations to compute the pooled within-group "
             "standard deviation."
         )
-
-    np.clip(
-        treated_sorted,
-        _SUPPORT_EPSILON,
-        1.0 - _SUPPORT_EPSILON,
-        out=treated_sorted,
-    )
-    np.clip(
-        control_sorted,
-        _SUPPORT_EPSILON,
-        1.0 - _SUPPORT_EPSILON,
-        out=control_sorted,
-    )
-    logit(treated_sorted, out=treated_sorted)
-    logit(control_sorted, out=control_sorted)
 
     treated_var = float(np.var(treated_sorted, ddof=1))
     control_var = float(np.var(control_sorted, ddof=1))
@@ -174,11 +190,13 @@ def _common_support_from_sorted_propensity(
         treated_sorted,
         control_sorted,
         caliper=support_caliper,
+        source_positions=None if sorted_treatment is None else np.flatnonzero(sorted_treatment),
     )
     supported_control = _count_with_nearest_support(
         control_sorted,
         treated_sorted,
         caliper=support_caliper,
+        source_positions=None if sorted_treatment is None else np.flatnonzero(~sorted_treatment),
     )
     support_rate_treated = float(supported_treated / n_treated)
     support_rate_control = float(supported_control / n_control)
@@ -187,12 +205,60 @@ def _common_support_from_sorted_propensity(
         if score == "ATTE"
         else min(support_rate_treated, support_rate_control)
     )
-    return (
+    unsupported_n = n_treated - supported_treated
+    if score == "ATE":
+        unsupported_n += n_control - supported_control
+    return _CaliperSupport(
         support_rate_treated,
         support_rate_control,
         float(support_rate),
         support_caliper,
+        unsupported_n,
     )
+
+
+def _aligned_support_group(
+    group: str | pd.Series, data: CausalData, positions: np.ndarray, original_n: int
+) -> pd.Series:
+    if isinstance(group, str):
+        if group not in data.df:
+            raise ValueError(f"Unknown support_group column: {group!r}.")
+        group = data.df[group]
+    if not isinstance(group, pd.Series):
+        raise TypeError("support_group must be a column name or a pandas Series.")
+    if len(group) != original_n or not group.index.equals(data.df.index):
+        raise ValueError("support_group must match the original fitted data index and row order.")
+    # The retained positions form an increasing subsequence of the original rows.
+    return group if len(positions) == len(group) else group.iloc[positions]
+
+
+def _sorted_propensity_overlap(
+    m: np.ndarray, treated: np.ndarray, score: str
+) -> tuple[float, float, _CaliperSupport, SortedSupportSample]:
+    """Share one propensity sort between rank statistics and within-group matching."""
+    order = np.argsort(m)
+    sorted_p = m[order]
+    sorted_treated = treated[order]
+
+    # Evaluate both empirical CDFs at the end of each tie. For AUC, each
+    # treated row wins against earlier controls and ties controls at its score.
+    ends = np.flatnonzero(np.r_[sorted_p[1:] != sorted_p[:-1], True])
+    treated_cum = np.cumsum(sorted_treated)[ends]
+    control_cum = ends + 1 - treated_cum
+    n_treated, n_control = int(treated_cum[-1]), int(control_cum[-1])
+
+    logits = _to_support_logits(sorted_p)
+    support = _common_support_from_logits(
+        logits[sorted_treated], logits[~sorted_treated], score, sorted_treated
+    )
+    ks = float(np.max(np.abs(treated_cum / n_treated - control_cum / n_control)))
+    twice_control_midrank = control_cum.copy()
+    twice_control_midrank[1:] += control_cum[:-1]
+    wins = np.multiply(np.diff(treated_cum, prepend=0), twice_control_midrank, dtype=float)
+    auc = float(wins.sum() / (2.0 * n_treated * n_control))
+    del ends, treated_cum, control_cum, twice_control_midrank, wins
+
+    return ks, auc, support, SortedSupportSample(order, logits, sorted_treated, support.caliper, score)
 
 
 def _grade_support_rate(
@@ -214,6 +280,15 @@ def _ess(weights: np.ndarray) -> float:
     s = float(weights.sum())
     q = float((weights ** 2).sum())
     return float((s * s) / q) if q > 0.0 else float("nan")
+
+
+def _ess_by_arm(w1: np.ndarray, w0: np.ndarray) -> dict[str, float]:
+    ess1, ess0 = _ess(w1), _ess(w0)
+    return {
+        "ess_w1": ess1, "ess_w0": ess0,
+        "ess_ratio_w1": ess1 / max(w1.size, 1),
+        "ess_ratio_w0": ess0 / max(w0.size, 1),
+    }
 
 
 def _weight_tail_stats(weights: np.ndarray) -> Dict[str, float]:
@@ -301,11 +376,16 @@ def _logistic_recalibration(
     z_mean = float(np.mean(z))
     z_std = float(np.std(z))
 
-    pi = float(np.clip(np.mean(y), 1e-6, 1.0 - 1e-6))
+    observed_rate = float(np.mean(y))
+    pi = float(np.clip(observed_rate, 1e-6, 1.0 - 1e-6))
     base_intercept = float(np.log(pi / (1.0 - pi)))
 
     if (not np.isfinite(z_std)) or z_std < 1e-12:
-        return base_intercept, 0.0
+        # A constant logit identifies only alpha + beta * z. When z is
+        # exactly zero this also identifies the intercept.
+        if np.all(z == 0.0) and 0 < observed_rate < 1:
+            return float(logit(observed_rate)), np.nan
+        return np.nan, np.nan
 
     z_stdized = (z - z_mean) / z_std
     x = np.column_stack([np.ones_like(z_stdized), z_stdized])
@@ -356,7 +436,8 @@ def _logistic_recalibration(
 
 
 def _calibration_report(
-    p: np.ndarray, d: np.ndarray, *, n_bins: int, auc: Optional[float] = None
+    p: np.ndarray, d: np.ndarray, *, n_bins: int, auc: Optional[float] = None,
+    thresholds: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
     """Build calibration metrics, reliability bins, and severity flags."""
     p = np.asarray(p, dtype=float).ravel()
@@ -399,14 +480,15 @@ def _calibration_report(
     )
 
     alpha, beta = _logistic_recalibration(p, d)
+    limits = _CALIBRATION_THRESHOLDS if thresholds is None else thresholds
 
     def _flag_ece(value: float) -> str:
         """Grade expected calibration error against warning thresholds."""
         if np.isnan(value):
             return "NA"
-        if value > _DEFAULT_THRESHOLDS["ece_strong"]:
+        if value > limits["ece_strong"]:
             return "RED"
-        if value > _DEFAULT_THRESHOLDS["ece_warn"]:
+        if value > limits["ece_warn"]:
             return "YELLOW"
         return "GREEN"
 
@@ -414,9 +496,9 @@ def _calibration_report(
         """Grade logistic recalibration slope against warning thresholds."""
         if np.isnan(value):
             return "NA"
-        if value < _DEFAULT_THRESHOLDS["slope_strong_lo"] or value > _DEFAULT_THRESHOLDS["slope_strong_hi"]:
+        if value < limits["slope_strong_lo"] or value > limits["slope_strong_hi"]:
             return "RED"
-        if value < _DEFAULT_THRESHOLDS["slope_warn_lo"] or value > _DEFAULT_THRESHOLDS["slope_warn_hi"]:
+        if value < limits["slope_warn_lo"] or value > limits["slope_warn_hi"]:
             return "YELLOW"
         return "GREEN"
 
@@ -424,9 +506,9 @@ def _calibration_report(
         """Grade logistic recalibration intercept against warning thresholds."""
         if np.isnan(value):
             return "NA"
-        if abs(value) > _DEFAULT_THRESHOLDS["intercept_strong"]:
+        if abs(value) > limits["intercept_strong"]:
             return "RED"
-        if abs(value) > _DEFAULT_THRESHOLDS["intercept_warn"]:
+        if abs(value) > limits["intercept_warn"]:
             return "YELLOW"
         return "GREEN"
 
@@ -447,9 +529,12 @@ def _calibration_report(
 
 
 def run_overlap_diagnostics(
-    data: CausalData,
-    estimate: CausalEstimate,
+    data: CausalData | MultiCausalData,
+    estimate: CausalEstimate | MultiCausalEstimate,
     *,
+    support_group: str | pd.Series | None = None,
+    check_confounders: bool = False,
+    confounder_bins: int = 5,
     thresholds: Optional[Dict[str, float]] = None,
     n_bins: int = 10,
     use_hajek: Optional[bool] = None,
@@ -457,6 +542,16 @@ def run_overlap_diagnostics(
     auc_flip_margin: float = 0.05,
 ) -> Dict[str, Any]:
     r"""Run overlap and calibration diagnostics for an estimated propensity model.
+
+    One-hot estimates return one overlap comparison per active arm against the
+    fitted control. For each comparison, ``support_rate`` measures how often
+    an observation has an opposite-arm neighbour on the logit scale of the
+    conditional propensity :math:`p_k/(p_0+p_k)`. ATE uses the smaller of the
+    two arm-specific rates. ATTE uses the active arm's rate. A yellow or red
+    support flag makes the comparison and the overall overlap check fail.
+    The calibration metrics under ``calibration["by_arm"]`` compare each raw
+    arm probability with its one-hot indicator across the full sample, using
+    the requested ``n_bins``.
 
     The core overlap object is the propensity score
 
@@ -488,9 +583,15 @@ def run_overlap_diagnostics(
     and does not test for unobserved confounding.
 
     Summaries weight observations, including with unequal cluster sizes.
+    For a constant predicted probability, the observed frequency and ECE
+    remain available. The recalibration slope is undefined and the joint
+    intercept is identifiable only when the predicted logit is zero.
     ``ate_ess`` retains ATE inverse-propensity ESS; ``att_ess`` uses constant
     treated weights and control odds ``m / (1 - m)``. ESS summary rows and
-    flags use the requested score. Both payloads describe Kish row-weight
+    flags use ``score_ess``, computed with the fitted probabilities and the
+    saved target weights used in the outcome residual correction. The
+    ``ate_ess`` and ``att_ess`` fields describe raw propensity overlap.
+    These payloads describe Kish row-weight
     concentration, not the number of independent
     observations. For clustered estimates, ``cluster_weight_concentration``
     additionally summarizes weight mass across clusters; it is not a
@@ -499,11 +600,31 @@ def run_overlap_diagnostics(
 
     Parameters
     ----------
-    data : CausalData
+    data : CausalData or MultiCausalData
         Dataset used to fit the estimator.
-    estimate : CausalEstimate
+    estimate : CausalEstimate or MultiCausalEstimate
         Effect estimate with ``diagnostic_data`` containing propensity-related
         arrays such as ``m_hat`` and ``d``.
+    support_group : str or pandas.Series, optional
+        Binary treatments only. Supply a column of ``data.df`` or a Series in
+        the original fitted row order with the same index. For ``unsupported_n``,
+        look for opposite-arm neighbours within each group using the global
+        logit caliper. Missing labels form one group. By default, search the
+        full estimation sample. ``support_rate`` always uses this full sample.
+    check_confounders : bool, default False
+        Check each fitted confounder separately and return ``problem_groups``
+        with rows where ``unsupported_n > 0``. The table includes the
+        confounder, observed level or interval, arm sizes and unsupported
+        counts. One-hot estimates also identify the ``comparison`` and use
+        its caliper for every group. A row can appear under several confounders.
+    confounder_bins : int, default 5
+        Number of quantile intervals for confounders with more than ten
+        observed values. Must be at least two. Cutoffs use empirical quantiles
+        of the retained sample for each comparison. Ties stay together and can
+        reduce the number of intervals. If every interior cutoff equals the
+        maximum, the maximum forms its own group. Each interval includes its
+        observed minimum and maximum. Confounders with up to ten values use
+        their exact levels.
     thresholds : dict, optional
         Optional threshold overrides keyed by metric name.
     n_bins : int, default 10
@@ -520,7 +641,12 @@ def run_overlap_diagnostics(
     -------
     Dict[str, Any]
         Diagnostic report containing edge-mass, calibration, weight-stability,
-        and optional summary tables.
+        and optional summary tables. For one-hot estimates, find ``support_rate``
+        and ``unsupported_n`` in ``report["overlap"]["by_comparison"]`` or in
+        the long-form ``summary``. The count includes treated rows without
+        a control neighbour for ATTE and unsupported rows from both arms for
+        ATE. With ``support_group``, ``support_by_group`` gives the arm sizes
+        and unsupported counts for each observed group.
 
     Raises
     ------
@@ -559,7 +685,19 @@ def run_overlap_diagnostics(
     >>> report = run_overlap_diagnostics(data, estimate)
     >>> report["summary"]  # doctest: +SKIP
     >>> report["edge_mass"]  # doctest: +SKIP
+    >>> run_overlap_diagnostics(data, estimate, check_confounders=True)["problem_groups"]  # doctest: +SKIP
     """
+    if is_one_hot(estimate) or is_one_hot(data):
+        if support_group is not None:
+            raise ValueError("support_group is only supported for binary treatments.")
+        from ._multi_overlap_validation import run_overlap_diagnostics as run_multi_overlap
+        return run_multi_overlap(
+            data, estimate, thresholds=thresholds, n_bins=n_bins, use_hajek=use_hajek,
+            check_confounders=check_confounders, confounder_bins=confounder_bins,
+            return_summary=return_summary, auc_flip_margin=auc_flip_margin,
+        )
+    if check_confounders:
+        confounder_bins = validate_confounder_bins(confounder_bins)
     threshold_values = dict(_DEFAULT_THRESHOLDS)
     if isinstance(thresholds, dict):
         threshold_values.update({str(k): float(v) for k, v in thresholds.items()})
@@ -604,7 +742,6 @@ def run_overlap_diagnostics(
         raise ValueError("No finite propensity/treatment pairs available for overlap diagnostics.")
 
     m = np.clip(m, 1e-12, 1.0 - 1e-12)
-    m_post = np.clip(m_post, 1e-12, 1.0 - 1e-12)
 
     n = int(m.size)
     d_bool = d.astype(bool)
@@ -628,24 +765,32 @@ def run_overlap_diagnostics(
         "max_m": float(np.max(m)),
     }
 
-    treated_sorted = np.sort(m[d_bool])
-    control_sorted = np.sort(m[~d_bool])
-    if n_treated == 0 or n_control == 0:
-        ks = float("nan")
-        auc = float("nan")
-    else:
+    support_by_group = None
+    problem_groups = None
+    if support_group is None and not check_confounders:
+        treated_sorted = np.sort(m[d_bool])
+        control_sorted = np.sort(m[~d_bool])
         ks = _ks_statistic_from_sorted(treated_sorted, control_sorted)
         auc = _auc_from_sorted_controls(treated_sorted, control_sorted)
-
-    (
-        support_rate_treated,
-        support_rate_control,
-        support_rate,
-        support_caliper,
-    ) = _common_support_from_sorted_propensity(
-        treated_sorted,
-        control_sorted,
-        score=score,
+        support = _common_support_from_sorted_propensity(treated_sorted, control_sorted, score=score)
+        del treated_sorted, control_sorted
+    else:
+        overlap_mask = getattr(diagnostic_data, "overlap_mask", None)
+        original_n = finite.size if overlap_mask is None else len(overlap_mask)
+        ks, auc, support, sample = _sorted_propensity_overlap(m, d_bool, score)
+        if support_group is not None:
+            groups = _aligned_support_group(support_group, data, context.row_positions, original_n)
+            support_by_group = sample.by_group(groups)
+            del groups
+        if check_confounders:
+            confounders = (
+                _aligned_support_group(name, data, context.row_positions, original_n)
+                for name in estimate.confounders
+            )
+            problem_groups = sample.problem_groups(confounders, confounder_bins)
+        del sample
+    unsupported_n = (
+        support.unsupported_n if support_by_group is None else int(support_by_group["unsupported_n"].sum())
     )
 
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -658,40 +803,29 @@ def run_overlap_diagnostics(
         if n_treated < n:
             w0 = w0 / np.mean(w0[~d_bool])
 
-    if n_treated > 0:
-        ess_w1 = float(_ess(w1[d_bool]))
-        ess_ratio_w1 = float(ess_w1 / max(n_treated, 1))
-    else:
-        ess_w1 = float("nan")
-        ess_ratio_w1 = float("nan")
-
-    if n_control > 0:
-        ess_w0 = float(_ess(w0[~d_bool]))
-        ess_ratio_w0 = float(ess_w0 / max(n_control, 1))
-    else:
-        ess_w0 = float("nan")
-        ess_ratio_w0 = float("nan")
-
-    ate_ess = {
-        "ess_w1": ess_w1,
-        "ess_w0": ess_w0,
-        "ess_ratio_w1": ess_ratio_w1,
-        "ess_ratio_w0": ess_ratio_w0,
-    }
-    # ATT targets the treated population: treated weights are constant and
-    # controls carry propensity odds. Keep the explicitly ATE-labelled payload
-    # for callers that use it, but grade/report ESS for the requested estimand.
+    ate_ess = _ess_by_arm(w1[d_bool], w0[~d_bool])
     att_w0 = m[~d_bool] / (1.0 - m[~d_bool])
-    att_ess_w0 = _ess(att_w0)
-    att_ess = {
-        "ess_w1": float(n_treated) if n_treated else float("nan"),
-        "ess_w0": att_ess_w0,
-        "ess_ratio_w1": 1.0 if n_treated else float("nan"),
-        "ess_ratio_w0": float(att_ess_w0 / max(n_control, 1)),
-    }
-    if score == "ATTE":
-        ess_ratio_w1 = att_ess["ess_ratio_w1"]
-        ess_ratio_w0 = att_ess["ess_ratio_w0"]
+    att_ess = _ess_by_arm(np.ones(n_treated), att_w0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if score == "ATTE":
+            score_w1 = np.ones(n_treated)
+            score_w0 = m_post[~d_bool] / (1.0 - m_post[~d_bool])
+        else:
+            target = getattr(diagnostic_data, "w_bar", None)
+            if target is None:
+                options = estimate.model_options
+                if options.get("uses_custom_weights") or options.get("se_approx_weight_norm"):
+                    raise ValueError("Weighted ATE overlap requires saved diagnostic w_bar.")
+                target = np.ones(n)
+            else:
+                target = np.asarray(target, dtype=float).ravel()
+                if target.shape != finite.shape or not np.isfinite(target).all():
+                    raise ValueError("Diagnostic w_bar must be finite and match the estimation sample.")
+                target = target[finite]
+            score_w1 = target[d_bool] / m_post[d_bool]
+            score_w0 = target[~d_bool] / (1.0 - m_post[~d_bool])
+        score_ess = _ess_by_arm(score_w1, score_w0)
+    ess_ratio_w1, ess_ratio_w0 = score_ess["ess_ratio_w1"], score_ess["ess_ratio_w0"]
 
     ate_tails = {
         "w1": _weight_tail_stats(w1[d_bool]),
@@ -728,7 +862,7 @@ def run_overlap_diagnostics(
         "m_clip_upper": clip_upper,
     }
 
-    calibration = _calibration_report(m, d, n_bins=int(n_bins), auc=auc)
+    calibration = _calibration_report(m, d, n_bins=int(n_bins), auc=auc, thresholds=threshold_values)
 
     cluster_support: Dict[str, Any] = {}
     cluster_concentration: Dict[str, float] = {}
@@ -850,7 +984,7 @@ def run_overlap_diagnostics(
     flags["calibration_slope"] = calibration["flags"]["slope"]
     flags["calibration_intercept"] = calibration["flags"]["intercept"]
     flags["support_rate"] = _grade_support_rate(
-        support_rate,
+        support.rate,
         warn_threshold=threshold_values["support_rate_warn"],
         strong_threshold=threshold_values["support_rate_strong"],
     )
@@ -859,15 +993,17 @@ def run_overlap_diagnostics(
         "n": n,
         "n_treated": n_treated,
         "p1": p1,
-        "support_rate_treated": support_rate_treated,
-        "support_rate_control": support_rate_control,
-        "support_rate": support_rate,
-        "support_caliper": support_caliper,
+        "support_rate_treated": support.treated_rate,
+        "support_rate_control": support.control_rate,
+        "support_rate": support.rate,
+        "support_caliper": support.caliper,
+        "unsupported_n": unsupported_n,
         "edge_mass": edge_mass,
         "ks": float(ks),
         "auc": float(auc),
         "ate_ess": ate_ess,
         "att_ess": att_ess,
+        "score_ess": score_ess,
         "ate_tails": ate_tails,
         "att_weights": att_weights,
         "clipping": clipping,
@@ -900,6 +1036,10 @@ def run_overlap_diagnostics(
         },
     }
 
+    if support_by_group is not None:
+        report["support_by_group"] = support_by_group
+    if problem_groups is not None:
+        report["problem_groups"] = problem_groups
     if context.codes is not None:
         report["cluster_support"] = cluster_support
         report["cluster_weight_concentration"] = cluster_concentration
@@ -922,9 +1062,10 @@ def run_overlap_diagnostics(
                 {"metric": "AUC", "value": float(auc), "flag": flags["auc"]},
                 {
                     "metric": "support_rate",
-                    "value": support_rate,
+                    "value": support.rate,
                     "flag": flags["support_rate"],
                 },
+                {"metric": "unsupported_n", "value": unsupported_n, "flag": "NA"},
                 {"metric": "ESS_treated_ratio", "value": ess_ratio_w1, "flag": flags["ess_w1"]},
                 {"metric": "ESS_control_ratio", "value": ess_ratio_w0, "flag": flags["ess_w0"]},
                 {

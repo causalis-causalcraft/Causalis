@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..data_contracts import MultiCausalData
+from ..data_contracts import CausalData, MultiCausalData as MultiCausalData
 from ._cache import cached_path
 
 
@@ -71,8 +71,8 @@ def load_hillstrom(
     path: str | PathLike[str] | None = None,
     cache_dir: str | PathLike[str] | None = None,
     download_if_missing: bool = True,
-) -> MultiCausalData:
-    """Return the Hillstrom experiment for a three-arm analysis of site visits.
+) -> CausalData:
+    """Return the Hillstrom site-visit experiment as one-hot ``CausalData``.
 
     ``no_email`` is the control for ``mens_email`` and ``womens_email``.
     ``visit`` indicates a visit within two weeks of the campaign. The
@@ -96,7 +96,7 @@ def load_hillstrom(
         for label, column_name in labels.items():
             frame[column_name] = raw[source_column].eq(label)
 
-    return MultiCausalData.from_df(
+    return CausalData.from_df(
         frame,
         outcome="visit",
         treatment_names=list(_TREATMENTS.values()),

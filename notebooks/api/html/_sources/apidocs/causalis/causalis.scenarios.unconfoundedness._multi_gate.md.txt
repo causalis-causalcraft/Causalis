@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._multi_gate`
+
+```{py:module} causalis.scenarios.unconfoundedness._multi_gate
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_gate
+:allowtitles:
+```

@@ -1,13 +1,10 @@
 r"""
-IRM estimator consuming CausalData.
-
-Implements cross-fitted nuisance estimation for g0, g1 and m, and supports ATE/ATTE/GATE/GATET scores.
+Cross-fitted IRM for binary and one-hot treatments, with ATE, ATTE, GATE and GATET scores.
 https://github.com/DoubleML/doubleml-for-py/blob/main/doubleml/irm/irm.py
 """
 
 from __future__ import annotations
 
-import hashlib
 import numpy as np
 import pandas as pd
 import warnings
@@ -33,6 +30,12 @@ from causalis.data_contracts.causal_diagnostic_data import (
 )
 from causalis.data_contracts.causal_estimate import CausalEstimate
 from causalis.data_contracts.gate_estimate import GateEstimate
+from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from causalis.data_contracts.multi_gate_estimate import MultiGateEstimate
+from ._feature_importance import _extract_native_feature_importance, _summarize_fold_feature_importances
+from ._multi_irm import MultiTreatmentIRM
+from ._irm_results import _IRMResultsMixin
 from causalis.scenarios.gate.model import (
     estimate_gate_from_irm,
     estimate_gatet_from_irm,
@@ -42,6 +45,7 @@ from causalis.scenarios.unconfoundedness._diagnostic_utils import (
 )
 from causalis.scenarios.unconfoundedness._score_utils import (
     _compute_ipw_components as _compute_irm_ipw_components,
+    _ipw_residual_signal,
     _normalize_ipw_terms as _normalize_irm_ipw_terms,
     _resolve_irm_weights,
     _use_normalized_ipw as _use_normalized_irm_ipw,
@@ -49,6 +53,7 @@ from causalis.scenarios.unconfoundedness._score_utils import (
 from causalis.scenarios.unconfoundedness._utils import (
     _apply_overlap_policy,
     _is_binary,
+    _predict_outcome_mean,
     _predict_prob_or_value,
     _safe_is_classifier,
     _validate_overlap_config,
@@ -58,40 +63,59 @@ from causalis.scenarios.unconfoundedness._utils import (
 # IRMResults removed, functionality replaced by CausalEstimate
 
 
-class IRM(BaseEstimator):
+class IRM(_IRMResultsMixin, BaseEstimator):
     r"""Interactive Regression Model (IRM) with cross-fitting using CausalData.
 
     Parameters
     ----------
-    data : CausalData
-        Data container with outcome, binary treatment (0/1), and confounders.
+    data : CausalData or MultiCausalData, optional
+        Data container with outcome, confounders and either a binary treatment
+        or one-hot treatment columns including an explicit control. One-hot
+        ATE/ATTE estimates compare each active arm with the control, in
+        ``data.treatment_names[1:]`` order. Legacy MultiCausalData is accepted.
+        Supply the data here or in ``fit()``.
         Declaring ``data.cluster_name`` automatically enables one-way clustered
         cross-fitting and inference for ATE/ATTE. All rows of a cluster stay in
-        one fold. Cluster counts are balanced across folds; row counts need not be.
-    ml_g : estimator
-        Learner for E[Y|X,D]. If classifier and Y is binary, predict_proba is used; otherwise predict().
-    ml_m : classifier
-        Learner for E[D|X] (propensity). Must support predict_proba() or predict() in (0,1).
-    n_folds : int, default 5
-        Number of cross-fitting folds.
+        one fold. Clustered inference, custom weights and dropping for overlap
+        currently require a scalar binary treatment.
+    ml_g : estimator, optional
+        Learner for E[Y|X,D]. For a classifier the conditional mean is the
+        average numeric outcome label weighted by its predicted probability.
+        When CatBoost is available, the default is a CatBoost classifier for
+        binary outcomes or a CatBoost regressor otherwise.
+    ml_m : estimator, optional
+        Learner for the treatment propensity. Classifiers must provide
+        ``predict_proba()``. Scalar binary treatment also supports other
+        estimators that return propensity estimates through ``predict()``.
+        One-hot treatment requires a probabilistic classifier for all arms.
+        Defaults to a CatBoost classifier when available.
+    n_folds : int, default 4
+        Number of cross-fitting folds. The legacy MultiTreatmentIRM entry point
+        retains its default of five.
     n_rep : int, default 1
         Number of repetitions of sample splitting. Currently only 1 is supported.
     normalize_ipw : bool, default False
         Whether to normalize IPW terms within the score. Applied to ATE only.
         For ATTE, normalization is ignored to preserve the canonical ATTE EIF.
     overlap_policy : {"clip", "drop"}, default "clip"
-        How to handle propensity scores near 0 or 1. ``"clip"`` bounds
-        propensity scores to ``[overlap_threshold, 1 - overlap_threshold]``.
-        ``"drop"`` removes observations outside that interval after
-        cross-fitted propensities are estimated.
+        For scalar binary treatment, ``"clip"`` bounds propensity scores to
+        ``[overlap_threshold, 1 - overlap_threshold]``. With ``"drop"``, rows
+        are retained only if their cross-fitted propensity lies strictly
+        between those bounds. One-hot treatment uses ``"clip"`` with the
+        simplex projection described under ``overlap_threshold``.
     overlap_threshold : float, default 1e-2
         Boundary used by the overlap policy. Must be finite and in ``[0, 0.5)``.
+        For either encoding, clipping with threshold zero requires all fitted
+        propensities to lie strictly between zero and one.
+        With K one-hot columns the threshold must be below 1/K. Propensities
+        are projected onto the simplex with each probability at least this threshold.
     weights : Optional[np.ndarray or Dict], default None
         Optional weights.
         - If array of shape (n,), used as ATE weights (w). Assumed E[w|X] = w.
         - If dict, can contain 'weights' (w) and 'weights_bar' (E[w|X]).
         - For ATTE, computed internally (w=D/P(D=1), w_bar=m(X)/P(D=1)).
-        Note: If weights depend on treatment or outcome, E[w|X] must be provided for correct sensitivity analysis.
+        If weights depend on treatment or outcome, supply E[w|X] for the
+        residual correction in the weighted score and for sensitivity analysis.
     relative_baseline_min : float, default 1e-8
         Minimum absolute baseline value used for relative effects. If |mu_c| is below this
         threshold, relative estimates are set to NaN with a warning.
@@ -109,12 +133,11 @@ class IRM(BaseEstimator):
         - On shared machines, prefer a bounded value (for example `2` or `4`)
           instead of `-1`.
     store_diagnostics : bool, default True
-        Whether to retain raw fit-time arrays and diagnostic-only artifacts on the
-        fitted model. Set to ``False`` for a lighter-weight estimator that still
-        supports effect estimation, while only retaining immutable outcome and
-        treatment snapshots. In lightweight mode the estimator no longer keeps
-        the confounder matrix, raw propensities, fold assignments, or compact
-        native feature-importance diagnostics in memory after ``fit()``.
+        Whether to retain the confounder matrix, raw propensities, diagnostic
+        fold labels, and compact native feature importances after ``fit()``.
+        Both settings retain the fit-time outcomes, treatment assignments, and
+        effective nuisance predictions for estimation, as well as the original
+        full-sample fold assignments for sensitivity benchmark refits.
         When enabled, supported native feature-importance sources are learner
         ``feature_importances_``, ``coef_``, and CatBoost
         ``get_feature_importance()``.
@@ -150,8 +173,9 @@ class IRM(BaseEstimator):
 
     Notes
     -----
-    The IRM model targets binary-treatment causal effects under unconfoundedness.
-    Let :math:`W = (Y, D, X)` with :math:`D \in \{0, 1\}` and define
+    For one-hot treatment, see ``MultiTreatmentIRM`` for the scores used for
+    each comparison with the control. The derivation below is for scalar binary
+    treatment. Let :math:`W = (Y, D, X)` with :math:`D \in \{0, 1\}` and define
 
     .. math::
 
@@ -218,12 +242,11 @@ class IRM(BaseEstimator):
         (Y - \hat g_0(X)) \frac{1-D}{1-\tilde m(X)}
         \right].
 
-    The score derivative differs by estimand:
+    The score derivative accounts for the estimated mean of the target weights:
 
     .. math::
 
-        \psi_a = -1 \quad \text{for ATE}, \qquad
-        \psi_a = -w \quad \text{for ATTE}.
+        \psi_a = -w.
 
     The corresponding weights are
 
@@ -231,7 +254,7 @@ class IRM(BaseEstimator):
 
         w = \bar w = 1 \quad \text{for unweighted ATE},
 
-    while for ATTE` this implementation uses normalized treated weights
+    while for ATTE this implementation uses normalized treated weights
 
     .. math::
 
@@ -242,7 +265,9 @@ class IRM(BaseEstimator):
     :math:`D / \tilde m(X)` and :math:`(1-D) / (1-\tilde m(X))` are additionally
     stabilized by their sample means (a Hajek-style normalization). This option
     is applied to ATE only; for ATTE it is intentionally ignored to preserve the
-    canonical ATTE efficient influence function used by the estimator.
+    canonical ATTE efficient influence function used by the estimator. For
+    normalized ATE inference, each normalized residual term also includes
+    the influence of its arm-specific empirical denominator.
 
     With a cluster column, let :math:`f_i` denote the estimated row influence
     function, :math:`n` the retained row count, and :math:`G` the retained cluster
@@ -260,14 +285,15 @@ class IRM(BaseEstimator):
     guard. ATTE baseline inference accounts for the estimated treated share.
     The observation-weighted moment equation is unchanged; unequal cluster
     counts across folds can therefore differ from DoubleML's fold-weighted
-    cluster implementation. Existing weighted/Hajek ATE approximation flags
-    still apply. Clustered GATE/GATET and cluster-aware refutation are not yet
-    implemented.
+    cluster implementation. Clustered GATE/GATET are not yet implemented.
     """
+
+    # Older pickled binary estimators predate the optional one-hot backend.
+    _one_hot_model: MultiTreatmentIRM | None = None
 
     def __init__(
         self,
-        data: Optional[CausalData] = None,
+        data: CausalData | MultiCausalData | None = None,
         ml_g: Any = None,
         ml_m: Any = None,
         *,
@@ -322,7 +348,7 @@ class IRM(BaseEstimator):
         self._fit_cluster_name_ = None
 
         # Initialize default learners if not provided
-        if HAS_CATBOOST:
+        if HAS_CATBOOST and not self._uses_one_hot_input():
             if self.ml_m is None:
                 self.ml_m = CatBoostClassifier(
                     thread_count=-1,
@@ -334,8 +360,10 @@ class IRM(BaseEstimator):
             if self.ml_g is None and self.data is not None:
                 y_is_binary = False
                 try:
-                    df_tmp = self.data.get_df()
-                    y_tmp = df_tmp[self.data.outcome.name].to_numpy()
+                    if isinstance(self.data, (CausalData, MultiCausalData)):
+                        y_tmp = self.data.df[self.data.outcome_name].to_numpy()
+                    else:
+                        y_tmp = self.data.get_df()[self.data.outcome.name].to_numpy()
                     y_is_binary = _is_binary(y_tmp)
                 except (AttributeError, KeyError, ValueError):
                     pass
@@ -358,12 +386,80 @@ class IRM(BaseEstimator):
 
         # If ml_g is still None and HAS_CATBOOST is True, it means data was not provided.
         # It will be initialized in fit().
-        if self.relative_baseline_min < 0.0:
-            raise ValueError("relative_baseline_min must be non-negative.")
+        if not np.isfinite(self.relative_baseline_min) or self.relative_baseline_min < 0.0:
+            raise ValueError("relative_baseline_min must be finite and non-negative.")
         if self.n_jobs == 0 or self.n_jobs < -1:
             raise ValueError("n_jobs must be -1 or a positive integer.")
 
     # --------- Helpers ---------
+    def _uses_one_hot_input(self) -> bool:
+        return isinstance(self.data, (CausalData, MultiCausalData)) and len(self.data.treatment_names) > 1
+
+    def __getattr__(self, name: str) -> Any:
+        """Expose the fitted one-hot state without duplicating fitted arrays."""
+        backend = self._one_hot_model
+        if backend is not None and name in vars(backend):
+            return vars(backend)[name]
+        raise AttributeError(f"{type(self).__name__!r} has no attribute {name!r}")
+
+    def __sklearn_is_fitted__(self) -> bool:
+        return hasattr(self, "m_hat_")
+
+    def __sklearn_clone__(self) -> "IRM":
+        estimator = super().__sklearn_clone__()
+        # A clone can subsequently fit a different treatment or outcome type.
+        # Keep automatic learners selectable when that data becomes available.
+        for name in ("ml_g", "ml_m"):
+            if getattr(self, f"_{name}_is_default"):
+                setattr(estimator, name, None)
+                setattr(estimator, f"_{name}_is_default", True)
+        return estimator
+
+    def set_params(self, **params: Any) -> "IRM":
+        super().set_params(**params)
+        for name in ("ml_g", "ml_m"):
+            if any(key.partition("__")[0] == name for key in params):
+                setattr(self, f"_{name}_is_default", False)
+        return self
+
+    def _fit_one_hot(self) -> None:
+        """Fit one multiclass propensity and one outcome regression per arm."""
+        self.overlap_policy, self.overlap_threshold = _validate_overlap_config(
+            self.overlap_policy, self.overlap_threshold,
+        )
+        if self.overlap_policy != "clip":
+            raise ValueError("One-hot IRM requires overlap_policy='clip'.")
+        if self.weights is not None:
+            raise ValueError("Custom weights are supported only for scalar binary treatment.")
+        if self._fixed_fold_assignments_ is not None:
+            raise ValueError("Fixed fold assignments are supported only for scalar binary treatment.")
+        backend = MultiTreatmentIRM(
+            data=self.data,
+            ml_g=None if self._ml_g_is_default else self.ml_g,
+            ml_m=None if self._ml_m_is_default else self.ml_m,
+            n_folds=self.n_folds, n_rep=self.n_rep, normalize_ipw=self.normalize_ipw,
+            trimming_threshold=self.overlap_threshold, random_state=self.random_state,
+            n_jobs=self.n_jobs, store_diagnostics=self.store_diagnostics,
+        )
+        backend._model_name = "IRM"
+        backend.relative_baseline_min = self.relative_baseline_min
+        backend.fit()
+        # A refit may switch modes. Keep configuration here and the fitted
+        # state on exactly one estimator, including optional diagnostic arrays.
+        config = set(self._get_param_names()) | {"_ml_g_is_default", "_ml_m_is_default"}
+        for name in vars(backend).keys() - config:
+            self.__dict__.pop(name, None)
+        self.ml_g, self.ml_m = backend.ml_g, backend.ml_m
+        self._ml_g_is_default = backend._ml_g_is_default
+        self._ml_m_is_default = backend._ml_m_is_default
+        self._one_hot_model = backend
+
+    def _treatment_name(self) -> str:
+        """Resolve the scalar role before retrieving potentially wide treatment data."""
+        if isinstance(self.data, CausalData):
+            return self.data.treatment_name
+        return self.data.treatment.name
+
     def _check_data(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray, bool]:
         """Check and prepare data for IRM.
 
@@ -380,11 +476,12 @@ class IRM(BaseEstimator):
         y_is_binary : bool
             Whether the outcome is binary.
         """
-        df = self.data.get_df()
+        treatment_name = self._treatment_name()
+        df = self.data.df if isinstance(self.data, CausalData) else self.data.get_df()
         y = df[self.data.outcome.name].to_numpy(dtype=float, copy=False)
-        d = df[self.data.treatment.name].to_numpy(copy=False)
+        d = df[treatment_name].to_numpy(copy=False)
         # Ensure binary 0/1
-        if df[self.data.treatment.name].dtype == bool:
+        if df[treatment_name].dtype == bool:
             d = d.astype(int)
         if not _is_binary(d):
             raise ValueError("Treatment must be binary 0/1 or boolean.")
@@ -410,7 +507,9 @@ class IRM(BaseEstimator):
                 random_seed=self.random_state,
             )
             self._ml_m_is_default = True
-        if self.ml_g is None:
+        if self.ml_g is None or (
+            self._ml_g_is_default and _safe_is_classifier(self.ml_g) != y_is_binary
+        ):
             if y_is_binary:
                 self.ml_g = CatBoostClassifier(
                     thread_count=-1,
@@ -460,14 +559,9 @@ class IRM(BaseEstimator):
             raise ValueError(
                 "ml_m must support predict_proba() to produce valid propensity probabilities."
             )
-        # For binary outcomes, require probabilistic outcome models when using classifiers
-        if (
-            y_is_binary
-            and _safe_is_classifier(self.ml_g)
-            and not hasattr(self.ml_g, "predict_proba")
-        ):
+        if _safe_is_classifier(self.ml_g) and not hasattr(self.ml_g, "predict_proba"):
             raise ValueError(
-                "Binary outcome: ml_g is a classifier but does not expose predict_proba(). Use a probabilistic classifier or calibrate it."
+                "ml_g is a classifier but does not expose predict_proba(). Use a probabilistic classifier or calibrate it."
             )
 
         if self.n_rep != 1:
@@ -483,117 +577,12 @@ class IRM(BaseEstimator):
         """Return whether native feature importances should be collected."""
         return bool(self.store_diagnostics)
 
-    @staticmethod
-    def _coerce_native_feature_importance(
-        values: Any,
-        *,
-        n_features: int,
-    ) -> Optional[np.ndarray]:
-        """Convert a native importance payload into a normalized vector."""
-        try:
-            arr = np.asarray(values, dtype=float)
-        except (TypeError, ValueError):
-            return None
+    _extract_native_feature_importance = staticmethod(_extract_native_feature_importance)
 
-        if arr.ndim == 0:
-            return None
-
-        if arr.ndim == 1:
-            vector = arr
-        elif arr.shape[-1] == n_features:
-            vector = np.mean(np.abs(arr), axis=tuple(range(arr.ndim - 1)))
-        elif arr.shape[0] == n_features:
-            vector = np.mean(np.abs(arr), axis=tuple(range(1, arr.ndim)))
-        else:
-            return None
-
-        vector = np.asarray(vector, dtype=float).ravel()
-        if vector.size != n_features:
-            return None
-
-        vector = np.where(np.isfinite(vector), np.abs(vector), 0.0)
-        total = float(np.sum(vector))
-        if total > 0.0:
-            vector = vector / total
-        return vector.astype(float, copy=False)
-
-    def _extract_native_feature_importance(
-        self,
-        estimator: Any,
-        *,
-        n_features: int,
-    ) -> Optional[np.ndarray]:
-        """Extract normalized native feature importance from a fitted estimator."""
-        candidates: List[Any] = []
-
-        if hasattr(estimator, "get_feature_importance"):
-            try:
-                candidates.append(estimator.get_feature_importance())
-            except Exception:
-                pass
-
-        if hasattr(estimator, "feature_importances_"):
-            candidates.append(getattr(estimator, "feature_importances_", None))
-
-        if hasattr(estimator, "coef_"):
-            candidates.append(getattr(estimator, "coef_", None))
-
-        for candidate in candidates:
-            importance = self._coerce_native_feature_importance(
-                candidate,
-                n_features=n_features,
-            )
-            if importance is not None:
-                return importance
-        return None
-
-    def _summarize_fold_feature_importances(
-        self,
-        fold_importances: List[Optional[Dict[str, Optional[np.ndarray]]]],
-        *,
-        n_features: int,
-    ) -> Dict[str, Any]:
-        """Aggregate fold-level native importances into compact diagnostics."""
-        feature_names = [str(name) for name in list(self.data.confounders)]
-        if len(feature_names) != n_features:
-            feature_names = [f"x{j + 1}" for j in range(n_features)]
-
-        nuisances: Dict[str, Dict[str, Any]] = {}
-        for key in ("m", "g0", "g1"):
-            values = [
-                np.asarray(payload[key], dtype=float).ravel()
-                for payload in fold_importances
-                if payload is not None
-                and payload.get(key) is not None
-                and np.asarray(payload[key]).size == n_features
-            ]
-            if values:
-                stacked = np.vstack(values)
-                nuisances[key] = {
-                    "available": True,
-                    "mean": np.mean(stacked, axis=0),
-                    "std": (
-                        np.std(stacked, axis=0, ddof=1)
-                        if stacked.shape[0] > 1
-                        else np.zeros(n_features)
-                    ),
-                    "n_folds": int(stacked.shape[0]),
-                }
-            else:
-                nuisances[key] = {
-                    "available": False,
-                    "mean": None,
-                    "std": None,
-                    "n_folds": 0,
-                }
-
-        return {
-            "method": "native",
-            "feature_names": feature_names,
-            "n_features": int(n_features),
-            "n_folds": int(len(fold_importances)),
-            "nuisances": nuisances,
-        }
+    def _summarize_fold_feature_importances(self, fold_importances, *, n_features):
+        return _summarize_fold_feature_importances(
+            list(self.data.confounders), ["m", "g0", "g1"], fold_importances, n_features=n_features,
+        )
 
     def _validate_treatment_support(self, d: np.ndarray) -> None:
         """Ensure both treatment arms support the selected cross-fitting scheme."""
@@ -708,23 +697,6 @@ class IRM(BaseEstimator):
                 )
         return folds
 
-    @staticmethod
-    def _hash_array(arr: np.ndarray, *, dtype: Optional[np.dtype] = None) -> str:
-        """Return an order-sensitive digest for a numeric array."""
-        arr_np = np.asarray(arr, dtype=dtype)
-        arr_c = np.ascontiguousarray(arr_np)
-        return hashlib.blake2b(arr_c.view(np.uint8), digest_size=16).hexdigest()
-
-    @staticmethod
-    def _hash_index(index: pd.Index) -> str:
-        """Return an order-sensitive digest for a pandas index."""
-        hashed = pd.util.hash_pandas_object(index, index=False).to_numpy(
-            dtype=np.uint64, copy=False
-        )
-        return hashlib.blake2b(
-            np.ascontiguousarray(hashed).view(np.uint8), digest_size=16
-        ).hexdigest()
-
     def _compute_sample_fingerprint(
         self,
         *,
@@ -815,13 +787,10 @@ class IRM(BaseEstimator):
         if not np.any(mask):
             raise RuntimeError(empty_group_error)
         X_g, y_g = X_tr[mask], y_tr[mask]
-        if y_is_binary:
-            uniq_y = np.unique(y_g)
-            if uniq_y.size == 1:
-                # Single-class folds can skip fitting while preserving cross-fit independence.
-                return np.full(X_te.shape[0], float(uniq_y[0]), dtype=float), None
+        if (y_is_binary or _safe_is_classifier(model_g)) and np.all(y_g == y_g[0]):
+            return np.full(X_te.shape[0], float(y_g[0]), dtype=float), None
         model_g.fit(X_g, y_g)
-        pred = _predict_prob_or_value(model_g, X_te, is_propensity=False)
+        pred = _predict_outcome_mean(model_g, X_te, y_is_binary=y_is_binary)
         if y_is_binary:
             pred = np.clip(pred, 1e-12, 1 - 1e-12)
         importance = None
@@ -982,12 +951,8 @@ class IRM(BaseEstimator):
         feature_importance: Optional[Dict[str, Any]],
     ) -> None:
         """Validate and store cross-fitted nuisance predictions."""
-        if (
-            np.any(np.isnan(m_hat))
-            or np.any(np.isnan(g0_hat))
-            or np.any(np.isnan(g1_hat))
-        ):
-            raise RuntimeError("Cross-fitted predictions contain NaN values.")
+        if not all(np.isfinite(pred).all() for pred in (m_hat, g0_hat, g1_hat)):
+            raise RuntimeError("Cross-fitted predictions must contain only finite values.")
 
         full_sample_folds = np.asarray(folds, dtype=int).ravel()
         if full_sample_folds.size != np.asarray(m_hat).size:
@@ -1080,7 +1045,7 @@ class IRM(BaseEstimator):
         """Persist immutable fit-time targets and optional diagnostic covariates."""
         self._fit_data_roles_ = (
             self.data.outcome.name,
-            self.data.treatment.name,
+            self._treatment_name(),
             tuple(self.data.confounders),
             self.data.user_id_name,
         )
@@ -1176,6 +1141,7 @@ class IRM(BaseEstimator):
             d=d,
             score=self.score if score is None else score,
             weights=self.weights,
+            sample_mask=self.overlap_mask_ if getattr(self, "overlap_n_dropped_", 0) else None,
         )
 
     def _use_normalized_ipw(
@@ -1238,14 +1204,13 @@ class IRM(BaseEstimator):
             d=d, m_hat=m_hat, score=score
         )
         w, w_bar = self._get_weights(n, m_hat, d, score=score)
-        psi_b = w * (g1_hat - g0_hat) + w_bar * (u1 * h1 - u0 * h0)
-
-        if score == "ATE":
-            psi_a = -np.ones(n)
-        elif score == "ATTE":
-            psi_a = -w
+        if score == "ATTE":
+            # The treated-arm regression cancels analytically from the ATTE.
+            psi_b = (w - w_bar * h0) * u0
         else:
-            raise ValueError("score must be 'ATE' or 'ATTE'")
+            residual0 = _ipw_residual_signal(w_bar * u0, h0, normalize_ipw=self.normalize_ipw)
+            residual1 = _ipw_residual_signal(w_bar * u1, h1, normalize_ipw=self.normalize_ipw)
+            psi_b = w * (g1_hat - g0_hat) + residual1 - residual0
 
         return {
             "u0": u0,
@@ -1256,7 +1221,7 @@ class IRM(BaseEstimator):
             "inv_1m": inv_1m,
             "w": w,
             "w_bar": w_bar,
-            "psi_a": psi_a,
+            "psi_a": -w,
             "psi_b": psi_b,
         }
 
@@ -1272,7 +1237,7 @@ class IRM(BaseEstimator):
             "g0_hat_", "g1_hat_", "m_hat_", "coef_", "se_", "psi_",
             "psi_a_", "psi_b_", "t_stat_", "pval_", "confint_", "summary_",
             "mu_c_", "se_relative_", "confint_relative_", "_fit_data_roles_",
-            "sensitivity_result", "sensitivity_summary",
+            "sensitivity_result", "sensitivity_summary", "_estimate_alpha_",
             "_uplift_g0_model_", "_uplift_g1_model_", "_uplift_feature_names_",
             "_uplift_y_is_binary_",
         ):
@@ -1291,7 +1256,7 @@ class IRM(BaseEstimator):
 
     def fit(
         self,
-        data: Optional[CausalData] = None,
+        data: CausalData | MultiCausalData | None = None,
         *,
         store_diagnostics: Optional[bool] = None,
     ) -> "IRM":
@@ -1299,8 +1264,8 @@ class IRM(BaseEstimator):
 
         Parameters
         ----------
-        data : Optional[CausalData], default None
-            CausalData container. If None, uses self.data.
+        data : CausalData or MultiCausalData, optional
+            Data container. If omitted, use the data already assigned to the estimator.
         store_diagnostics : Optional[bool], default None
             Optional override for whether the fitted model should retain
             diagnostics-oriented arrays and expose diagnostic payloads from
@@ -1312,7 +1277,16 @@ class IRM(BaseEstimator):
         self : IRM
             Fitted estimator.
         """
+        if self._one_hot_model is not None:
+            # The next fit may need a binary propensity or a different outcome
+            # learner. Drop only automatic defaults, including on a failed refit.
+            if self._ml_m_is_default:
+                self.ml_m = None
+            if self._ml_g_is_default:
+                self.ml_g = None
+        self._one_hot_model = None
         self._reset_fit_state()
+        self.score = "ATE"
         if data is not None:
             self.data = data
         if store_diagnostics is not None:
@@ -1323,6 +1297,9 @@ class IRM(BaseEstimator):
             raise ValueError(
                 "Model must be provided with CausalData either in __init__ or in .fit(data_contracts)."
             )
+        if self._uses_one_hot_input():
+            self._fit_one_hot()
+            return self
         X, y, d, y_is_binary = self._check_data()
 
         # Initialize default learners if not provided and data is now available
@@ -1362,30 +1339,6 @@ class IRM(BaseEstimator):
         if score_u not in {"ATE", "ATTE", "GATE", "GATET"}:
             raise ValueError("score must be 'ATE', 'ATTE', 'GATE', or 'GATET'")
         return score_u
-
-    def _estimate_inference_approx_flags(
-        self, score: str, normalize_ipw_effective: bool
-    ) -> Dict[str, bool]:
-        """Return flags for inference paths that use ratio-style approximations."""
-        return {
-            "se_approx_hajek": bool(score == "ATE" and normalize_ipw_effective),
-            "se_approx_weight_norm": bool(score == "ATE" and self.weights is not None),
-        }
-
-    def _warn_if_inference_is_approximate(self, approx_flags: Dict[str, bool]) -> None:
-        """Emit warnings when inference relies on ratio-normalization approximations."""
-        if approx_flags.get("se_approx_hajek", False):
-            warnings.warn(
-                "normalize_ipw=True (Hájek) uses approximate SE/IF; "
-                "denominator variability is treated as fixed.",
-                RuntimeWarning,
-            )
-        if approx_flags.get("se_approx_weight_norm", False):
-            warnings.warn(
-                "ATE custom weights are normalized by sample mean; "
-                "SE/IF treats this normalization as fixed (approximate).",
-                RuntimeWarning,
-            )
 
     def _influence_variance(self, influence: np.ndarray) -> float:
         """Variance of a row-averaged influence function, iid or one-way CR1.
@@ -1452,14 +1405,14 @@ class IRM(BaseEstimator):
             var = self._influence_variance(IF)
             se = float(np.sqrt(max(var, 0.0)))
 
-        t_stat = theta_hat / se if se > 0 else np.nan
-        reference = self._inference_reference()
-        if not np.isfinite(t_stat):
-            pval = np.nan
-        elif getattr(self, "cluster_codes_", None) is not None:
-            pval = 2 * reference.sf(abs(t_stat))
+        if se > 0:
+            t_stat = theta_hat / se
+        elif se == 0 and np.isfinite(theta_hat) and theta_hat != 0:
+            t_stat = np.copysign(np.inf, theta_hat)
         else:
-            pval = 2 * (1 - norm.cdf(abs(t_stat)))
+            t_stat = np.nan
+        reference = self._inference_reference()
+        pval = 2 * reference.sf(abs(t_stat))
         z = reference.ppf(1 - alpha / 2.0)
         ci_low = theta_hat - z * se
         ci_high = theta_hat + z * se
@@ -1497,12 +1450,12 @@ class IRM(BaseEstimator):
     ) -> Tuple[float, float, float, float, float]:
         """Compute relative effect and delta-method interval."""
         # Orthogonal signal for baseline E[w * Y(0)].
-        psi_mu_c = w * g0_hat + w_bar * (u0 * h0)
+        psi_mu_c = w * g0_hat + _ipw_residual_signal(
+            w_bar * u0, h0, normalize_ipw=self._use_normalized_ipw(score=score),
+        )
 
         mu_c = float(np.mean(psi_mu_c))
-        # ATTE is a ratio with an estimated treated share. Its baseline EIF
-        # therefore centers by D / mean(D), just like the absolute ATTE score.
-        IF_mu = psi_mu_c - (w * mu_c if (score or self.score) == "ATTE" else mu_c)
+        IF_mu = psi_mu_c - w * mu_c
         mu_c_var = self._influence_variance(IF_mu)
         mu_c_se = float(np.sqrt(max(mu_c_var, 0.0)))
         tau_rel = np.nan
@@ -1510,16 +1463,17 @@ class IRM(BaseEstimator):
         ci_high_rel = np.nan
         se_rel = np.nan
 
-        baseline_too_small = abs(mu_c) < self.relative_baseline_min
+        baseline_too_small = mu_c == 0.0 or abs(mu_c) < self.relative_baseline_min
         baseline_low_signal = (
-            np.isfinite(mu_c_se) and mu_c_se > 0.0 and abs(mu_c) < z * mu_c_se
+            np.isfinite(mu_c_se) and mu_c_se > 0.0 and abs(mu_c) <= z * mu_c_se
         )
 
         if np.isfinite(mu_c) and not (baseline_too_small or baseline_low_signal):
-            tau_rel = 100.0 * theta_hat / mu_c
+            ratio = theta_hat / mu_c
+            tau_rel = ratio * 100.0
             with np.errstate(divide="ignore", invalid="ignore"):
                 # Delta-method IF for tau_rel = 100 * theta / mu_c.
-                IF_rel = 100.0 * (IF / mu_c - (theta_hat * IF_mu) / (mu_c**2))
+                IF_rel = ((IF - ratio * IF_mu) / mu_c) * 100.0
             var_rel = self._influence_variance(IF_rel)
             se_rel = float(np.sqrt(max(var_rel, 0.0)))
             ci_low_rel = tau_rel - z * se_rel
@@ -1532,7 +1486,7 @@ class IRM(BaseEstimator):
                 reasons.append("is not finite")
             if baseline_too_small:
                 reasons.append(
-                    f"is below relative_baseline_min={self.relative_baseline_min:.3e}"
+                    f"is zero or below relative_baseline_min={self.relative_baseline_min:.3e}"
                 )
             if baseline_low_signal:
                 reasons.append(f"is within {z:.2f} SE of 0 (SE={mu_c_se:.3e})")
@@ -1599,7 +1553,6 @@ class IRM(BaseEstimator):
         y: np.ndarray,
         d: np.ndarray,
         normalize_ipw_effective: bool,
-        approx_flags: Dict[str, bool],
         diag: Optional[UnconfoundednessDiagnosticData],
     ) -> CausalEstimate:
         """Build the CausalEstimate object."""
@@ -1622,10 +1575,9 @@ class IRM(BaseEstimator):
                 "std_error_relative": float(self.se_relative_[0]),
                 "t_stat": t_stat,
                 **self._inference_metadata(),
-                "se_approx_hajek": bool(approx_flags.get("se_approx_hajek", False)),
-                "se_approx_weight_norm": bool(
-                    approx_flags.get("se_approx_weight_norm", False)
-                ),
+                "se_approx_hajek": False,
+                "se_approx_weight_norm": False,
+                "uses_custom_weights": self.weights is not None,
             },
             value=theta_hat,
             ci_upper_absolute=ci_high,
@@ -1641,7 +1593,7 @@ class IRM(BaseEstimator):
             treatment_mean=treatment_mean,
             control_mean=control_mean,
             outcome=self.data.outcome.name,
-            treatment=self.data.treatment.name,
+            treatment=self._treatment_name(),
             confounders=list(self.data.confounders),
             time=datetime.now().strftime("%Y-%m-%d"),
             diagnostic_data=diag,
@@ -1664,16 +1616,21 @@ class IRM(BaseEstimator):
         self.t_stat_ = np.array([t_stat])
         self.pval_ = np.array([pval])
         self.confint_ = np.array([[ci_low, ci_high]])
+        self._estimate_alpha_ = results.alpha
         self.summary_ = results.summary()
+        self.__dict__.pop("sensitivity_result", None)
+        self.__dict__.pop("sensitivity_summary", None)
 
     def estimate(
         self,
         score: str = "ATE",
         alpha: float = 0.05,
-        groups: Optional[pd.DataFrame | pd.Series] = None,
+        groups: pd.DataFrame | pd.Series | np.ndarray | None = None,
         cov_type: str = "HC3",
         cov_kwds: Optional[Dict[str, Any]] = None,
-    ) -> CausalEstimate | GateEstimate:
+        *,
+        diagnostic_data: bool = True,
+    ) -> CausalEstimate | MultiCausalEstimate | GateEstimate | MultiGateEstimate:
         """Compute treatment effects using stored nuisance predictions.
 
         Parameters
@@ -1682,32 +1639,52 @@ class IRM(BaseEstimator):
             Target estimand.
         alpha : float, default 0.05
             Significance level for intervals.
-            Diagnostic payloads are included only when the model was fitted with
-            ``store_diagnostics=True``.
-        groups : Optional[pd.DataFrame | pd.Series], default None
-            Group labels/indicators for ``score="GATE"`` or ``score="GATET"``.
-            If None, fallback to ``self.data.gate_groups`` when present.
-            GATE/GATET requires ``CausalData.user_id`` and aligns groups to those
-            fit-time observation ids. Row-indexed groups are also accepted only
-            when the fit-time row-to-``user_id`` mapping is still unchanged.
+        groups : pd.DataFrame, pd.Series or np.ndarray, optional
+            Group labels or indicator columns for ``score="GATE"`` or
+            ``score="GATET"``. Scalar binary treatment can use
+            ``self.data.gate_groups`` when this argument is omitted. For one-hot
+            subgroup estimation, supply ``groups`` explicitly.
+            Subgroup estimation requires a ``user_id`` column at fit time.
+            Pandas inputs align to those observation IDs. The original row
+            index is also accepted when its mapping to observation IDs is
+            unchanged. One-dimensional NumPy arrays follow the row order of
+            the retained fit sample.
         cov_type : {"HC0", "HC1", "HC2", "HC3"}, default "HC3"
             Robust covariance type for ``score="GATE"`` / ``score="GATET"`` inference.
-            ATE/ATTE inference is selected automatically from the fit-time
-            cluster column; this argument does not select scalar covariance.
+            ATE/ATTE inference instead follows the fit-time clustering configuration.
         cov_kwds : Optional[Dict[str, Any]], default None
-            Additional covariance keyword arguments requested for subgroup inference.
-            These are currently ignored because GATE/GATET use closed-form HCx
-            covariance formulas rather than delegating to statsmodels.
+            Ignored for scalar binary subgroup inference. For one-hot subgroup
+            inference, configure covariance through ``cov_type`` and omit
+            ``cov_kwds``.
+        diagnostic_data : bool, default True
+            Attach diagnostics when the estimator was fitted with
+            ``store_diagnostics=True``.
 
         Returns
         -------
-        CausalEstimate or GateEstimate
-            Result container for the estimated effect. For subgroup scores,
-            the returned ``GateEstimate`` supports ``summary()`` for
-            subgroup-vs-zero inference, ``contrast(...)`` for formal
-            group-vs-group tests, and ``pairwise_summary(...)`` for a
-            broader comparison table.
+        CausalEstimate, MultiCausalEstimate, GateEstimate or MultiGateEstimate
+            ATE and ATTE return a ``CausalEstimate`` for scalar binary treatment
+            or a ``MultiCausalEstimate`` with one contrast per active arm for
+            one-hot treatment, including a two-column encoding. GATE and GATET
+            return a ``GateEstimate`` for scalar binary treatment or a
+            ``MultiGateEstimate`` with effects for each subgroup and active arm.
+            A ``GateEstimate`` supports subgroup-versus-zero inference in
+            ``summary()`` and group comparisons in ``contrast(...)`` and
+            ``pairwise_summary(...)``. Use ``for_treatment(name)`` to extract a
+            ``GateEstimate`` from a ``MultiGateEstimate``.
         """
+        backend = self._one_hot_model
+        if backend is not None:
+            if cov_kwds and str(score).upper() in {"GATE", "GATET"}:
+                raise ValueError("One-hot subgroup covariance supports cov_type only; omit cov_kwds.")
+            backend.normalize_ipw = self.normalize_ipw
+            backend.relative_baseline_min = self.relative_baseline_min
+            result = backend.estimate(
+                score=score, alpha=alpha, diagnostic_data=diagnostic_data and self.store_diagnostics,
+                groups=groups, cov_type=cov_type,
+            )
+            result.model_options.update(overlap_policy="clip", overlap_threshold=backend.trimming_threshold)
+            return result
         check_is_fitted(self, attributes=["g0_hat_", "g1_hat_", "m_hat_"])
         score = self._validate_estimate_request(score=score, alpha=alpha)
         self.score = score
@@ -1722,17 +1699,12 @@ class IRM(BaseEstimator):
                 alpha=alpha,
                 cov_type=cov_type,
                 cov_kwds=cov_kwds,
+                diagnostic_data=diagnostic_data,
             )
 
         # For ATTE we intentionally disable Hájek even if normalize_ipw=True.
         normalize_ipw_effective = self._use_normalized_ipw(score=score, warn=False)
         self.normalize_ipw_effective_ = normalize_ipw_effective
-        # Track known finite-sample approximation paths in inference metadata.
-        approx_flags = self._estimate_inference_approx_flags(
-            score=score, normalize_ipw_effective=normalize_ipw_effective
-        )
-        self._warn_if_inference_is_approximate(approx_flags)
-
         y, d = self._resolve_estimation_targets()
         g0_hat, g1_hat, m_hat = self.g0_hat_, self.g1_hat_, self.m_hat_
 
@@ -1767,23 +1739,24 @@ class IRM(BaseEstimator):
         self.se_relative_ = np.array([se_rel])
         self.confint_relative_ = np.array([[ci_low_rel, ci_high_rel]])
 
-        x = self._resolve_diagnostic_features() if self.store_diagnostics else None
-        diag = self._build_estimate_diagnostic_data(
-            y=y,
-            d=d,
-            g0_hat=g0_hat,
-            g1_hat=g1_hat,
-            m_hat=m_hat,
-            w=w,
-            w_bar=w_bar,
-            IF=IF,
-            psi_b=psi_b,
-            score=score,
-            normalize_ipw_effective=normalize_ipw_effective,
-            x=x,
-            inv_m=components["inv_m"],
-            inv_1m=components["inv_1m"],
-        )
+        diag = None
+        if diagnostic_data and self.store_diagnostics:
+            diag = self._build_estimate_diagnostic_data(
+                y=y,
+                d=d,
+                g0_hat=g0_hat,
+                g1_hat=g1_hat,
+                m_hat=m_hat,
+                w=w,
+                w_bar=w_bar,
+                IF=IF,
+                psi_b=psi_b,
+                score=score,
+                normalize_ipw_effective=normalize_ipw_effective,
+                x=self._resolve_diagnostic_features(),
+                inv_m=components["inv_m"],
+                inv_1m=components["inv_1m"],
+            )
 
         results = self._build_causal_estimate(
             score=score,
@@ -1800,7 +1773,6 @@ class IRM(BaseEstimator):
             y=y,
             d=d,
             normalize_ipw_effective=normalize_ipw_effective,
-            approx_flags=approx_flags,
             diag=diag,
         )
         self._update_estimate_state(
@@ -1817,13 +1789,18 @@ class IRM(BaseEstimator):
 
     @property
     def diagnostics_(self) -> Dict[str, Any]:
-        """Return diagnostic data.
+        """Return fitted nuisance predictions and available diagnostics.
 
-        Returns
-        -------
-        dict
-            Dictionary containing 'm_hat', 'g0_hat', 'g1_hat', and 'folds'.
+        ``m_hat`` contains the effective propensities. Scalar binary treatment
+        exposes ``g0_hat`` and ``g1_hat`` as vectors, with overlap settings,
+        the overlap mask, and cluster metadata. One-hot treatment exposes
+        ``g_hat`` and ``m_hat`` as matrices with one column per fitted arm.
+        In either mode, ``m_hat_raw``, ``folds``, and ``feature_importance``
+        are ``None`` when fitted with ``store_diagnostics=False``.
         """
+        backend = self._one_hot_model
+        if backend is not None:
+            return backend.diagnostics_
         check_is_fitted(self, attributes=["m_hat_", "g0_hat_", "g1_hat_"])
         return {
             "m_hat": self.m_hat_,
@@ -1839,96 +1816,38 @@ class IRM(BaseEstimator):
             "cluster_name": getattr(self, "_fit_cluster_name_", None),
         }
 
-    # Convenience properties
-    @property
-    def coef(self) -> np.ndarray:
-        """Return the estimated coefficient.
-
-        Returns
-        -------
-        np.ndarray
-            The estimated coefficient.
-        """
-        check_is_fitted(self, attributes=["coef_"])
-        return self.coef_
-
-    @property
-    def se(self) -> np.ndarray:
-        """Return the standard error of the estimate.
-
-        Returns
-        -------
-        np.ndarray
-            The standard error.
-        """
-        check_is_fitted(self, attributes=["se_"])
-        return self.se_
-
-    @property
-    def pvalues(self) -> np.ndarray:
-        """Return the p-values for the estimate.
-
-        Returns
-        -------
-        np.ndarray
-            The p-values.
-        """
-        check_is_fitted(self, attributes=["pval_"])
-        return self.pval_
-
-    @property
-    def summary(self) -> pd.DataFrame:
-        """Return a summary DataFrame of the results.
-
-        Returns
-        -------
-        pd.DataFrame
-            The results summary.
-        """
-        check_is_fitted(self, attributes=["summary_"])
-        return self.summary_
-
-    @property
-    def orth_signal(self) -> np.ndarray:
-        """Return the cross-fitted orthogonal signal (psi_b).
-
-        Returns
-        -------
-        np.ndarray
-            The orthogonal signal.
-        """
-        check_is_fitted(self, attributes=["psi_b_"])
-        return self.psi_b_
-
     def gate(
         self,
-        groups: pd.DataFrame | pd.Series,
+        groups: pd.DataFrame | pd.Series | np.ndarray,
         alpha: float = 0.05,
         cov_type: str = "HC3",
         cov_kwds: Optional[Dict[str, Any]] = None,
-    ) -> GateEstimate:
+        *,
+        diagnostic_data: bool = True,
+    ) -> GateEstimate | MultiGateEstimate:
         """Convenience wrapper for ``estimate(score="GATE", ...)``.
 
         Parameters
         ----------
-        groups : pd.DataFrame or pd.Series
-            Subgroup labels or a strict dummy basis. GATE requires
-            ``CausalData.user_id`` and aligns groups to those fit-time
-            observation ids.
+        groups : pd.DataFrame, pd.Series or np.ndarray
+            Subgroup labels or a strict dummy basis. See ``estimate()`` for
+            alignment to fit-time observation IDs.
         alpha : float, default 0.05
             Significance level for confidence intervals.
         cov_type : {"HC0", "HC1", "HC2", "HC3"}, default "HC3"
             Robust covariance type for subgroup inference.
         cov_kwds : Optional[Dict[str, Any]], default None
-            Additional covariance keyword arguments requested by the caller.
-            These are currently ignored by the closed-form GATE implementation.
+            Ignored for scalar binary subgroup inference. Omit for one-hot treatment.
+        diagnostic_data : bool, default True
+            Attach diagnostics when the estimator was fitted with
+            ``store_diagnostics=True``.
 
         Returns
         -------
-        GateEstimate
-            Estimated subgroup effects and diagnostics. The returned result
-            also supports ``contrast(...)`` and ``pairwise_summary(...)``
-            for formal post-estimation group comparisons.
+        GateEstimate or MultiGateEstimate
+            Estimated subgroup effects and optional diagnostics. With one-hot
+            treatment, ``for_treatment(name)`` extracts the subgroup estimates
+            for one active arm versus control.
         """
         return self.estimate(
             score="GATE",
@@ -1936,26 +1855,36 @@ class IRM(BaseEstimator):
             alpha=alpha,
             cov_type=cov_type,
             cov_kwds=cov_kwds,
+            diagnostic_data=diagnostic_data,
         )
 
     def gatet(
         self,
-        groups: pd.DataFrame | pd.Series,
+        groups: pd.DataFrame | pd.Series | np.ndarray,
         alpha: float = 0.05,
         cov_type: str = "HC3",
         cov_kwds: Optional[Dict[str, Any]] = None,
-    ) -> GateEstimate:
-        """Convenience wrapper for ``estimate(score="GATET", ...)``."""
+        *,
+        diagnostic_data: bool = True,
+    ) -> GateEstimate | MultiGateEstimate:
+        """Estimate subgroup effects for treated recipients via ``estimate()``.
+
+        The arguments follow ``gate()``. With one-hot treatment, each group's
+        contrast for an active arm targets that arm's recipients.
+        """
         return self.estimate(
             score="GATET",
             groups=groups,
             alpha=alpha,
             cov_type=cov_type,
             cov_kwds=cov_kwds,
+            diagnostic_data=diagnostic_data,
         )
 
     def predict_cate(self, X: pd.DataFrame | np.ndarray) -> np.ndarray:
-        """Predict CATE/uplift for new rows using lazy full-sample scoring models."""
+        """Predict CATE for scalar binary treatment using full-sample scoring models."""
+        if self._one_hot_model is not None:
+            raise ValueError("predict_cate requires a scalar binary treatment.")
         from causalis.scenarios.uplift.model import predict_cate
 
         return predict_cate(self, X)
@@ -1973,6 +1902,8 @@ class IRM(BaseEstimator):
         psi: Optional[np.ndarray] = None,
         inv_m: Optional[np.ndarray] = None,
         inv_1m: Optional[np.ndarray] = None,
+        *,
+        g_hat: Optional[np.ndarray] = None,
     ) -> dict:
         """Compute elements needed for sensitivity bias bounds.
 
@@ -2004,6 +1935,12 @@ class IRM(BaseEstimator):
             Sensitivity elements including 'sigma2', 'nu2', 'psi_sigma2', 'psi_nu2',
             'riesz_rep', 'm_alpha', and 'psi'.
         """
+        if self._one_hot_model is not None:
+            if any(value is not None for value in (g0, g1, w, w_bar, inv_m, inv_1m)):
+                raise ValueError("One-hot sensitivity uses the arm-specific g_hat and m_hat matrices.")
+            return self._one_hot_model._sensitivity_element_est(y=y, d=d, g_hat=g_hat, m_hat=m_hat, psi=psi)
+        if g_hat is not None:
+            raise ValueError("Binary sensitivity uses g0 and g1 for the two outcome regressions.")
         if any(
             getattr(self, attr) is None for attr in ["g0_hat_", "g1_hat_", "m_hat_"]
         ):
@@ -2060,54 +1997,74 @@ class IRM(BaseEstimator):
         r2_y: Optional[float] = None,
         r2_d: Optional[float] = None,
     ) -> "IRM":
-        """Compute a sensitivity analysis following Chernozhukov et al. (2022).
+        """Compute and cache sensitivity to unobserved confounding after ATE or ATTE estimation.
+
+        Supply both strengths for scalar binary treatment, either by their
+        current names or deprecated aliases. With one-hot treatment, omitted
+        strengths default to zero.
 
         Parameters
         ----------
-        cf_y : float
+        cf_y : float, optional
             Outcome strength, R^2_{Y-g_s ~ g-g_s}, in [0, 1).
-        cf_d : float
-            Treatment strength via the Riesz representer, 1 - R^2_{alpha ~ alpha_s}, in [0, 1).
-        r2_y, r2_d : float, optional
-            Deprecated aliases for ``cf_y`` and ``cf_d`` (used as-is).
-        rho : float, default 1.0
-            Correlation between unobserved components.
+        cf_d : float or np.ndarray, optional
+            Treatment strength via the Riesz representer in [0, 1). For one-hot
+            treatment, a scalar applies to all contrasts. An array supplies one
+            strength per active arm in fitted order.
+        rho : float or np.ndarray, default 1.0
+            Correlation between unobserved components in [-1, 1]. For one-hot
+            treatment, a scalar applies to all contrasts and an array supplies
+            one correlation per active arm in fitted order.
         H0 : float, default 0.0
             Null hypothesis for robustness values.
         alpha : float, default 0.05
-            Significance level for CI bounds.
+            Two-sided significance level for the confidence bounds.
+        r2_y : float, optional
+            Deprecated alias for ``cf_y``.
+        r2_d : float or np.ndarray, optional
+            Deprecated alias for ``cf_d``.
+
+        Returns
+        -------
+        IRM
+            The estimator with its sensitivity result cached.
         """
+        backend = self._one_hot_model
+        if backend is not None:
+            backend.sensitivity_analysis(cf_y=cf_y, cf_d=cf_d, rho=rho, H0=H0, alpha=alpha,
+                                         r2_y=r2_y, r2_d=r2_d)
+            return self
         from causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity import (
             sensitivity_analysis as sa_fn,
-            get_sensitivity_summary,
         )
 
         check_is_fitted(self, attributes=["coef_", "se_", "psi_"])
 
-        # Execute sensitivity analysis using the centralized module logic
-        res = sa_fn(self, cf_y=cf_y, cf_d=cf_d, r2_y=r2_y, r2_d=r2_d, rho=rho, H0=H0, alpha=alpha)
-
-        self.sensitivity_result = res
-        # Cache the summary string for display
-        self.sensitivity_summary = get_sensitivity_summary(
-            {"model": self, "bias_aware": res}
-        )
+        sa_fn(self, cf_y=cf_y, cf_d=cf_d, r2_y=r2_y, r2_d=r2_d, rho=rho, H0=H0, alpha=alpha)
 
         return self
 
-    def confint(self, alpha: float = 0.05) -> pd.DataFrame:
-        """Compute confidence intervals for the estimated coefficient.
+    def confint(self, alpha: float | None = None) -> pd.DataFrame:
+        """Return pointwise confidence intervals after ATE or ATTE estimation.
 
         Parameters
         ----------
-        alpha : float, default 0.05
-            Significance level.
+        alpha : float, optional
+            Two-sided significance level. If omitted, scalar binary treatment
+            uses 0.05 and one-hot treatment uses the latest ATE or ATTE
+            estimate's level.
 
         Returns
         -------
         pd.DataFrame
-            DataFrame with confidence intervals.
+            An interval for scalar binary treatment, or one interval per active
+            arm versus control for one-hot treatment.
         """
+        backend = self._one_hot_model
+        if backend is not None:
+            return backend.confint(alpha=alpha)
+        if alpha is None:
+            alpha = 0.05
         check_is_fitted(self, attributes=["coef_", "se_"])
         if not (0.0 < alpha < 1.0):
             raise ValueError("alpha must be in (0,1)")
@@ -2116,12 +2073,12 @@ class IRM(BaseEstimator):
         ci_high = self.coef_[0] + z * self.se_[0]
         return pd.DataFrame(
             {f"{alpha/2*100:.1f} %": [ci_low], f"{(1-alpha/2)*100:.1f} %": [ci_high]},
-            index=[self.data.treatment.name],
+            index=[self._treatment_name()],
         )
 
     def __repr__(self) -> str:
         """Concise representation of IRM to avoid verbose learner output."""
-        status = "fitted" if hasattr(self, "g0_hat_") else "unfitted"
+        status = "fitted" if self.__sklearn_is_fitted__() else "unfitted"
         return f"IRM(status='{status}', n_folds={self.n_folds}, random_state={self.random_state})"
 
     _repr_html_ = None

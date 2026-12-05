@@ -57,6 +57,9 @@ class UnconfoundednessDiagnosticData(DiagnosticData):
 class MultiUnconfoundednessDiagnosticData(DiagnosticData):
     """Fields common to all models assuming unconfoundedness with multi_unconfoundedness."""
 
+    treatment_names: Optional[List[str]] = None  # Fit-time order, control first
+    x_names: Optional[List[str]] = None
+    sample_fingerprint: Optional[Dict[str, Any]] = None
     m_hat: np.ndarray  # Propensity scores
     m_hat_raw: Optional[np.ndarray] = None  # Raw (pre-trimming) propensity scores when available
     d: np.ndarray  # Treatments indicators
@@ -79,6 +82,7 @@ class MultiUnconfoundednessDiagnosticData(DiagnosticData):
     score: Optional[str] = None  # ATE or ATTE
     sensitivity_analysis: Optional[Dict[str, Any]] = None
     residual_plot_cache: Optional[Dict[str, Any]] = None
+    feature_importance: Optional[Dict[str, Any]] = None
 
 
 class IVDiagnosticData(DiagnosticData):

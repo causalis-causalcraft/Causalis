@@ -9,7 +9,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from causalis.data_contracts.causal_estimate import CausalEstimate
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from causalis.data_contracts import MultiCausalData
 from causalis.dgp.causaldata import CausalData
+from ..._multi_utils import _trim_multiclass_propensity
+from ._multi_score_validation import _score_signals
+from .._arm_plots import selected_arms, finish_figure
+from .._one_hot import check_external_sample, fitted_arm_names
 from causalis.scenarios.unconfoundedness.refutation._shared import (
     _aligned_data_array,
     _resolve_cluster_context,
@@ -21,9 +27,11 @@ from .score_validation import (
     _aggregate_cluster_influence,
     _normalize_score,
     _resolve_normalize_ipw,
-    _resolve_overlap_threshold,
+    _score_propensities,
+    _updated_binary_scores,
     _resolve_influence_level,
     _resolve_saved_ate_weights,
+    _uses_legacy_ate_variance,
 )
 
 
@@ -122,7 +130,7 @@ def _resolve_inputs(
         raise ValueError("estimate.diagnostic_data must include `m_hat` and `g0_hat`.")
 
     score = _normalize_score(getattr(diagnostic_data, "score", estimate.estimand))
-    overlap_thr = _resolve_overlap_threshold(overlap_threshold, diagnostic_data, estimate)
+    overlap_thr, m, retained_rows = _score_propensities(estimate, overlap_threshold)
     normalize_ipw = _resolve_normalize_ipw(score, diagnostic_data, estimate)
 
     y_raw = getattr(diagnostic_data, "y", None)
@@ -141,13 +149,12 @@ def _resolve_inputs(
     if g1_raw is None:
         g1_raw = np.asarray(g0_raw, dtype=float)
 
-    psi_raw = getattr(diagnostic_data, "psi", None) if use_estimator_psi else None
+    psi_raw = getattr(diagnostic_data, "psi", None) if use_estimator_psi and overlap_threshold is None else None
 
     y = np.asarray(y_raw, dtype=float).ravel()
     d = np.asarray(d_raw, dtype=float).ravel()
     g0 = np.asarray(g0_raw, dtype=float).ravel()
     g1 = np.asarray(g1_raw, dtype=float).ravel()
-    m = np.asarray(m_raw, dtype=float).ravel()
 
     n = int(y.size)
     if any(arr.size != n for arr in (d, g0, g1, m)):
@@ -166,7 +173,7 @@ def _resolve_inputs(
         w_bar = np.ones(n, dtype=float)
 
     finite_rows = (
-        np.isfinite(y)
+        retained_rows & np.isfinite(y)
         & np.isfinite(d)
         & np.isfinite(g0)
         & np.isfinite(g1)
@@ -188,13 +195,12 @@ def _resolve_inputs(
     if y.size == 0:
         raise ValueError("No finite observations available for influence plotting.")
 
-    if score != "ATE":
-        p_treated = float(np.mean(d))
-        w = d / (p_treated + 1e-12)
-        w_bar = np.clip(m, overlap_thr, 1.0 - overlap_thr) / (p_treated + 1e-12)
-
     theta = float(estimate.value)
-    if psi is None:
+    if overlap_threshold is not None:
+        _, psi, _, _ = _updated_binary_scores(
+            y, d, g0, g1, m, w, w_bar, score, overlap_thr, normalize_ipw,
+        )
+    elif psi is None:
         if score == "ATE":
             psi = _aipw_score_ate(
                 y=y,
@@ -207,6 +213,7 @@ def _resolve_inputs(
                 normalize_ipw=normalize_ipw,
                 w=w,
                 w_bar=w_bar,
+                legacy_fixed_normalizers=_uses_legacy_ate_variance(estimate),
             )
         else:
             psi = _aipw_score_atte(
@@ -237,14 +244,116 @@ def _resolve_inputs(
     return resolved
 
 
+def _one_hot_influence(estimate, data, *, overlap_threshold, use_estimator_psi, top_k,
+                       influence_level, annotate, treatment_idx, figsize, dpi, font_scale,
+                       save, save_dpi, transparent):
+    """Rank the full-sample influence function separately for each active contrast."""
+    diag = estimate.diagnostic_data
+    if diag is None:
+        raise ValueError("Missing estimate.diagnostic_data. Fit IRM with store_diagnostics=True.")
+    if influence_level not in {"auto", "row"}:
+        raise ValueError("One-hot influence_level must be 'auto' or 'row'; cluster inference is unavailable.")
+    if int(top_k) <= 0:
+        raise ValueError("top_k must be a positive integer.")
+    if data is not None:
+        check_external_sample(data, estimate)
+    names = fitted_arm_names(estimate)
+    indices = selected_arms(treatment_idx, len(names), include_control=False)
+    if np.shape(estimate.value) != (len(names) - 1,):
+        raise ValueError("Estimate must contain one value per active contrast.")
+    m = np.asarray(diag.m_hat)
+    if m.ndim != 2 or m.shape[1] != len(names):
+        raise ValueError("Propensities must have shape (n, K) matching the treatment arms.")
+    if overlap_threshold is not None:
+        raw = diag.m_hat_raw
+        if raw is None and overlap_threshold != diag.trimming_threshold:
+            raise ValueError("An alternate overlap_threshold requires saved raw propensities.")
+        if raw is not None:
+            m = _trim_multiclass_propensity(raw, overlap_threshold)
+    if diag.d is None and data is None:
+        raise ValueError("Diagnostics must include d, or pass matching data.")
+    d = (data.df[names].to_numpy(dtype=np.int8) if diag.d is None else np.asarray(diag.d))
+    if d.shape != m.shape or not len(d):
+        raise ValueError("Treatment assignments and propensities must have matching, nonempty shapes.")
+    counts = np.zeros(len(d), dtype=np.intp)
+    for j in range(len(names)):
+        if not np.all((d[:, j] == 0) | (d[:, j] == 1)):
+            raise ValueError("Treatment assignments must be one-hot binary indicators.")
+        if not np.all((m[:, j] >= 0) & (m[:, j] <= 1)):
+            raise ValueError("Propensities must be finite probabilities in [0,1].")
+        counts += d[:, j].astype(bool, copy=False)
+    if not (counts == 1).all():
+        raise ValueError("Expected one-hot assignments with exactly one observed arm per row.")
+    n = len(d)
+    score = str(estimate.estimand).upper()
+    if score not in {"ATE", "ATTE"}:
+        raise ValueError("One-hot influence plots require ATE or ATTE.")
+    normalize = _resolve_normalize_ipw(score, diag, estimate)
+    legacy_hajek = normalize and estimate.model_options.get("se_approx_hajek", True)
+    saved = diag.psi if use_estimator_psi and overlap_threshold is None and not legacy_hajek else None
+    if saved is not None and np.shape(saved) != (n, len(names) - 1):
+        raise ValueError("Saved influence must contain one column per active contrast.")
+    if saved is None:
+        y = diag.y
+        if y is None and data is not None:
+            y = data.df[estimate.outcome].to_numpy(copy=False)
+        if y is None or diag.g_hat is None or np.size(y) != n or np.shape(diag.g_hat) != m.shape:
+            raise ValueError("Recomputing influence requires aligned outcomes and arm-specific g_hat.")
+        y = np.asarray(y).reshape(-1)
+        g = np.asarray(diag.g_hat)
+    top_n = min(n, int(top_k))
+    size = figsize or (10.5, len(indices) * max(3.6, 1.5 + 0.23 * top_n))
+    with mpl.rc_context({"font.size": 9 * font_scale}):
+        fig, axes = plt.subplots(len(indices), 2, squeeze=False, figsize=size, dpi=dpi)
+        for (rank_ax, prop_ax), k in zip(axes, indices):
+            theta = estimate.value[k - 1]
+            if saved is not None:
+                psi = np.asarray(saved)[:, k - 1]
+            else:
+                arms = [0, k]
+                if not d[:, k].any() or np.any(m[:, 0] <= 0) or (score == "ATE" and np.any(m[:, k] <= 0)):
+                    raise ValueError("Recomputing influence requires support in the active and control arms.")
+                target = None if overlap_threshold is not None else [theta]
+                columns, _ = _score_signals(y, d[:, arms], g[:, arms], m[:, arms], target, score, normalize)
+                psi = columns[:, 0]
+            if not np.isfinite(psi).all():
+                raise ValueError("Influence contains non-finite contributions.")
+            positions = _top_k_indices(np.abs(psi), top_n)
+            magnitude = np.abs(psi[positions])
+            labels = positions if data is None or not data.user_id_name else data.df[data.user_id_name].iloc[positions]
+            actual_arms = d[positions].argmax(axis=1)
+            colors = plt.get_cmap("tab20")(actual_arms % 20)
+            rank_ax.barh(np.arange(top_n), magnitude, color=colors)
+            rank_ax.set_yticks(np.arange(top_n), [str(label) for label in labels])
+            rank_ax.invert_yaxis()
+            rank_ax.set_xlabel("Absolute influence")
+            rank_ax.set_ylabel("User ID" if data is not None and data.user_id_name else "Row position")
+            rank_ax.set_title(f"{names[k]} vs {names[0]} · {score}")
+            for arm in np.unique(actual_arms):
+                mask = actual_arms == arm
+                prop_ax.scatter(m[positions[mask], k], magnitude[mask], color=colors[mask], label=names[arm])
+            if annotate:
+                for rank, row in enumerate(positions):
+                    height = magnitude[rank]
+                    rank_ax.annotate("+" if psi[row] >= 0 else "−", (height, rank), xytext=(2, 0),
+                                     textcoords="offset points", va="center")
+                    prop_ax.annotate(str(rank + 1), (m[row, k], height), xytext=(3, 3), textcoords="offset points")
+            prop_ax.set_xlim(0, 1)
+            prop_ax.set_xlabel(f"Propensity for {names[k]}")
+            prop_ax.set_ylabel("Absolute influence")
+            prop_ax.legend(frameon=False, title="Observed arm")
+        return finish_figure(fig, save, save_dpi, dpi, transparent)
+
+
 def plot_influence_instability(
-    estimate: CausalEstimate,
-    data: Optional[CausalData] = None,
+    estimate: CausalEstimate | MultiCausalEstimate,
+    data: CausalData | MultiCausalData | None = None,
     *,
     overlap_threshold: Optional[float] = None,
     use_estimator_psi: bool = True,
     top_k: int = 20,
     influence_level: str = "auto",
+    treatment_idx: int | list[int] | None = None,
     annotate: bool = True,
     figsize: Optional[Tuple[float, float]] = None,
     dpi: int = 220,
@@ -270,6 +379,11 @@ def plot_influence_instability(
     This replacement intentionally avoids plotting every observation. Use
     ``run_score_diagnostics(... )["summary"]`` for global tail metrics and this
     plot for a lightweight drill-down into the largest contributors.
+
+    With one-hot treatments, each active arm has its own pair of panels.
+    Pass `treatment_idx` to select one or several active arm indices (control
+    has index zero). The horizontal coordinate is the active arm's generalized
+    propensity. All fitted observations enter the contrast's influence function.
 
     Notes
     -----
@@ -311,6 +425,13 @@ def plot_influence_instability(
     >>> fig = plot_influence_instability(estimate, data=data, top_k=15)  # doctest: +SKIP
     """
 
+    if isinstance(estimate, MultiCausalEstimate):
+        return _one_hot_influence(estimate, data, overlap_threshold=overlap_threshold,
+                                  use_estimator_psi=use_estimator_psi, top_k=top_k, influence_level=influence_level,
+                                  annotate=annotate, treatment_idx=treatment_idx, figsize=figsize, dpi=dpi,
+                                  font_scale=font_scale, save=save, save_dpi=save_dpi, transparent=transparent)
+    if treatment_idx is not None:
+        raise ValueError("treatment_idx requires one-hot treatment.")
     resolved = _resolve_inputs(
         estimate=estimate,
         data=data,

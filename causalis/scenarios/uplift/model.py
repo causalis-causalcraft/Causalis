@@ -16,7 +16,7 @@ from sklearn.base import clone
 from sklearn.utils.validation import check_is_fitted
 
 from causalis.dgp.causaldata import CausalData
-from causalis.scenarios.unconfoundedness._utils import _predict_prob_or_value
+from causalis.scenarios.unconfoundedness._utils import _predict_outcome_mean, _safe_is_classifier
 
 
 @dataclass
@@ -71,7 +71,7 @@ def _fit_arm_model(
         )
 
     y_arm = y[mask]
-    if y_is_binary:
+    if y_is_binary or _safe_is_classifier(irm_model.ml_g):
         unique_y = np.unique(y_arm)
         if unique_y.size == 1:
             return _ConstantOutcomeModel(float(unique_y[0]))
@@ -231,8 +231,9 @@ def predict_cate(irm_model: Any, X: pd.DataFrame | np.ndarray) -> np.ndarray:
     X_np = _validate_scoring_features(irm_model, X)
     _ensure_uplift_models(irm_model)
 
-    y0 = _predict_prob_or_value(irm_model._uplift_g0_model_, X_np, is_propensity=False)
-    y1 = _predict_prob_or_value(irm_model._uplift_g1_model_, X_np, is_propensity=False)
+    binary = irm_model._uplift_y_is_binary_
+    y0 = _predict_outcome_mean(irm_model._uplift_g0_model_, X_np, y_is_binary=binary)
+    y1 = _predict_outcome_mean(irm_model._uplift_g1_model_, X_np, y_is_binary=binary)
     return np.asarray(y1 - y0, dtype=float).ravel()
 
 

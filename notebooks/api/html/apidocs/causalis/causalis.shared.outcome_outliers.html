@@ -57,8 +57,8 @@
 <p>data : CausalData or MultiCausalData
 Causal dataset containing the dataframe and metadata.
 treatment : str, optional
-Treatment column name. For MultiCausalData, if not provided, one-hot
-treatment columns are converted to assigned treatment labels.
+Treatment column name. With one-hot treatment, the default groups are
+the named treatment arms.
 outcome : str, optional
 Outcome column name. Defaults to <code class="docutils literal notranslate"><span class="pre">data.outcome</span></code>.
 method : {“iqr”, “zscore”}, default “iqr”

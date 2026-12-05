@@ -1,7 +1,9 @@
 """ESS must describe the weights for the requested target population."""
 import numpy as np
 import pytest
+from sklearn.dummy import DummyClassifier, DummyRegressor
 
+from causalis.scenarios.unconfoundedness import IRM
 from causalis.scenarios.unconfoundedness.refutation import run_overlap_diagnostics
 from causalis.scenarios.multi_unconfoundedness.refutation.overlap.overlap_validation import (
     run_overlap_diagnostics as run_multi_overlap,
@@ -81,3 +83,21 @@ def test_att_ess_uses_same_propensity_source_as_overlap_report(raw):
     assert report["att_ess"]["ess_w0"] == pytest.approx(
         kish(source[:4] / (1 - source[:4]))
     )
+    effective = np.clip(m[:4], .2, .8)
+    assert report["score_ess"]["ess_w0"] == pytest.approx(kish(effective / (1 - effective)))
+
+
+def test_weighted_ate_ess_grades_the_residual_weights_used_by_irm():
+    d = np.tile([0, 1], 50)
+    data, _ = make_overlap_data_and_estimate(np.full(d.size, .5), d)
+    w = np.ones(d.size)
+    w[:2] = 1000
+    result = IRM(
+        data, ml_g=DummyRegressor(), ml_m=DummyClassifier(strategy="uniform"),
+        weights=w, random_state=8,
+    ).fit().estimate()
+    report = run_overlap_diagnostics(data, result)
+    for arm in ("w0", "w1"):
+        assert report["ate_ess"][f"ess_{arm}"] == pytest.approx(50)
+        assert report["score_ess"][f"ess_{arm}"] == pytest.approx(1049**2 / (1000**2 + 49))
+        assert report["flags"][f"ess_{arm}"] == "RED"

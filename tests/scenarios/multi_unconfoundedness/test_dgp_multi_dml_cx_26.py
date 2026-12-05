@@ -1,6 +1,8 @@
 import numpy as np
+import pandas as pd
 
-from causalis.scenarios.multi_unconfoundedness.dgp import generate_multi_dml_cx_26, multi_dml_cx_26
+from causalis.data_contracts import CausalData
+from causalis.scenarios.unconfoundedness.dgp import generate_multi_dml_cx_26, multi_dml_cx_26
 
 
 def test_cx_generator_exports():
@@ -20,7 +22,9 @@ def test_multi_dml_cx_26_is_one_hot_and_returns_expected_metadata():
 
     assert data.treatment_names == ["control", "neg_contact_flg", "error_flg", "neg_contact_flg_error_flg"]
     assert data.control_treatment == "control"
-    assert data.outcome == "y"
+    assert isinstance(data, CausalData)
+    assert data.outcome_name == "y"
+    pd.testing.assert_series_equal(data.outcome, data.df["y"])
 
     treatment_frame = data.df[data.treatment_names]
     assert treatment_frame.sum(axis=1).eq(1.0).all()

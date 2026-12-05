@@ -31,21 +31,21 @@
 
 ### API
 
-````{py:function} generate_multitreatment_gamma_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.multicausaldata.MultiCausalData]
+````{py:function} generate_multitreatment_gamma_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.CausalData]
 :canonical: causalis.dgp.causaldata.multi_observational.generate_multitreatment_gamma_26
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.multi_observational.generate_multitreatment_gamma_26
 ```
 ````
 
-````{py:function} generate_multitreatment_binary_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.multicausaldata.MultiCausalData]
+````{py:function} generate_multitreatment_binary_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.CausalData]
 :canonical: causalis.dgp.causaldata.multi_observational.generate_multitreatment_binary_26
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.multi_observational.generate_multitreatment_binary_26
 ```
 ````
 
-````{py:function} generate_multitreatment_irm_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.multicausaldata.MultiCausalData]
+````{py:function} generate_multitreatment_irm_26(n: int = 100000, seed: int = 42, include_oracle: bool = False, return_causal_data: bool = True) -> typing.Union[pandas.DataFrame, causalis.data_contracts.CausalData]
 :canonical: causalis.dgp.causaldata.multi_observational.generate_multitreatment_irm_26
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.multi_observational.generate_multitreatment_irm_26

@@ -195,7 +195,6 @@ def make_multi(frame, **kwargs):
 
 
 def test_multiple_treatments_and_conversion(multi_frame):
-    from causalis.data_contracts import MultiCausalData
     data = make_multi(multi_frame, confounders="x", user_id="uid")
     assert data.treatment_names == ["control", "a", "b"]
     assert list(data.D) == data.treatment_names
@@ -209,10 +208,14 @@ def test_multiple_treatments_and_conversion(multi_frame):
     matrix.iloc[0, 0] = 0
     assert data.df.control.iloc[0] == 1
     single = data.for_outcome("y2")
-    assert isinstance(single, MultiCausalData)
+    assert isinstance(single, CausalData)
     assert single.treatment_names == data.treatment_names
     assert single.control_treatment == "control"
-    assert_series_equal(single.df.y2, data.df.y2)
+    assert single.outcome_name == "y2"
+    assert_series_equal(single.outcome, data.df.y2)
+    assert_series_equal(single.user_id, data.user_id)
+    assert_frame_equal(single.treatment, data.treatment)
+    assert_frame_equal(single.X, data.X)
     single.df.iloc[0, single.df.columns.get_loc("y2")] = -10
     assert data.df.y2.iloc[0] == 2
     with pytest.raises(ValueError, match="Multiple treatment arms"):
@@ -283,6 +286,8 @@ def test_many_arms_use_non_overflowing_counter():
     frame["y"] = np.arange(n) + 5
     data = RctCausalData.from_df(frame, names, "y", control_treatment=names[0])
     assert data.D.shape == (n, n)
+    with pytest.raises(ValueError, match=f"2 to {CausalData.MAX_TREATMENTS} one-hot columns"):
+        data.for_outcome("y")
     frame.loc[0, names] = 1  # must not wrap the active-arm count
     with pytest.raises(ValueError, match="one-hot"):
         RctCausalData.from_df(frame, names, "y", control_treatment=names[0])

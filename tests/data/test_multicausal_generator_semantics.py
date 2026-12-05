@@ -1,8 +1,7 @@
 import numpy as np
 import pytest
 
-from causalis.dgp.causaldata import CausalDatasetGenerator
-from causalis.dgp.multicausaldata import MultiCausalDatasetGenerator
+from causalis.dgp.causaldata import CausalDatasetGenerator, MultiCausalDatasetGenerator
 
 
 @pytest.mark.parametrize("family", ["continuous", "binary", "poisson", "gamma"])
@@ -32,7 +31,7 @@ def test_rare_arms_can_be_absent_from_the_sample():
     expected = np.exp([0, -8, -8])
     np.testing.assert_allclose(frame[["m_d_0", "m_d_1", "m_d_2"]].mean(), expected / expected.sum())
     with pytest.raises(ValueError, match="constant"):
-        generator.to_multicausal_data(n=2)
+        generator.to_causal_data(n=2)
 
 
 @pytest.mark.parametrize(

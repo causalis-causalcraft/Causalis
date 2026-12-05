@@ -29,7 +29,8 @@ def test_confounders_balance_causaldata_legacy_api():
     assert set(balance["confounders"]) == {"x", "z"}
 
 
-def test_confounders_balance_multicausal_pairwise_api():
+@pytest.mark.parametrize("contract", [CausalData, MultiCausalData])
+def test_confounders_balance_one_hot_pairwise_api(contract):
     df = pd.DataFrame(
         {
             "y": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
@@ -40,7 +41,7 @@ def test_confounders_balance_multicausal_pairwise_api():
             "z": [2.0, 4.0, 200.0, 200.0, 6.0, 8.0],
         }
     )
-    data = MultiCausalData(
+    data = contract(
         df=df,
         outcome="y",
         treatment_names=["d_0", "d_1", "d_2"],
@@ -60,7 +61,8 @@ def test_confounders_balance_multicausal_pairwise_api():
     assert row_z["mean_d_1"] == pytest.approx(7.0)
 
 
-def test_confounders_balance_multicausal_requires_pairwise_treatments():
+@pytest.mark.parametrize("contract", [CausalData, MultiCausalData])
+def test_confounders_balance_one_hot_requires_pairwise_treatments(contract):
     df = pd.DataFrame(
         {
             "y": [1.0, 2.0, 3.0, 4.0],
@@ -69,7 +71,7 @@ def test_confounders_balance_multicausal_requires_pairwise_treatments():
             "x": [10.0, 20.0, 30.0, 40.0],
         }
     )
-    data = MultiCausalData(
+    data = contract(
         df=df,
         outcome="y",
         treatment_names=["d_0", "d_1"],

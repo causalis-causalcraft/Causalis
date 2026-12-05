@@ -35,8 +35,7 @@
             
   <section id="module-causalis.scenarios.unconfoundedness.model">
 <span id="causalis-scenarios-unconfoundedness-model"></span><h1><a class="reference internal" href="#module-causalis.scenarios.unconfoundedness.model" title="causalis.scenarios.unconfoundedness.model"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness.model</span></code></a><a class="headerlink" href="#module-causalis.scenarios.unconfoundedness.model" title="Link to this heading">¶</a></h1>
-<p>IRM estimator consuming CausalData.</p>
-<p>Implements cross-fitted nuisance estimation for g0, g1 and m, and supports ATE/ATTE/GATE/GATET scores.
+<p>Cross-fitted IRM for binary and one-hot treatments, with ATE, ATTE, GATE and GATET scores.
 https://github.com/DoubleML/doubleml-for-py/blob/main/doubleml/irm/irm.py</p>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
@@ -54,39 +53,58 @@ https://github.com/DoubleML/doubleml-for-py/blob/main/doubleml/irm/irm.py</p>
 <h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
 <dl class="py class">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.model.</span></span><span class="sig-name descname"><span class="pre">IRM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">causalis.dgp.causaldata.CausalData</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ml_g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ml_m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_folds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_rep</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize_ipw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_policy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'clip'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_baseline_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_jobs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">sklearn.base.BaseEstimator</span></code></p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.model.</span></span><span class="sig-name descname"><span class="pre">IRM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ml_g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ml_m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_folds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_rep</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize_ipw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_policy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'clip'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_baseline_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_jobs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness._irm_results._IRMResultsMixin</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">sklearn.base.BaseEstimator</span></code></p>
 <p>Interactive Regression Model (IRM) with cross-fitting using CausalData.</p>
 <p class="rubric" id="id1">Parameters</p>
-<p>data : CausalData
-Data container with outcome, binary treatment (0/1), and confounders.
+<p>data : CausalData or MultiCausalData, optional
+Data container with outcome, confounders and either a binary treatment
+or one-hot treatment columns including an explicit control. One-hot
+ATE/ATTE estimates compare each active arm with the control, in
+<code class="docutils literal notranslate"><span class="pre">data.treatment_names[1:]</span></code> order. Legacy MultiCausalData is accepted.
+Supply the data here or in <code class="docutils literal notranslate"><span class="pre">fit()</span></code>.
 Declaring <code class="docutils literal notranslate"><span class="pre">data.cluster_name</span></code> automatically enables one-way clustered
 cross-fitting and inference for ATE/ATTE. All rows of a cluster stay in
-one fold. Cluster counts are balanced across folds; row counts need not be.
-ml_g : estimator
-Learner for E[Y|X,D]. If classifier and Y is binary, predict_proba is used; otherwise predict().
-ml_m : classifier
-Learner for E[D|X] (propensity). Must support predict_proba() or predict() in (0,1).
-n_folds : int, default 5
-Number of cross-fitting folds.
+one fold. Clustered inference, custom weights and dropping for overlap
+currently require a scalar binary treatment.
+ml_g : estimator, optional
+Learner for E[Y|X,D]. For a classifier the conditional mean is the
+average numeric outcome label weighted by its predicted probability.
+When CatBoost is available, the default is a CatBoost classifier for
+binary outcomes or a CatBoost regressor otherwise.
+ml_m : estimator, optional
+Learner for the treatment propensity. Classifiers must provide
+<code class="docutils literal notranslate"><span class="pre">predict_proba()</span></code>. Scalar binary treatment also supports other
+estimators that return propensity estimates through <code class="docutils literal notranslate"><span class="pre">predict()</span></code>.
+One-hot treatment requires a probabilistic classifier for all arms.
+Defaults to a CatBoost classifier when available.
+n_folds : int, default 4
+Number of cross-fitting folds. The legacy MultiTreatmentIRM entry point
+retains its default of five.
 n_rep : int, default 1
 Number of repetitions of sample splitting. Currently only 1 is supported.
 normalize_ipw : bool, default False
 Whether to normalize IPW terms within the score. Applied to ATE only.
 For ATTE, normalization is ignored to preserve the canonical ATTE EIF.
 overlap_policy : {“clip”, “drop”}, default “clip”
-How to handle propensity scores near 0 or 1. <code class="docutils literal notranslate"><span class="pre">&quot;clip&quot;</span></code> bounds
-propensity scores to <code class="docutils literal notranslate"><span class="pre">[overlap_threshold,</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">overlap_threshold]</span></code>.
-<code class="docutils literal notranslate"><span class="pre">&quot;drop&quot;</span></code> removes observations outside that interval after
-cross-fitted propensities are estimated.
+For scalar binary treatment, <code class="docutils literal notranslate"><span class="pre">&quot;clip&quot;</span></code> bounds propensity scores to
+<code class="docutils literal notranslate"><span class="pre">[overlap_threshold,</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">overlap_threshold]</span></code>. With <code class="docutils literal notranslate"><span class="pre">&quot;drop&quot;</span></code>, rows
+are retained only if their cross-fitted propensity lies strictly
+between those bounds. One-hot treatment uses <code class="docutils literal notranslate"><span class="pre">&quot;clip&quot;</span></code> with the
+simplex projection described under <code class="docutils literal notranslate"><span class="pre">overlap_threshold</span></code>.
 overlap_threshold : float, default 1e-2
 Boundary used by the overlap policy. Must be finite and in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">0.5)</span></code>.
+For either encoding, clipping with threshold zero requires all fitted
+propensities to lie strictly between zero and one.
+With K one-hot columns the threshold must be below 1/K. Propensities
+are projected onto the simplex with each probability at least this threshold.
 weights : Optional[np.ndarray or Dict], default None
 Optional weights.
 - If array of shape (n,), used as ATE weights (w). Assumed E[w|X] = w.
 - If dict, can contain ‘weights’ (w) and ‘weights_bar’ (E[w|X]).
 - For ATTE, computed internally (w=D/P(D=1), w_bar=m(X)/P(D=1)).
-Note: If weights depend on treatment or outcome, E[w|X] must be provided for correct sensitivity analysis.
+If weights depend on treatment or outcome, supply E[w|X] for the
+residual correction in the weighted score and for sensitivity analysis.
 relative_baseline_min : float, default 1e-8
 Minimum absolute baseline value used for relative effects. If |mu_c| is below this
 threshold, relative estimates are set to NaN with a warning.
@@ -104,12 +122,11 @@ to avoid CPU oversubscription.
 - On shared machines, prefer a bounded value (for example <code class="docutils literal notranslate"><span class="pre">2</span></code> or <code class="docutils literal notranslate"><span class="pre">4</span></code>)
 instead of <code class="docutils literal notranslate"><span class="pre">-1</span></code>.
 store_diagnostics : bool, default True
-Whether to retain raw fit-time arrays and diagnostic-only artifacts on the
-fitted model. Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> for a lighter-weight estimator that still
-supports effect estimation, while only retaining immutable outcome and
-treatment snapshots. In lightweight mode the estimator no longer keeps
-the confounder matrix, raw propensities, fold assignments, or compact
-native feature-importance diagnostics in memory after <code class="docutils literal notranslate"><span class="pre">fit()</span></code>.
+Whether to retain the confounder matrix, raw propensities, diagnostic
+fold labels, and compact native feature importances after <code class="docutils literal notranslate"><span class="pre">fit()</span></code>.
+Both settings retain the fit-time outcomes, treatment assignments, and
+effective nuisance predictions for estimation, as well as the original
+full-sample fold assignments for sensitivity benchmark refits.
 When enabled, supported native feature-importance sources are learner
 <code class="docutils literal notranslate"><span class="pre">feature_importances_</span></code>, <code class="docutils literal notranslate"><span class="pre">coef_</span></code>, and CatBoost
 <code class="docutils literal notranslate"><span class="pre">get_feature_importance()</span></code>.</p>
@@ -147,8 +164,9 @@ atte.value  # doctest: +SKIP</p>
 </div></blockquote>
 </div></blockquote>
 <p class="rubric" id="id3">Notes</p>
-<p>The IRM model targets binary-treatment causal effects under unconfoundedness.
-Let :math:<code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">(Y,</span> <span class="pre">D,</span> <span class="pre">X)</span></code> with :math:<code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">\in</span> <span class="pre">\{0,</span> <span class="pre">1\}</span></code> and define</p>
+<p>For one-hot treatment, see <code class="docutils literal notranslate"><span class="pre">MultiTreatmentIRM</span></code> for the scores used for
+each comparison with the control. The derivation below is for scalar binary
+treatment. Let :math:<code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">(Y,</span> <span class="pre">D,</span> <span class="pre">X)</span></code> with :math:<code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">\in</span> <span class="pre">\{0,</span> <span class="pre">1\}</span></code> and define</p>
 <p>.. math::</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>g_0(d, x) = \mathbb{E}[Y \mid D=d, X=x], \qquad
 m_0(x) = \mathbb{P}(D=1 \mid X=x).
@@ -206,10 +224,9 @@ w \, (\hat g_1(X) - \hat g_0(X))
 \right].
 </pre></div>
 </div>
-<p>The score derivative differs by estimand:</p>
+<p>The score derivative accounts for the estimated mean of the target weights:</p>
 <p>.. math::</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\psi_a = -1 \quad \text{for ATE}, \qquad
-\psi_a = -w \quad \text{for ATTE}.
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>\psi_a = -w.
 </pre></div>
 </div>
 <p>The corresponding weights are</p>
@@ -217,7 +234,7 @@ w \, (\hat g_1(X) - \hat g_0(X))
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>w = \bar w = 1 \quad \text{for unweighted ATE},
 </pre></div>
 </div>
-<p>while for ATTE` this implementation uses normalized treated weights</p>
+<p>while for ATTE this implementation uses normalized treated weights</p>
 <p>.. math::</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>w_i = \frac{D_i}{\mathbb{E}_n[D]}, \qquad
 \bar w_i = \frac{\tilde m(X_i)}{\mathbb{E}_n[D]}.
@@ -227,7 +244,9 @@ w \, (\hat g_1(X) - \hat g_0(X))
 :math:<code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">/</span> <span class="pre">\tilde</span> <span class="pre">m(X)</span></code> and :math:<code class="docutils literal notranslate"><span class="pre">(1-D)</span> <span class="pre">/</span> <span class="pre">(1-\tilde</span> <span class="pre">m(X))</span></code> are additionally
 stabilized by their sample means (a Hajek-style normalization). This option
 is applied to ATE only; for ATTE it is intentionally ignored to preserve the
-canonical ATTE efficient influence function used by the estimator.</p>
+canonical ATTE efficient influence function used by the estimator. For
+normalized ATE inference, each normalized residual term also includes
+the influence of its arm-specific empirical denominator.</p>
 <p>With a cluster column, let :math:<code class="docutils literal notranslate"><span class="pre">f_i</span></code> denote the estimated row influence
 function, :math:<code class="docutils literal notranslate"><span class="pre">n</span></code> the retained row count, and :math:<code class="docutils literal notranslate"><span class="pre">G</span></code> the retained cluster
 count. One-way CR1 inference uses</p>
@@ -243,18 +262,37 @@ estimator for their joint delta-method influence function and baseline
 guard. ATTE baseline inference accounts for the estimated treated share.
 The observation-weighted moment equation is unchanged; unequal cluster
 counts across folds can therefore differ from DoubleML’s fold-weighted
-cluster implementation. Existing weighted/Hajek ATE approximation flags
-still apply. Clustered GATE/GATET and cluster-aware refutation are not yet
-implemented.</p>
+cluster implementation. Clustered GATE/GATET are not yet implemented.</p>
 <p class="rubric">Initialization</p>
 <p>Initialize the estimator and validate configuration options.</p>
 <dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.__getattr__">
+<span class="sig-name descname"><span class="pre">__getattr__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.__getattr__" title="Link to this definition">¶</a></dt>
+<dd><p>Expose the fitted one-hot state without duplicating fitted arrays.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.__sklearn_is_fitted__">
+<span class="sig-name descname"><span class="pre">__sklearn_is_fitted__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.__sklearn_is_fitted__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.__sklearn_clone__">
+<span class="sig-name descname"><span class="pre">__sklearn_clone__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.__sklearn_clone__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.set_params">
+<span class="sig-name descname"><span class="pre">set_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.set_params" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.fit">
-<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">causalis.dgp.causaldata.CausalData</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.fit" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.fit" title="Link to this definition">¶</a></dt>
 <dd><p>Fit nuisance models via cross-fitting.</p>
 <p class="rubric" id="id4">Parameters</p>
-<p>data : Optional[CausalData], default None
-CausalData container. If None, uses self.data.
+<p>data : CausalData or MultiCausalData, optional
+Data container. If omitted, use the data already assigned to the estimator.
 store_diagnostics : Optional[bool], default None
 Optional override for whether the fitted model should retain
 diagnostics-oriented arrays and expose diagnostic payloads from
@@ -267,156 +305,140 @@ Fitted estimator.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.estimate">
-<span class="sig-name descname"><span class="pre">estimate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">score</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ATE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.causal_estimate.html#causalis.data_contracts.causal_estimate.CausalEstimate" title="causalis.data_contracts.causal_estimate.CausalEstimate"><span class="pre">causalis.data_contracts.causal_estimate.CausalEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.estimate" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">estimate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">score</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ATE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostic_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.causal_estimate.html#causalis.data_contracts.causal_estimate.CausalEstimate" title="causalis.data_contracts.causal_estimate.CausalEstimate"><span class="pre">causalis.data_contracts.causal_estimate.CausalEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausal_estimate.html#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate" title="causalis.data_contracts.multicausal_estimate.MultiCausalEstimate"><span class="pre">causalis.data_contracts.multicausal_estimate.MultiCausalEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multi_gate_estimate.html#causalis.data_contracts.multi_gate_estimate.MultiGateEstimate" title="causalis.data_contracts.multi_gate_estimate.MultiGateEstimate"><span class="pre">causalis.data_contracts.multi_gate_estimate.MultiGateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.estimate" title="Link to this definition">¶</a></dt>
 <dd><p>Compute treatment effects using stored nuisance predictions.</p>
 <p class="rubric" id="id5">Parameters</p>
 <p>score : {“ATE”, “ATTE”, “GATE”, “GATET”}, default “ATE”
 Target estimand.
 alpha : float, default 0.05
 Significance level for intervals.
-Diagnostic payloads are included only when the model was fitted with
-<code class="docutils literal notranslate"><span class="pre">store_diagnostics=True</span></code>.
-groups : Optional[pd.DataFrame | pd.Series], default None
-Group labels/indicators for <code class="docutils literal notranslate"><span class="pre">score=&quot;GATE&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">score=&quot;GATET&quot;</span></code>.
-If None, fallback to <code class="docutils literal notranslate"><span class="pre">self.data.gate_groups</span></code> when present.
-GATE/GATET requires <code class="docutils literal notranslate"><span class="pre">CausalData.user_id</span></code> and aligns groups to those
-fit-time observation ids. Row-indexed groups are also accepted only
-when the fit-time row-to-<code class="docutils literal notranslate"><span class="pre">user_id</span></code> mapping is still unchanged.
+groups : pd.DataFrame, pd.Series or np.ndarray, optional
+Group labels or indicator columns for <code class="docutils literal notranslate"><span class="pre">score=&quot;GATE&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">score=&quot;GATET&quot;</span></code>. Scalar binary treatment can use
+<code class="docutils literal notranslate"><span class="pre">self.data.gate_groups</span></code> when this argument is omitted. For one-hot
+subgroup estimation, supply <code class="docutils literal notranslate"><span class="pre">groups</span></code> explicitly.
+Subgroup estimation requires a <code class="docutils literal notranslate"><span class="pre">user_id</span></code> column at fit time.
+Pandas inputs align to those observation IDs. The original row
+index is also accepted when its mapping to observation IDs is
+unchanged. One-dimensional NumPy arrays follow the row order of
+the retained fit sample.
 cov_type : {“HC0”, “HC1”, “HC2”, “HC3”}, default “HC3”
 Robust covariance type for <code class="docutils literal notranslate"><span class="pre">score=&quot;GATE&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">score=&quot;GATET&quot;</span></code> inference.
-ATE/ATTE inference is selected automatically from the fit-time
-cluster column; this argument does not select scalar covariance.
+ATE/ATTE inference instead follows the fit-time clustering configuration.
 cov_kwds : Optional[Dict[str, Any]], default None
-Additional covariance keyword arguments requested for subgroup inference.
-These are currently ignored because GATE/GATET use closed-form HCx
-covariance formulas rather than delegating to statsmodels.</p>
+Ignored for scalar binary subgroup inference. For one-hot subgroup
+inference, configure covariance through <code class="docutils literal notranslate"><span class="pre">cov_type</span></code> and omit
+<code class="docutils literal notranslate"><span class="pre">cov_kwds</span></code>.
+diagnostic_data : bool, default True
+Attach diagnostics when the estimator was fitted with
+<code class="docutils literal notranslate"><span class="pre">store_diagnostics=True</span></code>.</p>
 <p class="rubric" id="id6">Returns</p>
-<p>CausalEstimate or GateEstimate
-Result container for the estimated effect. For subgroup scores,
-the returned <code class="docutils literal notranslate"><span class="pre">GateEstimate</span></code> supports <code class="docutils literal notranslate"><span class="pre">summary()</span></code> for
-subgroup-vs-zero inference, <code class="docutils literal notranslate"><span class="pre">contrast(...)</span></code> for formal
-group-vs-group tests, and <code class="docutils literal notranslate"><span class="pre">pairwise_summary(...)</span></code> for a
-broader comparison table.</p>
+<p>CausalEstimate, MultiCausalEstimate, GateEstimate or MultiGateEstimate
+ATE and ATTE return a <code class="docutils literal notranslate"><span class="pre">CausalEstimate</span></code> for scalar binary treatment
+or a <code class="docutils literal notranslate"><span class="pre">MultiCausalEstimate</span></code> with one contrast per active arm for
+one-hot treatment, including a two-column encoding. GATE and GATET
+return a <code class="docutils literal notranslate"><span class="pre">GateEstimate</span></code> for scalar binary treatment or a
+<code class="docutils literal notranslate"><span class="pre">MultiGateEstimate</span></code> with effects for each subgroup and active arm.
+A <code class="docutils literal notranslate"><span class="pre">GateEstimate</span></code> supports subgroup-versus-zero inference in
+<code class="docutils literal notranslate"><span class="pre">summary()</span></code> and group comparisons in <code class="docutils literal notranslate"><span class="pre">contrast(...)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pairwise_summary(...)</span></code>. Use <code class="docutils literal notranslate"><span class="pre">for_treatment(name)</span></code> to extract a
+<code class="docutils literal notranslate"><span class="pre">GateEstimate</span></code> from a <code class="docutils literal notranslate"><span class="pre">MultiGateEstimate</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.diagnostics_">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">diagnostics_</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.diagnostics_" title="Link to this definition">¶</a></dt>
-<dd><p>Return diagnostic data.</p>
-<p class="rubric" id="id7">Returns</p>
-<p>dict
-Dictionary containing ‘m_hat’, ‘g0_hat’, ‘g1_hat’, and ‘folds’.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.coef">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coef</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.coef" title="Link to this definition">¶</a></dt>
-<dd><p>Return the estimated coefficient.</p>
-<p class="rubric" id="id8">Returns</p>
-<p>np.ndarray
-The estimated coefficient.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.se">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">se</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.se" title="Link to this definition">¶</a></dt>
-<dd><p>Return the standard error of the estimate.</p>
-<p class="rubric" id="id9">Returns</p>
-<p>np.ndarray
-The standard error.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.pvalues">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pvalues</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.pvalues" title="Link to this definition">¶</a></dt>
-<dd><p>Return the p-values for the estimate.</p>
-<p class="rubric" id="id10">Returns</p>
-<p>np.ndarray
-The p-values.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.summary">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.summary" title="Link to this definition">¶</a></dt>
-<dd><p>Return a summary DataFrame of the results.</p>
-<p class="rubric" id="id11">Returns</p>
-<p>pd.DataFrame
-The results summary.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.orth_signal">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">orth_signal</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.orth_signal" title="Link to this definition">¶</a></dt>
-<dd><p>Return the cross-fitted orthogonal signal (psi_b).</p>
-<p class="rubric" id="id12">Returns</p>
-<p>np.ndarray
-The orthogonal signal.</p>
+<dd><p>Return fitted nuisance predictions and available diagnostics.</p>
+<p><code class="docutils literal notranslate"><span class="pre">m_hat</span></code> contains the effective propensities. Scalar binary treatment
+exposes <code class="docutils literal notranslate"><span class="pre">g0_hat</span></code> and <code class="docutils literal notranslate"><span class="pre">g1_hat</span></code> as vectors, with overlap settings,
+the overlap mask, and cluster metadata. One-hot treatment exposes
+<code class="docutils literal notranslate"><span class="pre">g_hat</span></code> and <code class="docutils literal notranslate"><span class="pre">m_hat</span></code> as matrices with one column per fitted arm.
+In either mode, <code class="docutils literal notranslate"><span class="pre">m_hat_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">folds</span></code>, and <code class="docutils literal notranslate"><span class="pre">feature_importance</span></code>
+are <code class="docutils literal notranslate"><span class="pre">None</span></code> when fitted with <code class="docutils literal notranslate"><span class="pre">store_diagnostics=False</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.gate">
-<span class="sig-name descname"><span class="pre">gate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.gate" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">gate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostic_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multi_gate_estimate.html#causalis.data_contracts.multi_gate_estimate.MultiGateEstimate" title="causalis.data_contracts.multi_gate_estimate.MultiGateEstimate"><span class="pre">causalis.data_contracts.multi_gate_estimate.MultiGateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.gate" title="Link to this definition">¶</a></dt>
 <dd><p>Convenience wrapper for <code class="docutils literal notranslate"><span class="pre">estimate(score=&quot;GATE&quot;,</span> <span class="pre">...)</span></code>.</p>
-<p class="rubric" id="id13">Parameters</p>
-<p>groups : pd.DataFrame or pd.Series
-Subgroup labels or a strict dummy basis. GATE requires
-<code class="docutils literal notranslate"><span class="pre">CausalData.user_id</span></code> and aligns groups to those fit-time
-observation ids.
+<p class="rubric" id="id7">Parameters</p>
+<p>groups : pd.DataFrame, pd.Series or np.ndarray
+Subgroup labels or a strict dummy basis. See <code class="docutils literal notranslate"><span class="pre">estimate()</span></code> for
+alignment to fit-time observation IDs.
 alpha : float, default 0.05
 Significance level for confidence intervals.
 cov_type : {“HC0”, “HC1”, “HC2”, “HC3”}, default “HC3”
 Robust covariance type for subgroup inference.
 cov_kwds : Optional[Dict[str, Any]], default None
-Additional covariance keyword arguments requested by the caller.
-These are currently ignored by the closed-form GATE implementation.</p>
-<p class="rubric" id="id14">Returns</p>
-<p>GateEstimate
-Estimated subgroup effects and diagnostics. The returned result
-also supports <code class="docutils literal notranslate"><span class="pre">contrast(...)</span></code> and <code class="docutils literal notranslate"><span class="pre">pairwise_summary(...)</span></code>
-for formal post-estimation group comparisons.</p>
+Ignored for scalar binary subgroup inference. Omit for one-hot treatment.
+diagnostic_data : bool, default True
+Attach diagnostics when the estimator was fitted with
+<code class="docutils literal notranslate"><span class="pre">store_diagnostics=True</span></code>.</p>
+<p class="rubric" id="id8">Returns</p>
+<p>GateEstimate or MultiGateEstimate
+Estimated subgroup effects and optional diagnostics. With one-hot
+treatment, <code class="docutils literal notranslate"><span class="pre">for_treatment(name)</span></code> extracts the subgroup estimates
+for one active arm versus control.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.gatet">
-<span class="sig-name descname"><span class="pre">gatet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.gatet" title="Link to this definition">¶</a></dt>
-<dd><p>Convenience wrapper for <code class="docutils literal notranslate"><span class="pre">estimate(score=&quot;GATET&quot;,</span> <span class="pre">...)</span></code>.</p>
+<span class="sig-name descname"><span class="pre">gatet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'HC3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_kwds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostic_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.gate_estimate.html#causalis.data_contracts.gate_estimate.GateEstimate" title="causalis.data_contracts.gate_estimate.GateEstimate"><span class="pre">causalis.data_contracts.gate_estimate.GateEstimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multi_gate_estimate.html#causalis.data_contracts.multi_gate_estimate.MultiGateEstimate" title="causalis.data_contracts.multi_gate_estimate.MultiGateEstimate"><span class="pre">causalis.data_contracts.multi_gate_estimate.MultiGateEstimate</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.gatet" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate subgroup effects for treated recipients via <code class="docutils literal notranslate"><span class="pre">estimate()</span></code>.</p>
+<p>The arguments follow <code class="docutils literal notranslate"><span class="pre">gate()</span></code>. With one-hot treatment, each group’s
+contrast for an active arm targets that arm’s recipients.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.predict_cate">
 <span class="sig-name descname"><span class="pre">predict_cate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.predict_cate" title="Link to this definition">¶</a></dt>
-<dd><p>Predict CATE/uplift for new rows using lazy full-sample scoring models.</p>
+<dd><p>Predict CATE for scalar binary treatment using full-sample scoring models.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.sensitivity_analysis">
 <span class="sig-name descname"><span class="pre">sensitivity_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cf_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cf_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2_d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#causalis.scenarios.unconfoundedness.model.IRM" title="causalis.scenarios.unconfoundedness.model.IRM"><span class="pre">causalis.scenarios.unconfoundedness.model.IRM</span></a></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.sensitivity_analysis" title="Link to this definition">¶</a></dt>
-<dd><p>Compute a sensitivity analysis following Chernozhukov et al. (2022).</p>
-<p class="rubric" id="id15">Parameters</p>
-<p>cf_y : float
+<dd><p>Compute and cache sensitivity to unobserved confounding after ATE or ATTE estimation.</p>
+<p>Supply both strengths for scalar binary treatment, either by their
+current names or deprecated aliases. With one-hot treatment, omitted
+strengths default to zero.</p>
+<p class="rubric" id="id9">Parameters</p>
+<p>cf_y : float, optional
 Outcome strength, R^2_{Y-g_s ~ g-g_s}, in [0, 1).
-cf_d : float
-Treatment strength via the Riesz representer, 1 - R^2_{alpha ~ alpha_s}, in [0, 1).
-r2_y, r2_d : float, optional
-Deprecated aliases for <code class="docutils literal notranslate"><span class="pre">cf_y</span></code> and <code class="docutils literal notranslate"><span class="pre">cf_d</span></code> (used as-is).
-rho : float, default 1.0
-Correlation between unobserved components.
+cf_d : float or np.ndarray, optional
+Treatment strength via the Riesz representer in [0, 1). For one-hot
+treatment, a scalar applies to all contrasts. An array supplies one
+strength per active arm in fitted order.
+rho : float or np.ndarray, default 1.0
+Correlation between unobserved components in [-1, 1]. For one-hot
+treatment, a scalar applies to all contrasts and an array supplies
+one correlation per active arm in fitted order.
 H0 : float, default 0.0
 Null hypothesis for robustness values.
 alpha : float, default 0.05
-Significance level for CI bounds.</p>
+Two-sided significance level for the confidence bounds.
+r2_y : float, optional
+Deprecated alias for <code class="docutils literal notranslate"><span class="pre">cf_y</span></code>.
+r2_d : float or np.ndarray, optional
+Deprecated alias for <code class="docutils literal notranslate"><span class="pre">cf_d</span></code>.</p>
+<p class="rubric" id="id10">Returns</p>
+<p>IRM
+The estimator with its sensitivity result cached.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.model.IRM.confint">
-<span class="sig-name descname"><span class="pre">confint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.confint" title="Link to this definition">¶</a></dt>
-<dd><p>Compute confidence intervals for the estimated coefficient.</p>
-<p class="rubric" id="id16">Parameters</p>
-<p>alpha : float, default 0.05
-Significance level.</p>
-<p class="rubric" id="id17">Returns</p>
+<span class="sig-name descname"><span class="pre">confint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.model.IRM.confint" title="Link to this definition">¶</a></dt>
+<dd><p>Return pointwise confidence intervals after ATE or ATTE estimation.</p>
+<p class="rubric" id="id11">Parameters</p>
+<p>alpha : float, optional
+Two-sided significance level. If omitted, scalar binary treatment
+uses 0.05 and one-hot treatment uses the latest ATE or ATTE
+estimate’s level.</p>
+<p class="rubric" id="id12">Returns</p>
 <p>pd.DataFrame
-DataFrame with confidence intervals.</p>
+An interval for scalar binary treatment, or one interval per active
+arm versus control for one-hot treatment.</p>
 </dd></dl>
 
 <dl class="py method">

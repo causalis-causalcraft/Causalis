@@ -71,7 +71,7 @@ def _resolve_benchmark_fold_assignments(
     """
     full_folds = getattr(model, "_full_sample_folds_", None)
     if full_folds is not None:
-        full_folds_arr = np.asarray(full_folds, dtype=int).ravel()
+        full_folds_arr = np.asarray(full_folds).ravel()
         if full_folds_arr.size == full_sample_size:
             return full_folds_arr.copy(), None
         return None, (
@@ -81,7 +81,7 @@ def _resolve_benchmark_fold_assignments(
 
     diagnostic_folds = getattr(model, "folds_", None)
     if diagnostic_folds is not None:
-        diagnostic_folds_arr = np.asarray(diagnostic_folds, dtype=int).ravel()
+        diagnostic_folds_arr = np.asarray(diagnostic_folds).ravel()
         if diagnostic_folds_arr.size == full_sample_size:
             return diagnostic_folds_arr.copy(), None
 

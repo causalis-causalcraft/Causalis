@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 
 from causalis.data_contracts.causal_diagnostic_data import MultiUnconfoundednessDiagnosticData
 from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.model import MultiTreatmentIRM
 from causalis.scenarios.multi_unconfoundedness.refutation.overlap.overlap_validation import (
     run_overlap_diagnostics
@@ -21,7 +21,7 @@ from causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.uncon
 )
 
 
-def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
+def _make_multi_causal_data(n: int = 180, seed: int = 42) -> CausalData:
     rng = np.random.default_rng(seed)
     x1 = rng.normal(0.0, 1.0, size=n)
     x2 = rng.normal(0.0, 1.0, size=n)
@@ -44,7 +44,7 @@ def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
         }
     )
 
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=["d_0", "d_1", "d_2"],
@@ -54,7 +54,7 @@ def _make_multi_causal_data(n: int = 180, seed: int = 42) -> MultiCausalData:
 
 
 def _make_estimate(
-    data: MultiCausalData,
+    data: CausalData,
     *,
     score: str = "ATE",
 ) -> MultiCausalEstimate:
@@ -72,7 +72,7 @@ def _make_manual_multi_data(
     *,
     d: np.ndarray,
     treatment_names: list[str],
-) -> MultiCausalData:
+) -> CausalData:
     d = np.asarray(d, dtype=int)
     n, k = d.shape
     if len(treatment_names) != k:
@@ -82,7 +82,7 @@ def _make_manual_multi_data(
     for idx, name in enumerate(treatment_names):
         df_dict[str(name)] = d[:, idx]
 
-    return MultiCausalData(
+    return CausalData(
         df=pd.DataFrame(df_dict),
         outcome="y",
         treatment_names=treatment_names,
@@ -93,7 +93,7 @@ def _make_manual_multi_data(
 
 def _make_manual_estimate(
     *,
-    data: MultiCausalData,
+    data: CausalData,
     d: np.ndarray,
     m_hat: np.ndarray,
     m_hat_raw: Optional[np.ndarray] = None,
@@ -129,7 +129,7 @@ def _make_manual_estimate(
         is_significant=[False] * (k - 1),
         n_treated=int(np.sum(d[:, 1:] == 1.0)),
         n_control=int(np.sum(d[:, 0] == 1.0)),
-        outcome=data.outcome,
+        outcome=data.outcome_name,
         treatment=list(data.treatment_names),
         contrast_labels=[f"{name} vs {data.treatment_names[0]}" for name in data.treatment_names[1:]],
         diagnostic_data=diag,
@@ -174,8 +174,8 @@ def test_multi_unconfoundedness_requires_strict_input_types():
     data = _make_multi_causal_data(seed=9)
     estimate = _make_estimate(data)
 
-    with pytest.raises(TypeError, match="MultiCausalData"):
-        run_unconfoundedness_diagnostics(data.get_df(), estimate)
+    with pytest.raises(TypeError, match="one-hot CausalData"):
+        run_unconfoundedness_diagnostics(data.df, estimate)
 
     with pytest.raises(TypeError, match="MultiCausalEstimate"):
         run_unconfoundedness_diagnostics(data, {"diagnostic_data": estimate.diagnostic_data})
@@ -207,8 +207,8 @@ def test_multi_overlap_requires_strict_input_types():
     data = _make_multi_causal_data(seed=99)
     estimate = _make_estimate(data)
 
-    with pytest.raises(TypeError, match="MultiCausalData"):
-        run_overlap_diagnostics(data.get_df(), estimate)
+    with pytest.raises(TypeError, match="one-hot CausalData"):
+        run_overlap_diagnostics(data.df, estimate)
 
     with pytest.raises(TypeError, match="MultiCausalEstimate"):
         run_overlap_diagnostics(data, {"diagnostic_data": estimate.diagnostic_data})
@@ -276,7 +276,7 @@ def test_multi_overlap_uses_pairwise_conditional_propensity_for_ks():
     assert float(row["ks"]) > 0.9
 
 
-def test_multi_overlap_hajek_tail_scale_matches_pair_sample_mean():
+def test_multi_overlap_hajek_tail_scale_for_two_arms():
     n0, n1 = 80, 20
     d = np.zeros((n0 + n1, 2), dtype=int)
     d[:n0, 0] = 1
@@ -323,7 +323,7 @@ def test_multi_overlap_clip_total_is_union_share_not_sum():
     by_comp = report["overlap"]["by_comparison"]
     row = by_comp[by_comp["comparison"] == "d_0 vs d_1"].iloc[0]
 
-    assert np.isclose(float(row["clip_m_total"]), 1.0, atol=1e-12, rtol=0.0)
+    assert np.isclose(float(row["clip_m_total"]), (n0 + n1) / len(d), atol=1e-12, rtol=0.0)
 
 
 def test_multi_overlap_prefers_raw_propensity_when_available():
@@ -350,3 +350,40 @@ def test_multi_overlap_prefers_raw_propensity_when_available():
 
     assert report["meta"]["propensity_source"] == "m_hat_raw"
     assert np.isclose(float(row["edge_0.01_below"]), 1.0, atol=1e-12, rtol=0.0)
+    assert report["meta"]["weight_propensity_source"] == "m_hat"
+    assert row["tails_treated_median"] == row["tails_baseline_median"] == 2.0
+
+
+def test_one_hot_balance_flags_perfect_separation():
+    data = _make_multi_causal_data(n=36)
+    labels = data.df[data.treatment_names].to_numpy().argmax(axis=1)
+    frame = data.df.assign(x1=10.0 * (1 + labels))
+    data = CausalData(df=frame, treatment_names=data.treatment_names, control_treatment="d_0",
+                      confounders=["x1"], outcome="y")
+    report = run_unconfoundedness_diagnostics(data, _make_estimate(data))
+    balance = report["balance"]
+    assert np.isposinf(balance["smd"].to_numpy()).all()
+    assert np.isposinf(balance["smd_max"])
+    assert balance["frac_violations"] == 1
+    assert not balance["pass"]
+    assert (balance["by_comparison"]["overall_flag"] == "RED").all()
+    assert report["overall_flag"] == "RED"
+
+
+@pytest.mark.parametrize("score, expected_share, expected_flag", [("ATE", .5, "RED"), ("ATTE", 0., "GREEN")])
+def test_target_overlap_in_region_observed_only_in_a_third_arm(score, expected_share, expected_flag):
+    labels = np.repeat([0, 1, 2], [30, 30, 60])
+    d = np.eye(3)[labels]
+    raw = np.where((labels == 2)[:, None], [0., 0., 1.], [.5, .5, 0.])
+    data = _make_manual_multi_data(d=d, treatment_names=["d_0", "d_1", "d_2"])
+    estimate = _make_manual_estimate(data=data, d=d, m_hat=np.clip(raw, .01, .99), m_hat_raw=raw)
+    diag = estimate.diagnostic_data.model_copy(update={"score": score})
+    estimate = estimate.model_copy(update={"estimand": score, "diagnostic_data": diag})
+    report = run_overlap_diagnostics(data, estimate)
+    row = report["overlap"]["by_comparison"].iloc[0]
+    assert row["auc"] == .5
+    assert row["ks"] == 0.
+    assert row["n_target"] == (120 if score == "ATE" else 30)
+    assert row["target_low_propensity_share"] == expected_share
+    assert row["clip_m_total"] == expected_share
+    assert row["overall_flag"] == expected_flag

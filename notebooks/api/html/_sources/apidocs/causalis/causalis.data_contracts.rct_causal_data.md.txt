@@ -211,7 +211,7 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
-````{py:method} for_outcome(outcome: str) -> causalis.data_contracts.causaldata.CausalData | causalis.data_contracts.multicausaldata.MultiCausalData
+````{py:method} for_outcome(outcome: str) -> causalis.data_contracts.causaldata.CausalData
 :canonical: causalis.data_contracts.rct_causal_data.RctCausalData.for_outcome
 
 ```{autodoc2-docstring} causalis.data_contracts.rct_causal_data.RctCausalData.for_outcome

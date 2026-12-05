@@ -1,0 +1,150 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`SortedSupportSample <causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`validate_confounder_bins <causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins
+    :summary:
+    ```
+* - {py:obj}`empty_problem_groups <causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups
+    :summary:
+    ```
+* - {py:obj}`grouped_support_table <causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} validate_confounder_bins(n_bins: int) -> int
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins
+```
+````
+
+````{py:function} empty_problem_groups() -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups
+```
+````
+
+`````{py:class} SortedSupportSample
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample
+
+Bases: {py:obj}`typing.NamedTuple`
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample
+```
+
+````{py:attribute} order
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.order
+:type: numpy.ndarray
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.order
+```
+
+````
+
+````{py:attribute} logits
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.logits
+:type: numpy.ndarray
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.logits
+```
+
+````
+
+````{py:attribute} treated
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.treated
+:type: numpy.ndarray
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.treated
+```
+
+````
+
+````{py:attribute} caliper
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.caliper
+:type: float
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.caliper
+```
+
+````
+
+````{py:attribute} score
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.score
+:type: str
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.score
+```
+
+````
+
+````{py:method} by_group(groups: pandas.Series) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.by_group
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.by_group
+```
+
+````
+
+````{py:method} problem_groups(confounders: collections.abc.Iterable[pandas.Series], n_bins: int) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.problem_groups
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.problem_groups
+```
+
+````
+
+`````
+
+````{py:function} grouped_support_table(logits_sorted: numpy.ndarray, treated_sorted: numpy.ndarray, codes_sorted: numpy.ndarray, labels: pandas.Index, caliper: float, score: str) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table
+```
+````

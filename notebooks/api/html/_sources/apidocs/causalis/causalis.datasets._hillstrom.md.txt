@@ -38,7 +38,7 @@ orphan: true
 ```
 ````
 
-````{py:function} load_hillstrom(*, path: str | os.PathLike[str] | None = None, cache_dir: str | os.PathLike[str] | None = None, download_if_missing: bool = True) -> causalis.data_contracts.MultiCausalData
+````{py:function} load_hillstrom(*, path: str | os.PathLike[str] | None = None, cache_dir: str | os.PathLike[str] | None = None, download_if_missing: bool = True) -> causalis.data_contracts.CausalData
 :canonical: causalis.datasets._hillstrom.load_hillstrom
 
 ```{autodoc2-docstring} causalis.datasets._hillstrom.load_hillstrom

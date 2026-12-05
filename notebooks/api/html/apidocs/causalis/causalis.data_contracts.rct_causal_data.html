@@ -192,10 +192,10 @@ validated to form a valid model.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="causalis.data_contracts.rct_causal_data.RctCausalData.for_outcome">
-<span class="sig-name descname"><span class="pre">for_outcome</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outcome</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.causaldata.html#causalis.data_contracts.causaldata.CausalData" title="causalis.data_contracts.causaldata.CausalData"><span class="pre">causalis.data_contracts.causaldata.CausalData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a></span></span><a class="headerlink" href="#causalis.data_contracts.rct_causal_data.RctCausalData.for_outcome" title="Link to this definition">¶</a></dt>
-<dd><p>Create CausalData (binary) or MultiCausalData (multiple arms).</p>
+<span class="sig-name descname"><span class="pre">for_outcome</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outcome</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.causaldata.html#causalis.data_contracts.causaldata.CausalData" title="causalis.data_contracts.causaldata.CausalData"><span class="pre">causalis.data_contracts.causaldata.CausalData</span></a></span></span><a class="headerlink" href="#causalis.data_contracts.rct_causal_data.RctCausalData.for_outcome" title="Link to this definition">¶</a></dt>
+<dd><p>Create a single-outcome CausalData with the same treatment encoding.</p>
 <p>The destination contract validates the copied subset, including its
-own constraints (such as MultiCausalData’s treatment-count limit).</p>
+own limit on the number of one-hot treatment columns.</p>
 </dd></dl>
 
 <dl class="py method">

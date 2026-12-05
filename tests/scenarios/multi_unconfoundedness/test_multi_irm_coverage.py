@@ -12,6 +12,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from threadpoolctl import threadpool_limits
 
+from causalis.data_contracts import CausalData
 from causalis.datasets import load_hillstrom
 from causalis.dgp.multicausaldata import (
     generate_multi_dml_cx_26,
@@ -20,7 +21,7 @@ from causalis.dgp.multicausaldata import (
     generate_multi_irm_gamma,
     generate_multi_irm_linear,
 )
-from causalis.scenarios.multi_unconfoundedness import MultiTreatmentIRM
+from causalis.scenarios.unconfoundedness import IRM
 
 
 ALPHA = 0.05
@@ -69,15 +70,16 @@ def _assert_coverage(draw, arms, ml_g, ml_m, population_effects, *, n_replicatio
     for replication in np.random.SeedSequence(2027).spawn(n_replications):
         data_seed, model_seed = (int(seed) for seed in replication.generate_state(2))
         data = draw(seed=data_seed)
+        assert isinstance(data, CausalData)
         assert tuple(data.treatment_names) == arms
         assert data.control_treatment == arms[0]
-        model = MultiTreatmentIRM(
+        model = IRM(
             data,
             ml_g=ml_g,
             ml_m=ml_m,
             n_folds=3,
             n_jobs=1,
-            trimming_threshold=0.0,
+            overlap_threshold=0.0,
             random_state=model_seed,
             store_diagnostics=False,
         ).fit()
@@ -226,7 +228,7 @@ def test_multi_irm_hillstrom_ate_agrees_with_published_benchmark():
 
     estimates = []
     for seed in range(42, 47):
-        model = MultiTreatmentIRM(
+        model = IRM(
             data,
             ml_g=HistGradientBoostingClassifier(
                 max_iter=60,

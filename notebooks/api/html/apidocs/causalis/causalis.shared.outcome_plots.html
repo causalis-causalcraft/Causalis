@@ -73,8 +73,8 @@ and also produce a boxplot by treatment to visualize outliers.</p></td>
 <p>data : CausalData or MultiCausalData
 The causal dataset containing the dataframe and metadata.
 treatment : str, optional
-Treatment column name. For MultiCausalData, if not provided, one-hot
-treatment columns are converted to assigned treatment labels.
+Treatment column name. With one-hot treatment, the default groups are
+the named treatment arms.
 outcome : str, optional
 Outcome column name. Defaults to the one in <code class="docutils literal notranslate"><span class="pre">data_contracts</span></code>.
 bins : str or int, default “fd”
@@ -123,8 +123,8 @@ The generated figure object.</p>
 <p>data : CausalData or MultiCausalData
 The causal dataset containing the dataframe and metadata.
 treatment : str, optional
-Treatment column name. For MultiCausalData, if not provided, one-hot
-treatment columns are converted to assigned treatment labels.
+Treatment column name. With one-hot treatment, the default groups are
+the named treatment arms.
 outcome : str, optional
 Outcome column name. Defaults to the one in <code class="docutils literal notranslate"><span class="pre">data_contracts</span></code>.
 figsize : tuple, default (9, 5.5)

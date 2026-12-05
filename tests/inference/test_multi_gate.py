@@ -9,7 +9,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 
 matplotlib.use("Agg")
 
-from causalis.data_contracts import CausalData, MultiCausalData, MultiGateEstimate
+from causalis.data_contracts import CausalData, MultiGateEstimate
 from causalis.scenarios.gate import gate_plot
 from causalis.scenarios.multi_unconfoundedness import MultiTreatmentIRM
 from causalis.scenarios.unconfoundedness.model import IRM
@@ -26,7 +26,7 @@ def _fit(n_arms=3, store_diagnostics=True, user_id=True):
     df = pd.DataFrame({"id": [f"u{i}" for i in range(n)], "x": x, "y": y})
     arms = [f"d{k}" for k in range(n_arms)]
     df[arms] = d
-    data = MultiCausalData(
+    data = CausalData(
         df=df,
         outcome="y",
         treatment_names=arms,

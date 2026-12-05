@@ -6,11 +6,15 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 import pandas as pd
+from scipy.special import ndtri
 
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
 from causalis.scenarios.unconfoundedness._cluster_utils import mean_covariance
+from causalis.scenarios.unconfoundedness._utils import _validate_overlap_config
 from causalis.scenarios.unconfoundedness._score_utils import (
+    _ipw_residual_signal,
     _normalize_ipw_terms,
     _resolve_ate_weights,
 )
@@ -48,6 +52,34 @@ def _resolve_normalize_ipw(score: str, diagnostic_data: Any, estimate: CausalEst
     return bool(normalize_ipw)
 
 
+def _score_propensities(estimate, requested):
+    """Resolve the scores and retained rows for a binary threshold override."""
+    diag = estimate.diagnostic_data
+    fitted = np.asarray(diag.m_hat, dtype=float).ravel()
+    original = _resolve_overlap_threshold(None, diag, estimate)
+    if requested is None:
+        return original, fitted, np.ones(fitted.size, dtype=bool)
+
+    policy = getattr(diag, "overlap_policy", None) or estimate.model_options.get("overlap_policy", "clip")
+    _, threshold = _validate_overlap_config(policy, requested)
+    raw = getattr(diag, "m_hat_raw", None)
+    if policy == "drop" and threshold < original:
+        original_mask = getattr(diag, "overlap_mask", None)
+        if original_mask is None or not np.all(original_mask):
+            raise ValueError("A lower drop threshold needs the previously discarded rows; refit the IRM.")
+    if policy == "clip" and raw is None and threshold < original:
+        raise ValueError("Lowering the clipping threshold requires pre-clipping diagnostic_data.m_hat_raw.")
+    source = fitted if raw is None else np.asarray(raw, dtype=float).ravel()
+    if source.shape != fitted.shape:
+        raise ValueError("Saved raw and fitted propensities must match the estimation sample.")
+    if policy == "drop":
+        return threshold, source, (source > threshold) & (source < 1.0 - threshold)
+    clipped = np.clip(source, threshold, 1.0 - threshold)
+    if np.any((clipped <= 0) | (clipped >= 1)):
+        raise ValueError("Effective propensities must lie strictly between zero and one.")
+    return threshold, clipped, np.ones(fitted.size, dtype=bool)
+
+
 def _resolve_saved_ate_weights(estimate: CausalEstimate, n: int):
     """Resolve frozen weights without calling back into a mutable live model."""
     diagnostic = estimate.diagnostic_data
@@ -64,6 +96,12 @@ def _resolve_saved_ate_weights(estimate: CausalEstimate, n: int):
     return _resolve_ate_weights(n=n, w_raw=w_raw, w_bar_raw=w_bar_raw)
 
 
+def _uses_legacy_ate_variance(estimate: CausalEstimate) -> bool:
+    """Identify saved estimates that explicitly held normalization denominators fixed."""
+    opts = estimate.model_options
+    return bool(opts.get("se_approx_weight_norm") or opts.get("se_approx_hajek"))
+
+
 def _aipw_score_ate(
     y: np.ndarray,
     d: np.ndarray,
@@ -76,14 +114,18 @@ def _aipw_score_ate(
     normalize_ipw: bool,
     w: np.ndarray,
     w_bar: np.ndarray,
+    legacy_fixed_normalizers: bool = False,
 ) -> np.ndarray:
     """Compute per-observation ATE score residuals."""
     m_clipped = np.clip(m, overlap_threshold, 1.0 - overlap_threshold)
     h1, h0 = _normalize_ipw_terms(d, m_clipped, normalize_ipw=normalize_ipw)
     u0 = y - g0
     u1 = y - g1
-    psi_b = w * (g1 - g0) + w_bar * (u1 * h1 - u0 * h0)
-    return psi_b - theta
+    if legacy_fixed_normalizers:
+        return w * (g1 - g0) + w_bar * (h1 * u1 - h0 * u0) - theta
+    r1 = _ipw_residual_signal(w_bar * u1, h1, normalize_ipw=normalize_ipw)
+    r0 = _ipw_residual_signal(w_bar * u0, h0, normalize_ipw=normalize_ipw)
+    return w * (g1 - g0 - theta) + r1 - r0
 
 
 def _aipw_score_atte(
@@ -99,7 +141,27 @@ def _aipw_score_atte(
     p_treated = float(np.mean(d))
     gamma = m_clipped / (1.0 - m_clipped)
     num = d * (y - g0 - theta) - (1.0 - d) * gamma * (y - g0)
-    return num / (p_treated + 1e-12)
+    if p_treated <= 0.0:
+        raise ValueError("ATTE influence requires at least one treated observation.")
+    return num / p_treated
+
+
+def _updated_binary_scores(y, d, g0, g1, m, w, w_bar, score, threshold, normalize):
+    """Recompute the target, influence and fold moment on the retained sample."""
+    if not np.any(d == 0) or not np.any(d == 1):
+        raise ValueError("The requested overlap threshold must retain both treatment arms.")
+    if score == "ATTE":
+        target_weight = d / d.mean()
+        signal = _aipw_score_atte(y, d, g0, m, 0.0, threshold)
+    else:
+        scale = np.mean(w)
+        if scale <= 0:
+            raise ValueError("Target weights must have a positive mean on the retained sample.")
+        target_weight = w / scale
+        signal = _aipw_score_ate(y, d, g0, g1, m, 0.0, threshold,
+                                 normalize_ipw=normalize, w=target_weight, w_bar=w_bar / scale)
+    theta = float(np.mean(signal))
+    return theta, signal - target_weight * theta, -target_weight, signal
 
 
 def _basis_columns(x_basis: np.ndarray, *, standardize: bool = False):
@@ -145,10 +207,17 @@ def _ratio_directional_derivative(r: np.ndarray, t: np.ndarray, q: np.ndarray):
     return value, influence
 
 
+def _diagnostic_t(value, se):
+    """Studentize without imposing a floor in the units of the outcome."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.divide(value, se)
+    return np.where((value == 0) & (se == 0), 0.0, t)
+
+
 def _orthogonality_table(rows):
     table = pd.DataFrame(rows)
     for nuisance in ("g1", "g0", "m"):
-        table[f"t_{nuisance}"] = table[f"d_{nuisance}"] / np.maximum(table[f"se_{nuisance}"], 1e-12)
+        table[f"t_{nuisance}"] = _diagnostic_t(table[f"d_{nuisance}"], table[f"se_{nuisance}"])
     return table[["basis", "d_g1", "se_g1", "t_g1", "d_g0", "se_g0", "t_g0", "d_m", "se_m", "t_m"]]
 
 
@@ -171,12 +240,16 @@ def _orthogonality_derivatives_ate(
 
     Propensity directions perturb the effective propensity on the interior of
     the clipping interval. Clipped rows have zero derivative (the boundary uses
-    that same zero convention). Custom target weights are held fixed.
+    that same zero convention). Inference includes the target weight denominator.
     """
     p = np.clip(m, overlap_threshold, 1.0 - overlap_threshold)
     active = (m > overlap_threshold) & (m < 1.0 - overlap_threshold)
     r1, r0 = d / p, (1.0 - d) / (1.0 - p)
     t1, t0 = w_bar * (y - g1), w_bar * (y - g0)
+    mean_w = np.mean(w)
+    if mean_w <= 0:
+        raise ValueError("Target weights must have a positive mean on the diagnostic sample.")
+    weight_deviation = w / mean_w - 1
     rows = []
     for j, basis in enumerate(_basis_columns(x_basis, standardize=standardize_basis)):
         wb = w * basis
@@ -195,11 +268,11 @@ def _orthogonality_derivatives_ate(
             if_g0 = basis * (-w + w_bar * r0)
             if_m = -basis * active * (t1 * r1 / p + t0 * r0 / (1.0 - p))
             dg1, dg0, dm = float(np.mean(if_g1)), float(np.mean(if_g0)), float(np.mean(if_m))
-        rows.append({
-            "basis": j, "d_g1": dg1, "se_g1": _diagnostic_se(if_g1, cluster_codes),
-            "d_g0": dg0, "se_g0": _diagnostic_se(if_g0, cluster_codes),
-            "d_m": dm, "se_m": _diagnostic_se(if_m, cluster_codes),
-        })
+        row = {"basis": j}
+        for name, value, influence in (("g1", dg1, if_g1), ("g0", dg0, if_g0), ("m", dm, if_m)):
+            row[f"d_{name}"] = value / mean_w
+            row[f"se_{name}"] = _diagnostic_se((influence - value * weight_deviation) / mean_w, cluster_codes)
+        rows.append(row)
     return _orthogonality_table(rows)
 
 
@@ -267,6 +340,19 @@ def _aggregate_cluster_influence(psi, d, m, cluster_codes):
     }
 
 
+def _influence_tail_metrics(values):
+    """Dimensionless tail ratio and fourth moment under a change of outcome units."""
+    scale = np.max(np.abs(values))
+    if scale == 0:
+        return np.nan, np.nan
+    scaled = values / scale
+    med, p99 = np.quantile(np.abs(scaled), [.5, .99])
+    ratio = p99 / med if med > 0 else (np.inf if p99 > 0 else np.nan)
+    std = scaled.std()
+    kurtosis = np.mean(((scaled - scaled.mean()) / std) ** 4) if std > 0 else np.nan
+    return float(ratio), float(kurtosis)
+
+
 def _influence_summary(
     y: np.ndarray,
     d: np.ndarray,
@@ -281,6 +367,7 @@ def _influence_summary(
     w: np.ndarray,
     w_bar: np.ndarray,
     psi_override: Optional[np.ndarray] = None,
+    legacy_fixed_normalizers: bool = False,
     cluster_codes: Optional[np.ndarray] = None,
     cluster_labels: Optional[np.ndarray] = None,
     row_positions: Optional[np.ndarray] = None,
@@ -292,7 +379,8 @@ def _influence_summary(
         psi = np.asarray(psi_override, dtype=float).ravel()
     elif score == "ATE":
         psi = _aipw_score_ate(y, d, g0, g1, m, theta, overlap_threshold,
-                            normalize_ipw=normalize_ipw, w=w, w_bar=w_bar)
+                            normalize_ipw=normalize_ipw, w=w, w_bar=w_bar,
+                            legacy_fixed_normalizers=legacy_fixed_normalizers)
     else:
         psi = _aipw_score_atte(y, d, g0, m, theta, overlap_threshold)
     level = _resolve_influence_level(influence_level, cluster_codes)
@@ -315,20 +403,17 @@ def _influence_summary(
             "res_t": d[idx] * (y[idx] - g1[idx]),
             "res_c": (1.0 - d[idx]) * (y[idx] - g0[idx]),
         })
-    abs_values = np.abs(values)
-    med, p99 = float(np.median(abs_values)), float(np.quantile(abs_values, 0.99))
-    variance = float(np.var(values, ddof=1)) if values.size > 1 else 0.0
-    kurtosis = float(np.mean((values - np.mean(values))**4) / variance**2) if variance > 0 else float("nan")
+    tail_ratio, kurtosis = _influence_tail_metrics(values)
     return {
         "se_plugin": se, "influence_level": level, "n_units": int(values.size),
-        "kurtosis": kurtosis, "p99_over_med": p99 / (med + 1e-12),
+        "kurtosis": kurtosis, "p99_over_med": tail_ratio,
         "top_influential": top,
     }
 
 
 def _grade(value: float, warn: float, strong: float) -> str:
     """Map a scalar diagnostic value to a traffic-light severity flag."""
-    if value is None or not np.isfinite(value):
+    if value is None or np.isnan(value):
         return "NA"
     value_f = float(value)
     if value_f < warn:
@@ -368,16 +453,42 @@ def _fold_stability_table(
     return pd.DataFrame(fold_rows, columns=columns)
 
 
+def _standardized_max_shift(shifts: np.ndarray, fold_sizes: np.ndarray, se: float) -> float:
+    """Scale each absolute shift by the SE and its omitted-to-retained unit ratio."""
+    if shifts.size < 2 or not np.isfinite(shifts).all() or not np.isfinite(se) or se <= 0:
+        return float("nan")
+    fold_scale = np.sqrt(fold_sizes / (fold_sizes.sum() - fold_sizes))
+    return float(np.max(shifts / se / fold_scale))
+
+
+def _max_shift_thresholds(n_folds: int) -> dict[str, float]:
+    """Use two-sided normal-reference thresholds adjusted for the number of folds."""
+    if n_folds < 2:
+        return {"max_shift_warn": float("nan"), "max_shift_strong": float("nan")}
+    return {
+        "max_shift_warn": float(ndtri(1 - 0.10 / (2 * n_folds))),
+        "max_shift_strong": float(ndtri(1 - 0.01 / (2 * n_folds))),
+    }
+
+
 def run_score_diagnostics(
-    data: Optional[CausalData],
-    estimate: CausalEstimate,
+    data: Optional[CausalData | MultiCausalData],
+    estimate: CausalEstimate | MultiCausalEstimate,
     *,
     overlap_threshold: Optional[float] = None,
     n_basis_funcs: Optional[int] = None,
     return_summary: bool = True,
     influence_level: str = "auto",
+    trimming_threshold: Optional[float] = None,
 ) -> Dict[str, Any]:
     r"""Run orthogonality and influence diagnostics for ATE or ATTE scores.
+
+    One-hot estimates return a report for each active arm versus the fitted
+    control. An explicit threshold recomputes the target and its influence on
+    the requested overlap sample. A binary fit with the drop policy can reuse
+    retained observations for a stricter threshold. Restoring previously
+    discarded observations requires refitting. Observation-level influence is available through ``auto``,
+    ``row``, or ``observation`` for these estimates.
 
     The main object is the per-observation score contribution. For ATE, this
     diagnostic uses
@@ -392,7 +503,7 @@ def run_score_diagnostics(
         -
         (Y_i - \hat g_0(X_i)) \frac{1-D_i}{1-\hat m_i}
         \right]
-        - \hat\theta.
+        - w_i\hat\theta.
 
     Good score behavior means:
 
@@ -403,14 +514,16 @@ def run_score_diagnostics(
 
     Parameters
     ----------
-    data : CausalData
-        Dataset used to fit the estimator.
-    estimate : CausalEstimate
+    data : CausalData or MultiCausalData, optional
+        Dataset used to fit the estimator. Pass None when the required arrays are saved.
+    estimate : CausalEstimate or MultiCausalEstimate
         Effect estimate with ``diagnostic_data`` containing nuisance predictions
         and optionally cached score arrays.
     overlap_threshold : float, optional
         Propensity clipping threshold. If omitted, the value is inferred from
         diagnostic or model metadata.
+    trimming_threshold : float, optional
+        Alias for ``overlap_threshold``. Supply at most one threshold.
     n_basis_funcs : int, optional
         Number of simple basis functions used in orthogonality checks. Defaults
         to one intercept plus all available confounders.
@@ -426,9 +539,13 @@ def run_score_diagnostics(
         Diagnostic report with orthogonality checks and influence summaries.
         ``fold_table`` gives the estimate with each fold omitted, using the
         fitted score components. ``max_shift`` is the largest finite absolute
-        difference between these estimates and ``estimate.value``, in outcome
-        units. It is NaN when no fold comparison is available. Its summary flag
-        is ``NA`` because the metric is descriptive.
+        difference from the full diagnostic estimate, in outcome units. Its
+        flag uses ``max_shift_standardized``, the maximum absolute shift divided
+        by the diagnostic SE and the square root of the omitted-to-retained
+        ratio of rows or independent clusters for that fold. The thresholds
+        depend on the number of folds. The flag is ``NA`` if any comparison or
+        its scale is unavailable. One-hot reports give the shifts per contrast
+        in ``fold_stability["by_comparison"]``.
 
     Raises
     ------
@@ -468,6 +585,16 @@ def run_score_diagnostics(
     >>> report["summary"]  # doctest: +SKIP
     >>> report["influence"]["top_influential"].head()  # doctest: +SKIP
     """
+    if overlap_threshold is not None and trimming_threshold is not None:
+        raise ValueError("Provide only one of overlap_threshold and trimming_threshold.")
+    if trimming_threshold is not None:
+        overlap_threshold = trimming_threshold
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_score_validation import run_score_diagnostics as run_multi_score
+        return run_multi_score(
+            data, estimate, trimming_threshold=overlap_threshold,
+            n_basis_funcs=n_basis_funcs, return_summary=return_summary, influence_level=influence_level,
+        )
     diagnostic_data = estimate.diagnostic_data
     if diagnostic_data is None:
         raise ValueError(
@@ -481,7 +608,7 @@ def run_score_diagnostics(
         raise ValueError("estimate.diagnostic_data must include `m_hat` and `g0_hat`.")
 
     score = _normalize_score(getattr(diagnostic_data, "score", estimate.estimand))
-    overlap_thr = _resolve_overlap_threshold(overlap_threshold, diagnostic_data, estimate)
+    overlap_thr, m, retained_rows = _score_propensities(estimate, overlap_threshold)
     normalize_ipw = _resolve_normalize_ipw(score, diagnostic_data, estimate)
 
     y_raw = getattr(diagnostic_data, "y", None)
@@ -506,8 +633,8 @@ def run_score_diagnostics(
             raise ValueError("diagnostic_data must include `x`, or pass `data` for fallback.")
         x_raw = _aligned_data_array(data, diagnostic_data, list(estimate.confounders))
 
-    psi_raw = getattr(diagnostic_data, "psi", None)
-    psi_b_raw = getattr(diagnostic_data, "psi_b", None)
+    psi_raw = getattr(diagnostic_data, "psi", None) if overlap_threshold is None else None
+    psi_b_raw = getattr(diagnostic_data, "psi_b", None) if overlap_threshold is None else None
     folds_raw = getattr(diagnostic_data, "folds", None)
     diag_w_raw = getattr(diagnostic_data, "w", None)
     diag_w_bar_raw = getattr(diagnostic_data, "w_bar", None)
@@ -516,7 +643,6 @@ def run_score_diagnostics(
     d = np.asarray(d_raw, dtype=float).ravel()
     g0 = np.asarray(g0_raw, dtype=float).ravel()
     g1 = np.asarray(g1_raw, dtype=float).ravel()
-    m = np.asarray(m_raw, dtype=float).ravel()
     x = np.asarray(x_raw, dtype=float)
 
     if x.ndim != 2:
@@ -561,7 +687,7 @@ def run_score_diagnostics(
     x_basis = x[:, :n_covs]
 
     finite_rows = (
-        np.isfinite(y)
+        retained_rows & np.isfinite(y)
         & np.isfinite(d)
         & np.isfinite(g0)
         & np.isfinite(g1)
@@ -587,12 +713,15 @@ def run_score_diagnostics(
         folds = folds[finite_rows] if folds is not None else None
         context = context.subset(finite_rows)
     d = (d > 0.5).astype(float)
-    if score == "ATE":
-        psi_a = -np.ones_like(d, dtype=float)
-    else:
-        psi_a = -w
+    # Older saved weighted ATE scores used a fixed target-weight denominator.
+    psi_a = -np.ones_like(d) if estimate.model_options.get("se_approx_weight_norm") else -w
 
     theta = float(estimate.value)
+    used_estimator_psi = psi is not None
+    if overlap_threshold is not None:
+        theta, psi, psi_a, psi_b = _updated_binary_scores(
+            y, d, g0, g1, m, w, w_bar, score, overlap_thr, normalize_ipw,
+        )
     influence = _influence_summary(
         y=y,
         d=d,
@@ -606,6 +735,7 @@ def run_score_diagnostics(
         w=w,
         w_bar=w_bar,
         psi_override=psi,
+        legacy_fixed_normalizers=_uses_legacy_ate_variance(estimate),
         cluster_codes=context.codes,
         cluster_labels=context.labels,
         row_positions=context.row_positions,
@@ -648,9 +778,27 @@ def run_score_diagnostics(
 
     def max_abs_t(column):
         values = np.abs(ortho[column].to_numpy(dtype=float))
-        return float(np.max(values[np.isfinite(values)])) if np.any(np.isfinite(values)) else float("nan")
+        return float(np.nanmax(values)) if not np.isnan(values).all() else float("nan")
 
     max_t_g1, max_t_g0, max_t_m = (max_abs_t(name) for name in ("t_g1", "t_g0", "t_m"))
+
+    fold_table = _fold_stability_table(psi_a, psi_b, folds)
+    shifts = np.abs(fold_table["theta_minus_k"].to_numpy(dtype=float) - theta)
+    finite_shifts = shifts[np.isfinite(shifts)]
+    max_shift = float(finite_shifts.max()) if finite_shifts.size else float("nan")
+
+    fold_sizes = fold_table["n"].to_numpy()
+    n_units = y.size
+    if context.codes is not None and not fold_table.empty:
+        fold_sizes = np.array([
+            np.unique(context.codes[folds == fold]).size for fold in fold_table["fold"]
+        ])
+        n_units = context.metadata["n_clusters"]
+    # The fold sizes must partition the independent units.
+    max_shift_standardized = (
+        _standardized_max_shift(shifts, fold_sizes, influence["se_plugin"])
+        if fold_sizes.sum() == n_units else float("nan")
+    )
 
     thresholds = {
         "tail_ratio_warn": 10.0,
@@ -659,12 +807,8 @@ def run_score_diagnostics(
         "kurt_strong": 30.0,
         "t_warn": 2.0,
         "t_strong": 4.0,
+        **_max_shift_thresholds(len(fold_table)),
     }
-
-    fold_table = _fold_stability_table(psi_a, psi_b, folds)
-    shifts = np.abs(fold_table["theta_minus_k"].to_numpy(dtype=float) - theta)
-    finite_shifts = shifts[np.isfinite(shifts)]
-    max_shift = float(finite_shifts.max()) if finite_shifts.size else float("nan")
 
     flags = {
         "psi_tail_ratio": _grade(
@@ -685,6 +829,9 @@ def run_score_diagnostics(
     level = {"NA": -1, "GREEN": 0, "YELLOW": 1, "RED": 2}
     inv_level = {value: key for key, value in level.items()}
     overall_flag = inv_level[max(level.get(flag, -1) for flag in flags.values())]
+    flags["max_shift"] = _grade(
+        max_shift_standardized, thresholds["max_shift_warn"], thresholds["max_shift_strong"],
+    )
 
     report: Dict[str, Any] = {
         "params": {
@@ -697,13 +844,14 @@ def run_score_diagnostics(
         "influence_diagnostics": influence,
         "fold_table": fold_table,
         "max_shift": max_shift,
+        "max_shift_standardized": max_shift_standardized,
         "flags": flags,
         "thresholds": thresholds,
         "overall_flag": overall_flag,
         "meta": {
             "n": int(y.size),
             "score": score,
-            "used_estimator_psi": bool(psi is not None),
+            "used_estimator_psi": used_estimator_psi,
             "uses_custom_weights": bool(score == "ATE" and (diag_w_raw is not None or diag_w_bar_raw is not None)),
             **context.metadata,
         },
@@ -728,7 +876,7 @@ def run_score_diagnostics(
             [
                 {"metric": "max_|t|_g0", "value": max_t_g0, "flag": flags["ortho_max_|t|_g0"]},
                 {"metric": "max_|t|_m", "value": max_t_m, "flag": flags["ortho_max_|t|_m"]},
-                {"metric": "max_shift", "value": max_shift, "flag": "NA"},
+                {"metric": "max_shift", "value": max_shift, "flag": flags["max_shift"]},
             ]
         )
         summary = pd.DataFrame(summary_rows)

@@ -269,20 +269,19 @@ def rank_confounder_clusters(
 
         I_{D,g} = \sum_{j \in C_g} I_{m,j},
 
-    and, by default,
+    and, by default, for :math:`K` outcome models,
 
     .. math::
 
-        I_{Y,g} = \frac{1}{2}\left(
-            \sum_{j \in C_g} I_{g0,j}
-            + \sum_{j \in C_g} I_{g1,j}
-        \right).
+        I_{Y,g} = \frac{1}{K}\sum_{k=0}^{K-1}\sum_{j \in C_g} I_{g_k,j}.
 
     The joint score is ``score = importance_d * importance_y``. By default,
     the first two clusters have the highest joint scores, and the third has
     the highest treatment importance among the remaining clusters. All other
     clusters retain descending joint-score order. Native importance vectors
-    are normalized separately for ``m``, ``g0``, and ``g1`` before aggregation.
+    are normalized separately before aggregation. Binary treatment has two
+    outcome models. One-hot treatment uses the shared multiclass propensity
+    importance and one outcome importance vector per arm, including control.
 
     Parameters
     ----------
@@ -294,9 +293,9 @@ def rank_confounder_clusters(
     min_abs_correlation, correlation_method, linkage_method, max_samples, random_state
         Forwarded to :func:`cluster_confounders`.
     outcome_importance : {"mean", "max"}, default "mean"
-        Combine the cluster-level ``g0`` and ``g1`` importance by their mean or
-        maximum. ``"max"`` is more conservative for features important in only
-        one treatment arm.
+        Combine the cluster-level outcome importances across all arms by
+        their mean or maximum. ``"max"`` is more conservative for features
+        important in only one treatment arm.
     ranking_method : {"mixed", "joint"}, default "mixed"
         ``"mixed"`` selects two clusters by joint score, then the strongest
         remaining treatment cluster, followed by the rest in joint-score
@@ -310,12 +309,14 @@ def rank_confounder_clusters(
     -------
     pandas.DataFrame
         Cluster ranking with columns ``cluster_id``, ``features``,
-        ``n_features``, ``importance_d``, ``importance_g0``,
-        ``importance_g1``, ``importance_y``, and ``score``. Row zero is the
-        highest-ranked cluster; ``features`` can be passed directly to
-        ``sensitivity_benchmark_group``. Every cluster appears once, and
-        scores are unchanged by the ranking method. Mixed ordering is not
-        necessarily globally descending by ``score``.
+        ``n_features``, ``importance_d``, one ``importance_g{k}`` column per
+        fitted outcome model in treatment order (control first),
+        ``importance_y``, and ``score``. Row zero is the highest-ranked
+        cluster. ``features`` can be passed directly to
+        ``sensitivity_benchmark_group``. Every cluster appears once, and the
+        same benchmark groups can be used across contrasts. Scores are
+        unchanged by the ranking method. Mixed ordering is not necessarily
+        globally descending by ``score``.
 
     Notes
     -----
@@ -366,16 +367,13 @@ def rank_confounder_clusters(
         "m",
         n_features=n_features,
     )
-    importance_g0 = _normalized_nuisance_importance(
-        feature_importance,
-        "g0",
-        n_features=n_features,
-    )
-    importance_g1 = _normalized_nuisance_importance(
-        feature_importance,
-        "g1",
-        n_features=n_features,
-    )
+    n_arms = max(2, len(getattr(data, "treatment_names", ())))
+    outcome_importances = {
+        f"importance_g{k}": _normalized_nuisance_importance(
+            feature_importance, f"g{k}", n_features=n_features
+        )
+        for k in range(n_arms)
+    }
     feature_index = {
         feature: position for position, feature in enumerate(feature_names)
     }
@@ -384,17 +382,14 @@ def rank_confounder_clusters(
     for cluster_id, features in enumerate(clusters):
         indices = [feature_index[feature] for feature in features]
         cluster_importance_d = float(np.sum(importance_m[indices]))
-        cluster_importance_g0 = float(np.sum(importance_g0[indices]))
-        cluster_importance_g1 = float(np.sum(importance_g1[indices]))
+        cluster_outcome_importances = {
+            name: float(np.sum(importance[indices]))
+            for name, importance in outcome_importances.items()
+        }
         if outcome_importance == "mean":
-            cluster_importance_y = 0.5 * (
-                cluster_importance_g0 + cluster_importance_g1
-            )
+            cluster_importance_y = sum(cluster_outcome_importances.values()) / n_arms
         else:
-            cluster_importance_y = max(
-                cluster_importance_g0,
-                cluster_importance_g1,
-            )
+            cluster_importance_y = max(cluster_outcome_importances.values())
 
         rows.append(
             {
@@ -402,8 +397,7 @@ def rank_confounder_clusters(
                 "features": list(features),
                 "n_features": len(features),
                 "importance_d": cluster_importance_d,
-                "importance_g0": cluster_importance_g0,
-                "importance_g1": cluster_importance_g1,
+                **cluster_outcome_importances,
                 "importance_y": cluster_importance_y,
                 "score": cluster_importance_d * cluster_importance_y,
             }
@@ -414,8 +408,7 @@ def rank_confounder_clusters(
         "features",
         "n_features",
         "importance_d",
-        "importance_g0",
-        "importance_g1",
+        *outcome_importances,
         "importance_y",
         "score",
     ]

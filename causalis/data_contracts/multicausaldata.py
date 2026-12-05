@@ -15,7 +15,11 @@ from causalis.data_contracts.causaldata import CausalData
 
 class MultiCausalData(BaseModel):
     """
-    Data contract for cross-sectional causal data with multi-class one-hot treatments.
+    Legacy data contract for cross-sectional data with one-hot treatments.
+
+    New code can use ``CausalData`` with ``treatment_names`` and
+    ``control_treatment``. This class retains its original string-valued
+    ``outcome`` and ``user_id`` accessors.
 
     Parameters
     ----------
@@ -53,8 +57,8 @@ class MultiCausalData(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
 
     # Hard constraints
-    MAX_TREATMENTS: ClassVar[int] = 15
-    FLOAT_TOL: ClassVar[float] = 1e-12  # for float 0/1 acceptance
+    MAX_TREATMENTS: ClassVar[int] = CausalData.MAX_TREATMENTS
+    FLOAT_TOL: ClassVar[float] = CausalData.FLOAT_TOL
 
     df: pd.DataFrame
     outcome: str
@@ -478,6 +482,16 @@ class MultiCausalData(BaseModel):
                     raise ValueError(
                         f"Columns '{c1}' and '{c2}' have identical values, which is not allowed for causal inference."
                     )
+
+    @property
+    def outcome_name(self) -> str:
+        """Outcome column name, using the same metadata API as CausalData."""
+        return self.outcome
+
+    @property
+    def user_id_name(self) -> str | None:
+        """Optional observation identifier column name."""
+        return self.user_id
 
     @property
     def treatments(self) -> pd.DataFrame:

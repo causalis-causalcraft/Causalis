@@ -44,7 +44,7 @@ for causal inference with multiple treatments.</p>
 <table class="autosummary longtable docutils align-left">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MultiCausalData</span></code></a></p></td>
-<td><p>Data contract for cross-sectional causal data with multi-class one-hot treatments.</p></td>
+<td><p>Legacy data contract for cross-sectional data with one-hot treatments.</p></td>
 </tr>
 </tbody>
 </table>
@@ -55,7 +55,10 @@ for causal inference with multiple treatments.</p>
 <dt class="sig sig-object py" id="causalis.data_contracts.multicausaldata.MultiCausalData">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.data_contracts.multicausaldata.</span></span><span class="sig-name descname"><span class="pre">MultiCausalData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#causalis.data_contracts.multicausaldata.MultiCausalData" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">pydantic.BaseModel</span></code></p>
-<p>Data contract for cross-sectional causal data with multi-class one-hot treatments.</p>
+<p>Legacy data contract for cross-sectional data with one-hot treatments.</p>
+<p>New code can use <code class="docutils literal notranslate"><span class="pre">CausalData</span></code> with <code class="docutils literal notranslate"><span class="pre">treatment_names</span></code> and
+<code class="docutils literal notranslate"><span class="pre">control_treatment</span></code>. This class retains its original string-valued
+<code class="docutils literal notranslate"><span class="pre">outcome</span></code> and <code class="docutils literal notranslate"><span class="pre">user_id</span></code> accessors.</p>
 <p class="rubric" id="id1">Parameters</p>
 <p>df : pd.DataFrame
 The DataFrame containing the causal data.
@@ -101,13 +104,13 @@ validated to form a valid model.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="causalis.data_contracts.multicausaldata.MultiCausalData.MAX_TREATMENTS">
 <span class="sig-name descname"><span class="pre">MAX_TREATMENTS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.multicausaldata.MultiCausalData.MAX_TREATMENTS" title="Link to this definition">¶</a></dt>
-<dd><p>15</p>
+<dd><p>None</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="causalis.data_contracts.multicausaldata.MultiCausalData.FLOAT_TOL">
 <span class="sig-name descname"><span class="pre">FLOAT_TOL</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.multicausaldata.MultiCausalData.FLOAT_TOL" title="Link to this definition">¶</a></dt>
-<dd><p>1e-12</p>
+<dd><p>None</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -168,6 +171,18 @@ Additional keyword arguments passed to the constructor.</p>
 <p class="rubric" id="returns">Returns</p>
 <p>MultiCausalData
 An instance of MultiCausalData.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.multicausaldata.MultiCausalData.outcome_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">outcome_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.data_contracts.multicausaldata.MultiCausalData.outcome_name" title="Link to this definition">¶</a></dt>
+<dd><p>Outcome column name, using the same metadata API as CausalData.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="causalis.data_contracts.multicausaldata.MultiCausalData.user_id_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">user_id_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.multicausaldata.MultiCausalData.user_id_name" title="Link to this definition">¶</a></dt>
+<dd><p>Optional observation identifier column name.</p>
 </dd></dl>
 
 <dl class="py property">

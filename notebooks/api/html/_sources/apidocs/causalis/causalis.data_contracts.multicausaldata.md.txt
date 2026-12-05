@@ -51,7 +51,7 @@ Bases: {py:obj}`pydantic.BaseModel`
 :canonical: causalis.data_contracts.multicausaldata.MultiCausalData.MAX_TREATMENTS
 :type: typing.ClassVar[int]
 :value: >
-   15
+   None
 
 ```{autodoc2-docstring} causalis.data_contracts.multicausaldata.MultiCausalData.MAX_TREATMENTS
 ```
@@ -62,7 +62,7 @@ Bases: {py:obj}`pydantic.BaseModel`
 :canonical: causalis.data_contracts.multicausaldata.MultiCausalData.FLOAT_TOL
 :type: typing.ClassVar[float]
 :value: >
-   1e-12
+   None
 
 ```{autodoc2-docstring} causalis.data_contracts.multicausaldata.MultiCausalData.FLOAT_TOL
 ```
@@ -140,6 +140,24 @@ Bases: {py:obj}`pydantic.BaseModel`
 :classmethod:
 
 ```{autodoc2-docstring} causalis.data_contracts.multicausaldata.MultiCausalData.from_df
+```
+
+````
+
+````{py:property} outcome_name
+:canonical: causalis.data_contracts.multicausaldata.MultiCausalData.outcome_name
+:type: str
+
+```{autodoc2-docstring} causalis.data_contracts.multicausaldata.MultiCausalData.outcome_name
+```
+
+````
+
+````{py:property} user_id_name
+:canonical: causalis.data_contracts.multicausaldata.MultiCausalData.user_id_name
+:type: str | None
+
+```{autodoc2-docstring} causalis.data_contracts.multicausaldata.MultiCausalData.user_id_name
 ```
 
 ````

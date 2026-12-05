@@ -65,6 +65,7 @@ Examples
 from .love_plot import love_plot
 from .unconfoundedness_validation import (
     run_unconfoundedness_diagnostics,
+    validate_unconfoundedness_balance,
 )
 from .sensitivity import (
     sensitivity_analysis,
@@ -79,6 +80,7 @@ from .sensitivity import (
 __all__ = [
     "love_plot",
     "run_unconfoundedness_diagnostics",
+    "validate_unconfoundedness_balance",
     "sensitivity_analysis",
     "get_sensitivity_summary",
     "sensitivity_benchmark",

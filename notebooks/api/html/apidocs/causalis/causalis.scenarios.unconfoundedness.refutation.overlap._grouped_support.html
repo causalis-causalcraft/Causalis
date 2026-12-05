@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support &#8212; Causalis API Reference  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support">
+<span id="causalis-scenarios-unconfoundedness-refutation-overlap-grouped-support"></span><h1><a class="reference internal" href="#module-causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support" title="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support</span></code></a><a class="headerlink" href="#module-causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support" title="Link to this heading">¶</a></h1>
+<p>Counts of observations without a nearby opposite-arm score within each group.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample" title="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SortedSupportSample</span></code></a></p></td>
+<td><p>Score order and global caliper shared by all groupings of one estimate.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins" title="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_confounder_bins</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups" title="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">empty_problem_groups</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table" title="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_support_table</span></code></a></p></td>
+<td><p>Compare scores within each group using the supplied global logit caliper.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.</span></span><span class="sig-name descname"><span class="pre">validate_confounder_bins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.validate_confounder_bins" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.</span></span><span class="sig-name descname"><span class="pre">empty_problem_groups</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.empty_problem_groups" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.</span></span><span class="sig-name descname"><span class="pre">SortedSupportSample</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.NamedTuple</span></code></p>
+<p>Score order and global caliper shared by all groupings of one estimate.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.order">
+<span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.order" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.logits">
+<span class="sig-name descname"><span class="pre">logits</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.logits" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.treated">
+<span class="sig-name descname"><span class="pre">treated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.treated" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.caliper">
+<span class="sig-name descname"><span class="pre">caliper</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.caliper" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.score">
+<span class="sig-name descname"><span class="pre">score</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.score" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.by_group">
+<span class="sig-name descname"><span class="pre">by_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.by_group" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.problem_groups">
+<span class="sig-name descname"><span class="pre">problem_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.SortedSupportSample.problem_groups" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.</span></span><span class="sig-name descname"><span class="pre">grouped_support_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logits_sorted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">treated_sorted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">codes_sorted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caliper</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">score</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.grouped_support_table" title="Link to this definition">¶</a></dt>
+<dd><p>Compare scores within each group using the supplied global logit caliper.</p>
+<p>The three input arrays share ascending logit order. Integer group codes
+index into <code class="docutils literal notranslate"><span class="pre">labels</span></code>, whose order is preserved in the resulting table.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../reference.html">Causalis API Reference</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../index.html">API Modules</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../reference.html">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/apidocs/causalis/causalis.scenarios.unconfoundedness.refutation.overlap._grouped_support.md.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

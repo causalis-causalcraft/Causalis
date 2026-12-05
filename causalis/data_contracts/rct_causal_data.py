@@ -10,7 +10,7 @@ from pandas.api import types as pdtypes
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .causaldata import CausalData
-from .multicausaldata import MultiCausalData
+from .multicausaldata import MultiCausalData as MultiCausalData  # Compatibility import.
 
 
 class RctCausalData(BaseModel):
@@ -165,34 +165,13 @@ class RctCausalData(BaseModel):
 
     @staticmethod
     def _check_duplicate_values(df: pd.DataFrame, roles: dict[str, str]) -> None:
-        # Different samples prove inequality. Matching samples require a full
-        # fingerprint, and matching fingerprints still require exact equality.
-        positions = np.linspace(0, len(df) - 1, min(len(df), 64), dtype=np.intp)
-        samples: dict[tuple, list[str]] = {}
-        for name in roles:
-            signature = CausalData._column_value_signature(df[name].iloc[positions])
-            samples.setdefault(signature, []).append(name)
-        for candidates in samples.values():
-            if len(candidates) < 2:
-                continue
-            groups = CausalData._column_value_signatures(df, candidates)
-            for group in groups.values():
-                for i, first in enumerate(group):
-                    for second in group[i + 1:]:
-                        # Object comparisons preserve exact mixed int/float
-                        # equality, including integers above float64 precision.
-                        equal = all(
-                            np.array_equal(
-                                df[first].iloc[start:start + 65536].to_numpy(dtype=object),
-                                df[second].iloc[start:start + 65536].to_numpy(dtype=object),
-                            )
-                            for start in range(0, len(df), 65536)
-                        )
-                        if equal:
-                            raise ValueError(
-                                f"Columns '{first}' ({roles[first]}) and '{second}' ({roles[second]}) "
-                                "have identical values, which is not allowed for causal inference."
-                            )
+        duplicate = CausalData._duplicate_column_pair(df, list(roles))
+        if duplicate is not None:
+            first, second = duplicate
+            raise ValueError(
+                f"Columns '{first}' ({roles[first]}) and '{second}' ({roles[second]}) "
+                "have identical values, which is not allowed for causal inference."
+            )
 
     @property
     def outcomes(self) -> pd.DataFrame:
@@ -275,23 +254,21 @@ class RctCausalData(BaseModel):
             raise ValueError(f"Column(s) {missing} do not exist in the DataFrame.")
         return self._copy_columns(selected)
 
-    def for_outcome(self, outcome: str) -> CausalData | MultiCausalData:
-        """Create CausalData (binary) or MultiCausalData (multiple arms).
+    def for_outcome(self, outcome: str) -> CausalData:
+        """Create a single-outcome CausalData with the same treatment encoding.
 
         The destination contract validates the copied subset, including its
-        own constraints (such as MultiCausalData's treatment-count limit).
+        own limit on the number of one-hot treatment columns.
         """
         if outcome not in self.outcome_names:
             raise ValueError(f"Column '{outcome}' is not a declared outcome.")
-        if len(self.treatment_names) > 1:
-            return MultiCausalData.from_df(
-                self.df, treatment_names=self.treatment_names, outcome=outcome,
-                confounders=self.confounders_names, user_id=self.user_id_name,
-                control_treatment=self.control_treatment,
-            )
+        if len(self.treatment_names) == 1:
+            treatment = {"treatment": self.treatment_name}
+        else:
+            treatment = {"treatment_names": self.treatment_names, "control_treatment": self.control_treatment}
         return CausalData.from_df(
-            self.df, treatment=self.treatment_name, outcome=outcome,
-            confounders=self.confounders_names, user_id=self.user_id_name,
+            self.df, outcome=outcome, confounders=self.confounders_names, user_id=self.user_id_name,
+            **treatment,
         )
 
     def __repr__(self) -> str:

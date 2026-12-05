@@ -14,6 +14,7 @@ import pandas as pd
 from scipy import stats
 
 from causalis.dgp.causaldata import CausalData
+from ._data import require_binary_treatment
 
 
 Alternative = Literal["two-sided", "greater", "less"]
@@ -154,6 +155,7 @@ def welch_permutation_t_test(
     if alternative not in {"two-sided", "greater", "less"}:
         raise ValueError("alternative must be one of: 'two-sided', 'greater', 'less'")
 
+    require_binary_treatment(data)
     treatment = data.treatment
     outcome = data.outcome
 

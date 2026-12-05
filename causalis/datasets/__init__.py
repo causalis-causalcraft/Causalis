@@ -1,8 +1,8 @@
 """Load empirical datasets from a local file or a verified download cache.
 
 ``fetch_*`` functions return the source tables. ``load_*`` functions return
-analysis-ready ``CausalData`` or ``MultiCausalData`` objects with explicit
-treatment and outcome roles.
+analysis-ready ``CausalData`` with a binary or one-hot treatment and an
+explicit outcome.
 Downloads occur only on request. Pass ``download_if_missing=False`` to use
 the cache offline or pass ``path`` to read a local source file directly.
 The default cache is ``causalis/datasets`` under ``XDG_CACHE_HOME`` or

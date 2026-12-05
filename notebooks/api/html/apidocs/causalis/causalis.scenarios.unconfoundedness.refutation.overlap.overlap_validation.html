@@ -62,8 +62,17 @@
 <h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
 <dl class="py function">
 <dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.run_overlap_diagnostics">
-<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.</span></span><span class="sig-name descname"><span class="pre">run_overlap_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.dgp.causaldata.CausalData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="causalis.data_contracts.causal_estimate.html#causalis.data_contracts.causal_estimate.CausalEstimate" title="causalis.data_contracts.causal_estimate.CausalEstimate"><span class="pre">causalis.data_contracts.causal_estimate.CausalEstimate</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hajek</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_summary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auc_flip_margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.run_overlap_diagnostics" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.</span></span><span class="sig-name descname"><span class="pre">run_overlap_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.data_contracts.CausalData</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">causalis.data_contracts.MultiCausalData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">causalis.data_contracts.CausalEstimate</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.multicausal_estimate.html#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate" title="causalis.data_contracts.multicausal_estimate.MultiCausalEstimate"><span class="pre">causalis.data_contracts.multicausal_estimate.MultiCausalEstimate</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">support_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confounder_bins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hajek</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_summary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auc_flip_margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.run_overlap_diagnostics" title="Link to this definition">¶</a></dt>
 <dd><p>Run overlap and calibration diagnostics for an estimated propensity model.</p>
+<p>One-hot estimates return one overlap comparison per active arm against the
+fitted control. For each comparison, <code class="docutils literal notranslate"><span class="pre">support_rate</span></code> measures how often
+an observation has an opposite-arm neighbour on the logit scale of the
+conditional propensity :math:<code class="docutils literal notranslate"><span class="pre">p_k/(p_0+p_k)</span></code>. ATE uses the smaller of the
+two arm-specific rates. ATTE uses the active arm’s rate. A yellow or red
+support flag makes the comparison and the overall overlap check fail.
+The calibration metrics under <code class="docutils literal notranslate"><span class="pre">calibration[&quot;by_arm&quot;]</span></code> compare each raw
+arm probability with its one-hot indicator across the full sample, using
+the requested <code class="docutils literal notranslate"><span class="pre">n_bins</span></code>.</p>
 <p>The core overlap object is the propensity score</p>
 <p>.. math::</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>m(X) = \mathbb{P}(D=1 \mid X).
@@ -91,20 +100,46 @@ leverage points. The report combines:</p>
 observed sample. It does not prove the theoretical positivity assumption
 and does not test for unobserved confounding.</p>
 <p>Summaries weight observations, including with unequal cluster sizes.
+For a constant predicted probability, the observed frequency and ECE
+remain available. The recalibration slope is undefined and the joint
+intercept is identifiable only when the predicted logit is zero.
 <code class="docutils literal notranslate"><span class="pre">ate_ess</span></code> retains ATE inverse-propensity ESS; <code class="docutils literal notranslate"><span class="pre">att_ess</span></code> uses constant
 treated weights and control odds <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">/</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">m)</span></code>. ESS summary rows and
-flags use the requested score. Both payloads describe Kish row-weight
+flags use <code class="docutils literal notranslate"><span class="pre">score_ess</span></code>, computed with the fitted probabilities and the
+saved target weights used in the outcome residual correction. The
+<code class="docutils literal notranslate"><span class="pre">ate_ess</span></code> and <code class="docutils literal notranslate"><span class="pre">att_ess</span></code> fields describe raw propensity overlap.
+These payloads describe Kish row-weight
 concentration, not the number of independent
 observations. For clustered estimates, <code class="docutils literal notranslate"><span class="pre">cluster_weight_concentration</span></code>
 additionally summarizes weight mass across clusters; it is not a
 correlation-adjusted variance effective sample size. Pure-arm clusters are
 reported descriptively and do not by themselves violate positivity.</p>
 <p class="rubric" id="id1">Parameters</p>
-<p>data : CausalData
+<p>data : CausalData or MultiCausalData
 Dataset used to fit the estimator.
-estimate : CausalEstimate
+estimate : CausalEstimate or MultiCausalEstimate
 Effect estimate with <code class="docutils literal notranslate"><span class="pre">diagnostic_data</span></code> containing propensity-related
 arrays such as <code class="docutils literal notranslate"><span class="pre">m_hat</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code>.
+support_group : str or pandas.Series, optional
+Binary treatments only. Supply a column of <code class="docutils literal notranslate"><span class="pre">data.df</span></code> or a Series in
+the original fitted row order with the same index. For <code class="docutils literal notranslate"><span class="pre">unsupported_n</span></code>,
+look for opposite-arm neighbours within each group using the global
+logit caliper. Missing labels form one group. By default, search the
+full estimation sample. <code class="docutils literal notranslate"><span class="pre">support_rate</span></code> always uses this full sample.
+check_confounders : bool, default False
+Check each fitted confounder separately and return <code class="docutils literal notranslate"><span class="pre">problem_groups</span></code>
+with rows where <code class="docutils literal notranslate"><span class="pre">unsupported_n</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>. The table includes the
+confounder, observed level or interval, arm sizes and unsupported
+counts. One-hot estimates also identify the <code class="docutils literal notranslate"><span class="pre">comparison</span></code> and use
+its caliper for every group. A row can appear under several confounders.
+confounder_bins : int, default 5
+Number of quantile intervals for confounders with more than ten
+observed values. Must be at least two. Cutoffs use empirical quantiles
+of the retained sample for each comparison. Ties stay together and can
+reduce the number of intervals. If every interior cutoff equals the
+maximum, the maximum forms its own group. Each interval includes its
+observed minimum and maximum. Confounders with up to ten values use
+their exact levels.
 thresholds : dict, optional
 Optional threshold overrides keyed by metric name.
 n_bins : int, default 10
@@ -119,7 +154,12 @@ Margin around 0.5 used when flagging reversed treated/control ranking.</p>
 <p class="rubric" id="id2">Returns</p>
 <p>Dict[str, Any]
 Diagnostic report containing edge-mass, calibration, weight-stability,
-and optional summary tables.</p>
+and optional summary tables. For one-hot estimates, find <code class="docutils literal notranslate"><span class="pre">support_rate</span></code>
+and <code class="docutils literal notranslate"><span class="pre">unsupported_n</span></code> in <code class="docutils literal notranslate"><span class="pre">report[&quot;overlap&quot;][&quot;by_comparison&quot;]</span></code> or in
+the long-form <code class="docutils literal notranslate"><span class="pre">summary</span></code>. The count includes treated rows without
+a control neighbour for ATTE and unsupported rows from both arms for
+ATE. With <code class="docutils literal notranslate"><span class="pre">support_group</span></code>, <code class="docutils literal notranslate"><span class="pre">support_by_group</span></code> gives the arm sizes
+and unsupported counts for each observed group.</p>
 <p class="rubric" id="id3">Raises</p>
 <p>ValueError
 If required diagnostic arrays are missing or have incompatible shapes.</p>
@@ -156,7 +196,8 @@ irm = IRM(
 estimate = irm.fit().estimate(score=”ATE”)
 report = run_overlap_diagnostics(data, estimate)
 report[“summary”]  # doctest: +SKIP
-report[“edge_mass”]  # doctest: +SKIP</p>
+report[“edge_mass”]  # doctest: +SKIP
+run_overlap_diagnostics(data, estimate, check_confounders=True)[“problem_groups”]  # doctest: +SKIP</p>
 </div></blockquote>
 </div></blockquote>
 </div></blockquote>

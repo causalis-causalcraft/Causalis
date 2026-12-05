@@ -208,7 +208,7 @@ def _validated_irm(irm: IRM) -> tuple[pd.DataFrame, pd.Index, tuple, dict]:
     data = irm.data
     roles = (
         data.outcome.name,
-        data.treatment.name,
+        irm._treatment_name(),
         tuple(data.confounders),
         data.user_id_name,
     )

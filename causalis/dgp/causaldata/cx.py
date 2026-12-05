@@ -7,7 +7,8 @@ from typing import Union
 import numpy as np
 import pandas as pd
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
+from causalis.data_contracts.multicausaldata import MultiCausalData as MultiCausalData
 from .sampling import _sigmoid
 
 from ._structural import _split_seeds
@@ -230,7 +231,7 @@ def generate_multi_dml_cx_26(
     return_causal_data: bool = True,
     *,
     independent_streams: bool = True,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     r"""
     The notebook simulates overlapping ``contact`` and ``repeat`` actions. This
     packaged DGP resolves them into a mutually exclusive one-hot treatment:
@@ -242,7 +243,7 @@ def generate_multi_dml_cx_26(
 
     With independent random streams, the assignment law matches the notebook's
     independent Bernoulli contact and repeat mechanisms after overlap resolution.
-    The shared multi-treatment generator integrates with ``MultiCausalData``
+    The shared multi-treatment generator integrates with ``CausalData``
     and the scenario tooling.
 
     By default, covariates and assignment/outcome innovations come from

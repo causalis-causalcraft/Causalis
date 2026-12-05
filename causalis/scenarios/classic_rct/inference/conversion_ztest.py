@@ -12,6 +12,7 @@ import pandas as pd
 from scipy import stats
 
 from causalis.dgp.causaldata import CausalData
+from ._data import require_binary_treatment
 
 
 def conversion_ztest(
@@ -84,6 +85,7 @@ def conversion_ztest(
     if not 0 < alpha < 1:
         raise ValueError("alpha must be between 0 and 1 (exclusive)")
 
+    require_binary_treatment(data)
     treatment_var = data.treatment
     outcome_var = data.outcome
 

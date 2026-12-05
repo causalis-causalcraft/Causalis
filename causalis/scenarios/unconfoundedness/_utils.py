@@ -85,6 +85,8 @@ def _predict_prob_or_value(model, X: np.ndarray, is_propensity: bool = False) ->
 
     res = np.asarray(res, dtype=float).ravel()
     if is_propensity:
+        if not np.all(np.isfinite(res)):
+            raise ValueError("Propensity predictions must be finite.")
         if np.any((res < -1e-12) | (res > 1.0 + 1e-12)):
             warnings.warn(
                 "Propensity model produced values outside [0, 1]. "
@@ -95,9 +97,23 @@ def _predict_prob_or_value(model, X: np.ndarray, is_propensity: bool = False) ->
     return res
 
 
+def _predict_outcome_mean(model, X: np.ndarray, *, y_is_binary: bool) -> np.ndarray:
+    """Return E[Y|X] for regressors and probabilistic classifiers on numeric outcomes."""
+    if not _safe_is_classifier(model) or y_is_binary:
+        return _predict_prob_or_value(model, X)
+    if not hasattr(model, "predict_proba"):
+        raise ValueError("An outcome classifier must support predict_proba() for conditional means.")
+    probabilities = np.asarray(model.predict_proba(X), dtype=float)
+    classes = np.asarray(model.classes_, dtype=float)
+    if classes.ndim != 1 or probabilities.shape != (len(X), classes.size):
+        raise ValueError("Outcome probabilities must contain one column per numeric outcome class.")
+    return probabilities @ classes
+
+
 def _validate_overlap_config(policy: str, threshold: float) -> tuple[str, float]:
     """Validate and normalize the overlap policy configuration."""
-    policy_norm = str(policy).lower()
+    # Keep canonical constructor parameters unchanged for sklearn.clone.
+    policy_norm = policy if policy in ("clip", "drop") else str(policy).lower()
     if policy_norm not in {"clip", "drop"}:
         raise ValueError("overlap_policy must be either 'clip' or 'drop'.")
 
@@ -130,7 +146,13 @@ def _apply_overlap_policy(
 
     if policy_norm == "clip":
         mask = np.ones(p_arr.shape[0], dtype=bool)
-        return np.clip(p_arr, threshold_f, 1.0 - threshold_f), mask
+        clipped = np.clip(p_arr, threshold_f, 1.0 - threshold_f)
+        if np.any((clipped <= 0.0) | (clipped >= 1.0)):
+            raise ValueError(
+                "Effective propensities must lie strictly between zero and one. "
+                "Use a positive overlap_threshold for boundary predictions."
+            )
+        return clipped, mask
 
     mask = _overlap_retained_mask(p_arr, threshold_f)
     return p_arr[mask], mask

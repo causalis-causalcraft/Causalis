@@ -1,0 +1,35 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.classic_rct.inference._data`
+
+```{py:module} causalis.scenarios.classic_rct.inference._data
+```
+
+```{autodoc2-docstring} causalis.scenarios.classic_rct.inference._data
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`require_binary_treatment <causalis.scenarios.classic_rct.inference._data.require_binary_treatment>`
+  - ```{autodoc2-docstring} causalis.scenarios.classic_rct.inference._data.require_binary_treatment
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} require_binary_treatment(data: causalis.data_contracts.CausalData) -> None
+:canonical: causalis.scenarios.classic_rct.inference._data.require_binary_treatment
+
+```{autodoc2-docstring} causalis.scenarios.classic_rct.inference._data.require_binary_treatment
+```
+````

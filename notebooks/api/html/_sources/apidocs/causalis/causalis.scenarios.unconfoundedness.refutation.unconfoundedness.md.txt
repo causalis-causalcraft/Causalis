@@ -37,7 +37,7 @@ causalis.scenarios.unconfoundedness.refutation.unconfoundedness.love_plot
 ````{py:data} __all__
 :canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.__all__
 :value: >
-   ['love_plot', 'run_unconfoundedness_diagnostics', 'sensitivity_analysis', 'get_sensitivity_summary',...
+   ['love_plot', 'run_unconfoundedness_diagnostics', 'validate_unconfoundedness_balance', 'sensitivity_...
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.__all__
 ```

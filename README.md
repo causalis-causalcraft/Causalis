@@ -49,16 +49,36 @@ result.summary()
 ```python
 from causalis.scenarios.unconfoundedness.dgp import generate_obs_hte_26
 from causalis.scenarios.unconfoundedness import IRM
-from causalis.data_contracts import CausalData
 
 causaldata = generate_obs_hte_26(return_causal_data=True, include_oracle=False)
-
-from causalis.scenarios.unconfoundedness import IRM
 
 model = IRM().fit(causaldata)
 result = model.estimate(score='ATTE')
 result.summary()
 ```
+
+For several treatment arms, pass one indicator per arm to `CausalData`, including
+the control. IRM estimates a contrast against that control for each active arm.
+
+```python
+from causalis.data_contracts import CausalData
+from causalis.scenarios.unconfoundedness import IRM
+
+data = CausalData.from_df(
+    df,
+    outcome="revenue",
+    treatment_names=["variant_a", "control", "variant_b"],
+    control_treatment="control",
+    confounders=["age", "prior_spend"],
+)
+result = IRM().fit(data).estimate(score="ATE")
+result.summary()
+```
+
+`data.treatments` returns the indicator columns in `data.treatment_names` order,
+with control first. Use `data.outcome_name`, `data.confounders_names`, and
+`data.user_id_name` for column names. Existing code can still import
+`MultiCausalData` from `causalis.data_contracts` and pass it directly to `IRM`.
 
 ### CUPED with RCT data
 

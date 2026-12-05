@@ -37,8 +37,8 @@
 <span id="causalis-datasets"></span><h1><a class="reference internal" href="#module-causalis.datasets" title="causalis.datasets"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.datasets</span></code></a><a class="headerlink" href="#module-causalis.datasets" title="Link to this heading">¶</a></h1>
 <p>Load empirical datasets from a local file or a verified download cache.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fetch_*</span></code> functions return the source tables. <code class="docutils literal notranslate"><span class="pre">load_*</span></code> functions return
-analysis-ready <code class="docutils literal notranslate"><span class="pre">CausalData</span></code> or <code class="docutils literal notranslate"><span class="pre">MultiCausalData</span></code> objects with explicit
-treatment and outcome roles.
+analysis-ready <code class="docutils literal notranslate"><span class="pre">CausalData</span></code> with a binary or one-hot treatment and an
+explicit outcome.
 Downloads occur only on request. Pass <code class="docutils literal notranslate"><span class="pre">download_if_missing=False</span></code> to use
 the cache offline or pass <code class="docutils literal notranslate"><span class="pre">path</span></code> to read a local source file directly.
 The default cache is <code class="docutils literal notranslate"><span class="pre">causalis/datasets</span></code> under <code class="docutils literal notranslate"><span class="pre">XDG_CACHE_HOME</span></code> or

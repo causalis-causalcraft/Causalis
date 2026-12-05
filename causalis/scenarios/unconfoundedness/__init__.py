@@ -5,9 +5,9 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-from .model import IRM
+from .model import IRM, MultiTreatmentIRM
 
-__all__ = ["gate", "refutation", "dgp", "IRM"]
+__all__ = ["gate", "refutation", "dgp", "IRM", "MultiTreatmentIRM"]
 
 
 def __getattr__(name: str) -> Any:

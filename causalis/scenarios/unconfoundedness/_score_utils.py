@@ -84,6 +84,21 @@ def _normalize_ipw_terms(
     return h1, h0
 
 
+def _ipw_residual_signal(
+    residual: np.ndarray, h: np.ndarray, *, normalize_ipw: bool,
+) -> np.ndarray:
+    """Linearize the residual mean, including the empirical Hájek denominator.
+
+    With normalized h = r / mean(r), the influence of mean(r * residual) /
+    mean(r) is h * (residual - mean(h * residual)). Add the estimated mean
+    back so the signal retains the point estimate. Columns represent arms.
+    """
+    signal = h * residual
+    if normalize_ipw:
+        signal -= (h - 1.0) * np.mean(signal, axis=0)
+    return signal
+
+
 def _resolve_ate_weights(
     n: int,
     w_raw: Optional[np.ndarray],
@@ -118,6 +133,7 @@ def _resolve_irm_weights(
     d: np.ndarray,
     score: Optional[str] = None,
     weights: Optional[np.ndarray | dict[str, Any]] = None,
+    sample_mask: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Compute score and representer weights for binary-treatment IRM."""
     score_u = _normalize_ate_atte_score(score)
@@ -133,7 +149,9 @@ def _resolve_irm_weights(
             vec = vec.reshape(-1)
         else:
             raise ValueError(f"{name} must be 1D with shape (n,), got shape {vec.shape}.")
-        if vec.shape[0] != n:
+        if sample_mask is not None and vec.size == sample_mask.size:
+            vec = vec[sample_mask]
+        if vec.size != n:
             raise ValueError(f"{name} must have shape (n,) with n={n}, got shape {vec.shape}.")
         if not np.all(np.isfinite(vec)):
             raise ValueError(f"{name} must contain only finite values.")
@@ -155,15 +173,16 @@ def _resolve_irm_weights(
         if isinstance(weights, dict) and "weights_bar" in weights:
             w_bar_arr = np.asarray(weights["weights_bar"], dtype=float)
             if w_bar_arr.ndim == 2:
-                if w_bar_arr.shape[0] == n and w_bar_arr.shape[1] >= 1:
+                row_counts = (n, sample_mask.size) if sample_mask is not None else (n,)
+                if w_bar_arr.shape[0] in row_counts and w_bar_arr.shape[1] >= 1:
                     if w_bar_arr.shape[1] > 1:
                         warnings.warn(
                             "weights['weights_bar'] has multiple columns; using the first column.",
                             RuntimeWarning,
                         )
-                    w_bar = w_bar_arr[:, 0]
-                elif w_bar_arr.shape == (1, n):
-                    w_bar = w_bar_arr.reshape(-1)
+                    w_bar = _to_1d(w_bar_arr[:, 0], name="weights['weights_bar']")
+                elif w_bar_arr.shape[0] == 1:
+                    w_bar = _to_1d(w_bar_arr, name="weights['weights_bar']")
                 else:
                     raise ValueError(
                         "weights['weights_bar'] must be shape (n,), (n,1), (1,n), or (n,r) for r>=1."
@@ -181,7 +200,7 @@ def _resolve_irm_weights(
         raise ValueError("score must be 'ATE' or 'ATTE'")
 
     mean_w = float(np.mean(w))
-    if not np.isfinite(mean_w) or mean_w <= 1e-12:
+    if not np.isfinite(mean_w) or mean_w <= 0.0:
         raise ValueError("weights must have a strictly positive finite mean.")
     w = w / mean_w
     w_bar = w_bar / mean_w

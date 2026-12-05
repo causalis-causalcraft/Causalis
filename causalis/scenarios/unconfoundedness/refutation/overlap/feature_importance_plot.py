@@ -9,6 +9,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from causalis.data_contracts.causal_estimate import CausalEstimate
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._arm_plots import arm_grid
+from .._one_hot import fitted_arm_names
 
 
 def _resolve_feature_importance(estimate: CausalEstimate) -> dict[str, Any]:
@@ -120,7 +123,7 @@ def _plot_one_panel(
 
 
 def plot_feature_importance(
-    estimate: CausalEstimate,
+    estimate: CausalEstimate | MultiCausalEstimate,
     *,
     top_k: int = 20,
     figsize: Optional[Tuple[float, float]] = None,
@@ -133,11 +136,17 @@ def plot_feature_importance(
     r"""
     Plot native feature importances collected from IRM nuisance learners.
 
+    The figure has one propensity panel and one outcome panel per treatment
+    arm, including control. For one-hot treatment, the propensity panel
+    summarizes the multiclass learner.
+
     Parameters
     ----------
-    estimate : CausalEstimate
+    estimate : CausalEstimate or MultiCausalEstimate
         Effect estimate with ``diagnostic_data.feature_importance`` collected by
-        fitting IRM with ``store_diagnostics=True``.
+        fitting IRM with ``store_diagnostics=True`` and included by calling
+        ``estimate(diagnostic_data=True)``. At least one learner must provide
+        native feature importances.
     top_k : int, default 20
         Number of top features to show per nuisance learner.
     figsize : tuple, optional
@@ -175,6 +184,10 @@ def plot_feature_importance(
         ("g0", "Outcome g0(X)"),
         ("g1", "Outcome g1(X)"),
     ]
+    if isinstance(estimate, MultiCausalEstimate):
+        panels = [("m", "Multiclass propensity")] + [
+            (f"g{k}", f"Outcome · {name}") for k, name in enumerate(fitted_arm_names(estimate))
+        ]
 
     rc = {
         "font.size": 10.5 * font_scale,
@@ -185,13 +198,9 @@ def plot_feature_importance(
     }
 
     with mpl.rc_context(rc):
-        fig, axes = plt.subplots(
-            1,
-            3,
-            figsize=figsize or _default_figsize(int(top_k)),
-            dpi=dpi,
-            sharex=False,
-        )
+        display_k = min(top_k, len(feature_names)) if isinstance(estimate, MultiCausalEstimate) else top_k
+        height = _default_figsize(display_k)[1]
+        fig, axes = arm_grid(len(panels), figsize=figsize, dpi=dpi, panel_width=5.0, panel_height=height)
         for ax, (key, title) in zip(np.asarray(axes).ravel(), panels):
             payload = nuisances.get(key) if isinstance(nuisances, dict) else None
             _plot_one_panel(

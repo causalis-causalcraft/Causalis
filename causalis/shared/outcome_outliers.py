@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from causalis.data_contracts import CausalData, MultiCausalData
+from ._outcome_groups import resolve_outcome_groups
 
 
 def outcome_outliers(
@@ -27,8 +28,8 @@ def outcome_outliers(
     data : CausalData or MultiCausalData
         Causal dataset containing the dataframe and metadata.
     treatment : str, optional
-        Treatment column name. For MultiCausalData, if not provided, one-hot
-        treatment columns are converted to assigned treatment labels.
+        Treatment column name. With one-hot treatment, the default groups are
+        the named treatment arms.
     outcome : str, optional
         Outcome column name. Defaults to `data.outcome`.
     method : {"iqr", "zscore"}, default "iqr"
@@ -56,44 +57,7 @@ def outcome_outliers(
     """
     if not isinstance(data, (CausalData, MultiCausalData)):
         raise ValueError("data must be a CausalData or MultiCausalData object.")
-    raw_df = data.df
-    df = raw_df
-
-    y_attr = getattr(data, "outcome", None)
-    y_col_default = y_attr.name if isinstance(y_attr, pd.Series) else y_attr
-
-    y_col = outcome or y_col_default
-    t_col: Optional[str]
-
-    if isinstance(data, MultiCausalData) and treatment is None:
-        t_cols = list(data.treatment_names)
-        if y_col not in df.columns or not all(col in df.columns for col in t_cols):
-            raise ValueError("Specified treatment/outcome columns not found in DataFrame.")
-
-        assigned_idx = df[t_cols].to_numpy(dtype=int, copy=False).argmax(axis=1)
-        assigned_treatment = pd.Categorical.from_codes(
-            assigned_idx,
-            categories=t_cols,
-            ordered=True,
-        )
-
-        t_col = "treatment"
-        while t_col in df.columns or t_col == y_col:
-            t_col = "_" + t_col
-
-        df = pd.DataFrame({t_col: assigned_treatment, y_col: df[y_col]})
-    else:
-        if isinstance(data, MultiCausalData):
-            t_col_default = None
-        else:
-            t_attr = getattr(data, "treatment", None)
-            t_col_default = t_attr.name if isinstance(t_attr, pd.Series) else t_attr
-        t_col = treatment or t_col_default
-
-    if not t_col or not y_col:
-        raise ValueError("treatment and outcome column names must be provided.")
-    if t_col not in df.columns or y_col not in df.columns:
-        raise ValueError("Specified treatment/outcome columns not found in DataFrame.")
+    df, t_col, y_col, _ = resolve_outcome_groups(data, treatment, outcome)
     if not pd.api.types.is_numeric_dtype(df[y_col]):
         raise ValueError("Outcome must be numeric for outlier detection.")
 
@@ -106,7 +70,11 @@ def outcome_outliers(
     if tail not in {"both", "lower", "upper"}:
         raise ValueError("tail must be 'both', 'lower', or 'upper'.")
 
-    df_valid = df[[t_col, y_col]].dropna()
+    df_valid = df[[t_col, y_col]]
+    if return_rows:
+        # Track positions through grouping, even when input index labels repeat.
+        df_valid.index = pd.RangeIndex(len(df_valid))
+    df_valid = df_valid.dropna()
     if df_valid.empty:
         raise ValueError("No valid rows with both treatment and outcome present.")
     if not np.isfinite(df_valid[y_col].to_numpy(dtype=float)).all():
@@ -160,8 +128,7 @@ def outcome_outliers(
         )
 
         if return_rows and outlier_count:
-            flagged_index = g.index[mask]
-            flagged_rows.append(raw_df.loc[flagged_index])
+            flagged_rows.append(data.df.iloc[g.index[mask]])
 
     summary = pd.DataFrame(rows)
 
@@ -169,7 +136,7 @@ def outcome_outliers(
         if flagged_rows:
             outliers_df = pd.concat(flagged_rows, axis=0)
         else:
-            outliers_df = raw_df.head(0).copy()
+            outliers_df = data.df.head(0).copy()
         return summary, outliers_df
 
     return summary

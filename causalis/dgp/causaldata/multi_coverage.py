@@ -5,7 +5,7 @@ customer population used by the binary-treatment coverage designs. Assignment
 depends on measured customer attributes through a multinomial logistic model.
 The outcome uses a separate innovation, so treatment is unconfounded given
 the observed covariates. Very small draws may lack support for an arm or
-feature and fail ``MultiCausalData`` validation.
+feature and fail ``CausalData`` validation.
 """
 
 from __future__ import annotations
@@ -15,7 +15,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts.causaldata import CausalData
+from causalis.data_contracts.multicausaldata import MultiCausalData as MultiCausalData
 from ._coverage_population import _FEATURES, _simulate_customers
 from .multi_base import MultiCausalDatasetGenerator
 
@@ -36,7 +37,7 @@ class MultiIRMCoverageSample:
     the observed outcome scale and fixed across seeds and sample sizes.
     """
 
-    data: MultiCausalData
+    data: CausalData
     oracle: pd.DataFrame
     ate: pd.Series
     atte: pd.Series
@@ -81,7 +82,7 @@ def _generate_sample(
         sigma_y=sigma_y,
         gamma_shape=gamma_shape,
     )
-    data = MultiCausalData(
+    data = CausalData(
         df=frame,
         outcome="y",
         treatment_names=list(arms),
@@ -90,7 +91,7 @@ def _generate_sample(
     )
     return MultiIRMCoverageSample(
         data=data,
-        oracle=frame.loc[data.df.index, oracle_columns].copy(),
+        oracle=frame[oracle_columns],
         ate=pd.Series(ate, index=active, name="ATE"),
         atte=pd.Series(atte, index=active, name="ATTE"),
     )

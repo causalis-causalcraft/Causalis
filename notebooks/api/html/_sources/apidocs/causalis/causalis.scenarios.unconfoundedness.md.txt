@@ -61,7 +61,7 @@ causalis.scenarios.unconfoundedness.model
 ````{py:data} __all__
 :canonical: causalis.scenarios.unconfoundedness.__all__
 :value: >
-   ['gate', 'refutation', 'dgp', 'IRM']
+   ['gate', 'refutation', 'dgp', 'IRM', 'MultiTreatmentIRM']
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.__all__
 ```

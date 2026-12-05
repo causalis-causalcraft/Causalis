@@ -163,6 +163,12 @@ def test_pennsylvania_rejects_unrecognized_variant(pennsylvania_file):
         load_pennsylvania_bonus(path=path, variant="unrecognized", download_if_missing=False)
 
 
+def test_hillstrom_imports_remain_compatible():
+    assert _hillstrom.MultiCausalData is MultiCausalData
+    assert _hillstrom.fetch_hillstrom is fetch_hillstrom
+    assert _hillstrom.load_hillstrom is load_hillstrom
+
+
 def test_hillstrom_local_file_preserves_raw_data_and_prepares_three_arms(hillstrom_file):
     path, expected = hillstrom_file
     original_file = path.read_bytes()
@@ -171,11 +177,12 @@ def test_hillstrom_local_file_preserves_raw_data_and_prepares_three_arms(hillstr
     data = load_hillstrom(path=path, download_if_missing=False)
 
     pd.testing.assert_frame_equal(raw, expected)
-    assert isinstance(data, MultiCausalData)
-    assert data.outcome == "visit"
+    assert isinstance(data, CausalData)
+    assert data.outcome_name == "visit"
+    pd.testing.assert_series_equal(data.outcome, expected["visit"])
     assert data.control_treatment == "no_email"
     assert data.treatment_names == ["no_email", "mens_email", "womens_email"]
-    assert data.confounders == [
+    assert data.confounders_names == [
         "recency", "history", "mens", "womens", "newbie", "zip_code_rural", "zip_code_suburban",
         "zip_code_urban", "channel_phone", "channel_web", "channel_multichannel",
     ]
@@ -191,7 +198,8 @@ def test_hillstrom_local_file_preserves_raw_data_and_prepares_three_arms(hillstr
         "channel_multichannel": expected["channel"].eq("Multichannel"),
     }
     encoded = expected.assign(**indicators).astype(dict.fromkeys(indicators, "int8"))
-    pd.testing.assert_frame_equal(data.df, encoded[["visit", *data.confounders, *data.treatment_names]])
+    pd.testing.assert_frame_equal(data.treatments, encoded[data.treatment_names])
+    pd.testing.assert_frame_equal(data.df, encoded[["visit", *data.treatment_names, *data.confounders_names]])
     assert path.read_bytes() == original_file
 
 

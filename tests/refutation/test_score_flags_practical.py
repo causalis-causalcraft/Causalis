@@ -52,4 +52,4 @@ def test_summary_flags_align_with_report_flags():
     assert not row_shift.empty
     assert row_tail["flag"].iloc[0] == out["flags"]["psi_tail_ratio"]
     assert row_kurt["flag"].iloc[0] == out["flags"]["psi_kurtosis"]
-    assert row_shift["flag"].iloc[0] == "NA"
+    assert row_shift["flag"].iloc[0] == out["flags"]["max_shift"]

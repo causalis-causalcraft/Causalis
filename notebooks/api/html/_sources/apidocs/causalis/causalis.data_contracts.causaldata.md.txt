@@ -47,6 +47,28 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
+````{py:attribute} MAX_TREATMENTS
+:canonical: causalis.data_contracts.causaldata.CausalData.MAX_TREATMENTS
+:type: typing.ClassVar[int]
+:value: >
+   15
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.MAX_TREATMENTS
+```
+
+````
+
+````{py:attribute} FLOAT_TOL
+:canonical: causalis.data_contracts.causaldata.CausalData.FLOAT_TOL
+:type: typing.ClassVar[float]
+:value: >
+   1e-12
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.FLOAT_TOL
+```
+
+````
+
 ````{py:attribute} df
 :canonical: causalis.data_contracts.causaldata.CausalData.df
 :type: pandas.DataFrame
@@ -58,13 +80,24 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
-````{py:attribute} treatment_name
-:canonical: causalis.data_contracts.causaldata.CausalData.treatment_name
-:type: str
+````{py:attribute} treatment_names
+:canonical: causalis.data_contracts.causaldata.CausalData.treatment_names
+:type: list[str]
 :value: >
-   'Field(...)'
+   None
 
-```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.treatment_name
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.treatment_names
+```
+
+````
+
+````{py:attribute} control_treatment
+:canonical: causalis.data_contracts.causaldata.CausalData.control_treatment
+:type: str | None
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.control_treatment
 ```
 
 ````
@@ -113,11 +146,19 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
-````{py:method} from_df(df: pandas.DataFrame, treatment: str, outcome: str, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None, user_id: typing.Optional[str] = None, *, cluster: typing.Optional[str] = None, **kwargs: typing.Any) -> causalis.data_contracts.causaldata.CausalData
+````{py:method} from_df(df: pandas.DataFrame, treatment: str | None = None, outcome: str | None = None, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None, user_id: typing.Optional[str] = None, *, treatment_names: list[str] | None = None, control_treatment: str | None = None, cluster: typing.Optional[str] = None, **kwargs: typing.Any) -> causalis.data_contracts.causaldata.CausalData
 :canonical: causalis.data_contracts.causaldata.CausalData.from_df
 :classmethod:
 
 ```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.from_df
+```
+
+````
+
+````{py:method} __setstate__(state: dict[str, typing.Any]) -> None
+:canonical: causalis.data_contracts.causaldata.CausalData.__setstate__
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.__setstate__
 ```
 
 ````
@@ -131,9 +172,27 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
+````{py:property} treatment_name
+:canonical: causalis.data_contracts.causaldata.CausalData.treatment_name
+:type: str
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.treatment_name
+```
+
+````
+
+````{py:property} treatments
+:canonical: causalis.data_contracts.causaldata.CausalData.treatments
+:type: pandas.DataFrame
+
+```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.treatments
+```
+
+````
+
 ````{py:property} treatment
 :canonical: causalis.data_contracts.causaldata.CausalData.treatment
-:type: pandas.Series
+:type: pandas.Series | pandas.DataFrame
 
 ```{autodoc2-docstring} causalis.data_contracts.causaldata.CausalData.treatment
 ```

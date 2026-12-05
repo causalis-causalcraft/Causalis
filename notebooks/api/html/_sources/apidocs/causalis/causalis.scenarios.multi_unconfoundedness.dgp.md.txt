@@ -15,10 +15,6 @@
 :class: autosummary longtable
 :align: left
 
-* - {py:obj}`multi_dml_cx_26 <causalis.scenarios.multi_unconfoundedness.dgp.multi_dml_cx_26>`
-  - ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.dgp.multi_dml_cx_26
-    :summary:
-    ```
 * - {py:obj}`__all__ <causalis.scenarios.multi_unconfoundedness.dgp.__all__>`
   - ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.dgp.__all__
     :summary:
@@ -26,16 +22,6 @@
 ````
 
 ### API
-
-````{py:data} multi_dml_cx_26
-:canonical: causalis.scenarios.multi_unconfoundedness.dgp.multi_dml_cx_26
-:value: >
-   None
-
-```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.dgp.multi_dml_cx_26
-```
-
-````
 
 ````{py:data} __all__
 :canonical: causalis.scenarios.multi_unconfoundedness.dgp.__all__

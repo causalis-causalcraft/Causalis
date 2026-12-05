@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.stats import norm
 
 from causalis.data_contracts.causal_diagnostic_data import UnconfoundednessDiagnosticData
 from causalis.data_contracts.causal_estimate import CausalEstimate
@@ -117,7 +118,63 @@ def test_max_shift_stays_positive_when_signed_fold_moments_cancel(score):
     assert "oos_moment_test" not in report
     assert "oos_max_abs_t" not in summary.index
     assert summary.loc["max_shift", "value"] == pytest.approx(2.5)
-    assert summary.loc["max_shift", "flag"] == "NA"
+    se = report["influence_diagnostics"]["se_plugin"]
+    assert report["max_shift_standardized"] == pytest.approx(2.5 / se)
+    assert summary.loc["max_shift", "flag"] == report["flags"]["max_shift"]
+
+
+def test_max_shift_flag_boundary_and_overall_scope():
+    data, estimate = _fold_estimate("ATE")
+    diagnostic = estimate.diagnostic_data
+    influence = np.array([-7., 1., 1., 1., 1., 1., 1., 1.])
+
+    def run(shift, psi=influence):
+        diag = diagnostic.model_copy(update={
+            "psi": psi,
+            "psi_b": np.where(diagnostic.folds == 0, shift, -shift),
+        })
+        return run_score_diagnostics(
+            data, estimate.model_copy(update={"diagnostic_data": diag, "value": 0.0})
+        )
+
+    baseline = run(0.0)
+    warn = baseline["thresholds"]["max_shift_warn"]
+    strong = baseline["thresholds"]["max_shift_strong"]
+    assert warn == pytest.approx(norm.ppf(1 - 0.10 / 4), rel=1e-14)
+    assert strong == pytest.approx(norm.ppf(1 - 0.01 / 4), rel=1e-14)
+    assert baseline["influence_diagnostics"]["se_plugin"] == 1.0
+    assert baseline["overall_flag"] == "GREEN"
+    for shift, expected in (
+        (np.nextafter(warn, -np.inf), "GREEN"),
+        (warn, "YELLOW"),
+        (np.nextafter(strong, -np.inf), "YELLOW"),
+        (strong, "RED"),
+    ):
+        report = run(shift)
+        assert report["max_shift_standardized"] == shift
+        assert report["flags"]["max_shift"] == expected
+        assert report["overall_flag"] == baseline["overall_flag"]
+
+    zero_se = run(strong, psi=np.zeros_like(influence))
+    assert zero_se["max_shift"] == strong
+    assert np.isnan(zero_se["max_shift_standardized"])
+    assert zero_se["flags"]["max_shift"] == "NA"
+
+
+def test_max_shift_standardizes_each_unequal_fold_before_taking_max():
+    data, estimate = _fold_estimate("ATE")
+    folds = np.repeat([0, 1, 2], [1, 3, 4])
+    signal = np.repeat([2., -.9, .175], [1, 3, 4])
+    diagnostic = estimate.diagnostic_data.model_copy(update={
+        "folds": folds, "psi_b": signal, "psi": signal,
+    })
+    estimate = estimate.model_copy(update={"diagnostic_data": diagnostic, "value": 0.0})
+
+    report = run_score_diagnostics(data, estimate)
+    se = report["influence_diagnostics"]["se_plugin"]
+    # Fold 1 has the largest absolute shift, and fold 0 has the largest scaled shift.
+    assert report["max_shift"] == pytest.approx(2.7 / 5)
+    assert report["max_shift_standardized"] == pytest.approx(2. / np.sqrt(7.) / se)
 
 
 @pytest.mark.parametrize(
@@ -134,6 +191,8 @@ def test_max_shift_is_nan_when_no_fold_comparison_is_available(update):
 
     assert report["fold_table"].empty
     assert np.isnan(report["max_shift"])
+    assert np.isnan(report["max_shift_standardized"])
+    assert report["flags"]["max_shift"] == "NA"
     assert np.isnan(report["summary"].set_index("metric").loc["max_shift", "value"])
 
 
@@ -150,6 +209,8 @@ def test_atte_max_shift_skips_fold_with_no_treated_observations_in_its_complemen
     assert np.isnan(fold_table.loc[0, "theta_minus_k"])
     assert fold_table.loc[1, "theta_minus_k"] == pytest.approx(estimate.value + 1.0)
     assert report["max_shift"] == pytest.approx(1.0)
+    assert np.isnan(report["max_shift_standardized"])
+    assert report["flags"]["max_shift"] == "NA"
 
 
 def test_atte_fold_roots_use_fitted_treated_share_after_diagnostic_filtering():
@@ -165,6 +226,8 @@ def test_atte_fold_roots_use_fitted_treated_share_after_diagnostic_filtering():
     assert fold_table["n"].tolist() == [3, 4]
     np.testing.assert_allclose(fold_table["theta_minus_k"], [estimate.value - 2.5, estimate.value + 2.0])
     assert report["max_shift"] == pytest.approx(2.5)
+    se = report["influence_diagnostics"]["se_plugin"]
+    assert report["max_shift_standardized"] == pytest.approx(2.5 / (se * np.sqrt(3 / 4)))
 
 
 def test_unconfoundedness_uses_w_bar_for_weighted_ate_balance():
@@ -222,3 +285,21 @@ def test_overlap_prefers_raw_propensity_when_available():
 
     assert report["meta"]["propensity_source"] == "m_hat_raw"
     assert report["edge_mass"]["share_below_001"] > 0.0
+
+
+def test_recomputing_legacy_weighted_influence_honors_saved_variance_convention():
+    data, estimate = _fold_estimate("ATE")
+    diag = estimate.diagnostic_data
+    w = np.linspace(0.5, 1.5, len(diag.d))
+    diag = diag.model_copy(update={"w": w, "w_bar": w[::-1], "normalize_ipw": True})
+    estimate = estimate.model_copy(update={
+        "diagnostic_data": diag,
+        "model_options": {"se_approx_weight_norm": True, "se_approx_hajek": True},
+    })
+    h1 = diag.d / diag.m_hat
+    h0 = (1 - diag.d) / (1 - diag.m_hat)
+    psi = (w * (diag.g1_hat - diag.g0_hat) - estimate.value
+           + w[::-1] * ((diag.y - diag.g1_hat) * h1 / h1.mean()
+                        - (diag.y - diag.g0_hat) * h0 / h0.mean()))
+    report = run_score_diagnostics(data, estimate)
+    assert report["influence_diagnostics"]["se_plugin"] == pytest.approx(psi.std(ddof=1) / np.sqrt(w.size))

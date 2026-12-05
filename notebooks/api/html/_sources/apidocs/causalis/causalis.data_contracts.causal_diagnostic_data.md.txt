@@ -429,6 +429,39 @@ Bases: {py:obj}`causalis.data_contracts.causal_diagnostic_data.DiagnosticData`
 ```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.__init__
 ```
 
+````{py:attribute} treatment_names
+:canonical: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.treatment_names
+:type: typing.Optional[typing.List[str]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.treatment_names
+```
+
+````
+
+````{py:attribute} x_names
+:canonical: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.x_names
+:type: typing.Optional[typing.List[str]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.x_names
+```
+
+````
+
+````{py:attribute} sample_fingerprint
+:canonical: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.sample_fingerprint
+:type: typing.Optional[typing.Dict[str, typing.Any]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.sample_fingerprint
+```
+
+````
+
 ````{py:attribute} m_hat
 :canonical: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.m_hat
 :type: numpy.ndarray
@@ -645,6 +678,17 @@ Bases: {py:obj}`causalis.data_contracts.causal_diagnostic_data.DiagnosticData`
    None
 
 ```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.residual_plot_cache
+```
+
+````
+
+````{py:attribute} feature_importance
+:canonical: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.feature_importance
+:type: typing.Optional[typing.Dict[str, typing.Any]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData.feature_importance
 ```
 
 ````

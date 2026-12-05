@@ -47,6 +47,10 @@ orphan: true
   - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
     :summary:
     ```
+* - {py:obj}`compute_multi_sensitivity_elements <causalis.scenarios.unconfoundedness._sensitivity_core.compute_multi_sensitivity_elements>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_multi_sensitivity_elements
+    :summary:
+    ```
 ````
 
 ### API
@@ -220,9 +224,16 @@ orphan: true
 ```
 ````
 
-````{py:function} compute_sensitivity_elements(*, y: numpy.ndarray, d: numpy.ndarray, g0: numpy.ndarray, g1: numpy.ndarray, w: numpy.ndarray, w_bar: numpy.ndarray, inv_m: numpy.ndarray, inv_1m: numpy.ndarray, psi: numpy.ndarray | None) -> dict[str, typing.Any]
+````{py:function} compute_sensitivity_elements(*, y: numpy.ndarray, d: numpy.ndarray, g0: numpy.ndarray, g1: numpy.ndarray, w: numpy.ndarray, w_bar: numpy.ndarray, inv_m: numpy.ndarray, inv_1m: numpy.ndarray, psi: numpy.ndarray | None, normalize_weights: bool = False, normalize_ipw: bool = False) -> dict[str, typing.Any]
 :canonical: causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_sensitivity_elements
+```
+````
+
+````{py:function} compute_multi_sensitivity_elements(*, y, d, g_hat, m_hat, psi=None, theta=None, score: str, normalize_ipw: bool) -> dict[str, typing.Any]
+:canonical: causalis.scenarios.unconfoundedness._sensitivity_core.compute_multi_sensitivity_elements
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._sensitivity_core.compute_multi_sensitivity_elements
 ```
 ````

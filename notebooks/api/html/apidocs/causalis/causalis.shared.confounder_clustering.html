@@ -154,19 +154,18 @@ importances are aggregated as</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>I_{D,g} = \sum_{j \in C_g} I_{m,j},
 </pre></div>
 </div>
-<p>and, by default,</p>
+<p>and, by default, for :math:<code class="docutils literal notranslate"><span class="pre">K</span></code> outcome models,</p>
 <p>.. math::</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>I_{Y,g} = \frac{1}{2}\left(
-    \sum_{j \in C_g} I_{g0,j}
-    + \sum_{j \in C_g} I_{g1,j}
-\right).
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>I_{Y,g} = \frac{1}{K}\sum_{k=0}^{K-1}\sum_{j \in C_g} I_{g_k,j}.
 </pre></div>
 </div>
 <p>The joint score is <code class="docutils literal notranslate"><span class="pre">score</span> <span class="pre">=</span> <span class="pre">importance_d</span> <span class="pre">*</span> <span class="pre">importance_y</span></code>. By default,
 the first two clusters have the highest joint scores, and the third has
 the highest treatment importance among the remaining clusters. All other
 clusters retain descending joint-score order. Native importance vectors
-are normalized separately for <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">g0</span></code>, and <code class="docutils literal notranslate"><span class="pre">g1</span></code> before aggregation.</p>
+are normalized separately before aggregation. Binary treatment has two
+outcome models. One-hot treatment uses the shared multiclass propensity
+importance and one outcome importance vector per arm, including control.</p>
 <p class="rubric" id="id9">Parameters</p>
 <p>data : CausalData or MultiCausalData
 Data containing the confounders to cluster.
@@ -176,9 +175,9 @@ containing one of them. Feature importance must have been collected.
 min_abs_correlation, correlation_method, linkage_method, max_samples, random_state
 Forwarded to :func:<code class="docutils literal notranslate"><span class="pre">cluster_confounders</span></code>.
 outcome_importance : {“mean”, “max”}, default “mean”
-Combine the cluster-level <code class="docutils literal notranslate"><span class="pre">g0</span></code> and <code class="docutils literal notranslate"><span class="pre">g1</span></code> importance by their mean or
-maximum. <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> is more conservative for features important in only
-one treatment arm.
+Combine the cluster-level outcome importances across all arms by
+their mean or maximum. <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> is more conservative for features
+important in only one treatment arm.
 ranking_method : {“mixed”, “joint”}, default “mixed”
 <code class="docutils literal notranslate"><span class="pre">&quot;mixed&quot;</span></code> selects two clusters by joint score, then the strongest
 remaining treatment cluster, followed by the rest in joint-score
@@ -190,12 +189,14 @@ joint-score sort preserves original cluster order for tied scores.</p>
 <p class="rubric" id="id10">Returns</p>
 <p>pandas.DataFrame
 Cluster ranking with columns <code class="docutils literal notranslate"><span class="pre">cluster_id</span></code>, <code class="docutils literal notranslate"><span class="pre">features</span></code>,
-<code class="docutils literal notranslate"><span class="pre">n_features</span></code>, <code class="docutils literal notranslate"><span class="pre">importance_d</span></code>, <code class="docutils literal notranslate"><span class="pre">importance_g0</span></code>,
-<code class="docutils literal notranslate"><span class="pre">importance_g1</span></code>, <code class="docutils literal notranslate"><span class="pre">importance_y</span></code>, and <code class="docutils literal notranslate"><span class="pre">score</span></code>. Row zero is the
-highest-ranked cluster; <code class="docutils literal notranslate"><span class="pre">features</span></code> can be passed directly to
-<code class="docutils literal notranslate"><span class="pre">sensitivity_benchmark_group</span></code>. Every cluster appears once, and
-scores are unchanged by the ranking method. Mixed ordering is not
-necessarily globally descending by <code class="docutils literal notranslate"><span class="pre">score</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">n_features</span></code>, <code class="docutils literal notranslate"><span class="pre">importance_d</span></code>, one <code class="docutils literal notranslate"><span class="pre">importance_g{k}</span></code> column per
+fitted outcome model in treatment order (control first),
+<code class="docutils literal notranslate"><span class="pre">importance_y</span></code>, and <code class="docutils literal notranslate"><span class="pre">score</span></code>. Row zero is the highest-ranked
+cluster. <code class="docutils literal notranslate"><span class="pre">features</span></code> can be passed directly to
+<code class="docutils literal notranslate"><span class="pre">sensitivity_benchmark_group</span></code>. Every cluster appears once, and the
+same benchmark groups can be used across contrasts. Scores are
+unchanged by the ranking method. Mixed ordering is not necessarily
+globally descending by <code class="docutils literal notranslate"><span class="pre">score</span></code>.</p>
 <p class="rubric" id="id11">Notes</p>
 <p>Ranking reuses native feature importances without fitting additional
 models. These importances are screening heuristics, not calibrated

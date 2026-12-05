@@ -1,0 +1,57 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation._arm_plots`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation._arm_plots
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`selected_arms <causalis.scenarios.unconfoundedness.refutation._arm_plots.selected_arms>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.selected_arms
+    :summary:
+    ```
+* - {py:obj}`arm_grid <causalis.scenarios.unconfoundedness.refutation._arm_plots.arm_grid>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.arm_grid
+    :summary:
+    ```
+* - {py:obj}`finish_figure <causalis.scenarios.unconfoundedness.refutation._arm_plots.finish_figure>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.finish_figure
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} selected_arms(selection, n_arms, *, include_control)
+:canonical: causalis.scenarios.unconfoundedness.refutation._arm_plots.selected_arms
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.selected_arms
+```
+````
+
+````{py:function} arm_grid(count, *, figsize, dpi, panel_width, panel_height)
+:canonical: causalis.scenarios.unconfoundedness.refutation._arm_plots.arm_grid
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.arm_grid
+```
+````
+
+````{py:function} finish_figure(fig, save, save_dpi, dpi, transparent, *, close=True)
+:canonical: causalis.scenarios.unconfoundedness.refutation._arm_plots.finish_figure
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._arm_plots.finish_figure
+```
+````

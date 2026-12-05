@@ -9,8 +9,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
 
 from .unconfoundedness_validation import run_unconfoundedness_diagnostics
 
@@ -69,8 +70,8 @@ def _coerce_plot_values(
 
 
 def love_plot(
-    data: CausalData,
-    estimate: CausalEstimate,
+    data: CausalData | MultiCausalData,
+    estimate: CausalEstimate | MultiCausalEstimate,
     *,
     threshold: float = 0.10,
     figsize: Optional[Tuple[float, float]] = None,
@@ -82,12 +83,13 @@ def love_plot(
 ) -> plt.Figure:
     r"""
     Plot covariate balance before and after weighting implied by an estimate.
+    One-hot estimates display one panel per active arm against the fitted control.
 
     Parameters
     ----------
-    data : CausalData
+    data : CausalData or MultiCausalData
         Dataset used to fit the estimator.
-    estimate : CausalEstimate
+    estimate : CausalEstimate or MultiCausalEstimate
         Effect estimate with diagnostic data needed for balance diagnostics.
     threshold : float, default 0.10
         Reference threshold for absolute standardized mean differences.
@@ -144,6 +146,12 @@ def love_plot(
     >>> # 3. Generate Love plot
     >>> fig = love_plot(data, estimate, threshold=0.1) # doctest: +SKIP
     """
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_love_plot import love_plot as plot_multi_balance
+        return plot_multi_balance(
+            data, estimate, threshold=threshold, figsize=figsize, dpi=dpi, font_scale=font_scale,
+            save=save, save_dpi=save_dpi, transparent=transparent,
+        )
     report = run_unconfoundedness_diagnostics(
         data=data,
         estimate=estimate,

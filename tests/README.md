@@ -113,9 +113,11 @@ In Codex, ask `run coverage multi-unconfoundedness` or invoke `$run-coverage-mul
 
 The Monte Carlo tests count how often the pointwise 95% ATE and ATTE intervals
 include the population effects for each active arm versus its control across five designs.
+The one-hot generators are available from `causalis.scenarios.unconfoundedness.dgp`.
+The suite passes their `CausalData` directly to `IRM` and uses the same contract for the empirical fit.
 
 The empirical test uses all 64,000 customers in the randomized Hillstrom email experiment.
-`causalis.datasets.load_hillstrom()` returns `MultiCausalData` with the two-week site visit
+`causalis.datasets.load_hillstrom()` returns one-hot `CausalData` with the two-week site visit
 indicator, both email arms and the no-email control, and pre-campaign covariates.
 The test uses histogram gradient boosting for the outcome models and each training
 fold's arm shares for the assignment probabilities. It takes the median ATE across five

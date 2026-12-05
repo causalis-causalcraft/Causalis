@@ -83,7 +83,7 @@ The tests learn nuisance models on each draw and check pointwise 95% ATE and ATT
 active arm versus its control. The four customer designs use exact effects for the shared synthetic
 population. The CX design uses independent random streams and a separate population reference draw.
 
-The empirical check fits MultiTreatmentIRM to the randomized Hillstrom email experiment.
+The empirical check fits IRM with one-hot CausalData to the randomized Hillstrom email experiment.
 It compares the median ATE on two-week website visit probability across five fixed five-fold
 splits (seeds 42–46) with the published visit-rate uplifts for men's and women's emails
 versus no email. Each absolute relative difference must be at most 10%. The public loader

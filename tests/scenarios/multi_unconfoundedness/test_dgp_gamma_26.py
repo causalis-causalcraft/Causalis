@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from causalis.scenarios.multi_unconfoundedness.dgp import generate_multitreatment_gamma_26
+from causalis.data_contracts import CausalData
+from causalis.scenarios.unconfoundedness.dgp import generate_multitreatment_gamma_26
 
 
 @pytest.mark.parametrize("include_oracle", [False, True])
@@ -16,7 +17,9 @@ def test_gamma_26_preserves_stable_user_ids_in_dataframe_and_contract(include_or
     assert df["user_id"].notna().all()
     assert df["user_id"].map(lambda value: isinstance(value, str) and bool(value)).all()
     pd.testing.assert_frame_equal(df, repeated)
-    assert data.user_id == "user_id"
+    assert isinstance(data, CausalData)
+    assert data.user_id_name == "user_id"
+    pd.testing.assert_series_equal(data.user_id, df["user_id"])
     assert "user_id" not in data.confounders
     contract_df = data.get_df(include_user_id=True)
     pd.testing.assert_frame_equal(contract_df, df[contract_df.columns], check_dtype=False)

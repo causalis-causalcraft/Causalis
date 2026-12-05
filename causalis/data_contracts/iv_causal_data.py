@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from typing import Any, List, Optional, Union
 
-import numpy as np
 import pandas as pd
 import pandas.api.types as pdtypes
 from pydantic import Field, field_validator
@@ -141,30 +140,19 @@ class IVCausalData(CausalData):
             raise ValueError("IVCausalData requires exactly one instrument column.")
         return out
 
-    def _get_roles(self) -> dict[str, str]:
-        """
-        Get the primary roles and their column names, including instruments.
+    @field_validator("treatment_names")
+    @classmethod
+    def _require_single_treatment(cls, names: list[str]) -> list[str]:
+        if len(names) != 1:
+            raise ValueError("IVCausalData requires a single binary treatment column.")
+        return names
 
-        Returns
-        -------
-        dict[str, str]
-            Mapping of role names to column names.
-        """
+    def _get_roles(self) -> list[tuple[str, str]]:
+        """Include instrument columns in the base contract's role checks."""
         roles = super()._get_roles()
         for i, instrument in enumerate(self.instruments_names):
-            roles[f"instrument[{i}]"] = instrument
+            roles.append((f"instrument[{i}]", instrument))
         return roles
-
-    def _get_additional_roles_error_msg(self) -> str:
-        """
-        Hook for adding instrument roles to inherited error messages.
-
-        Returns
-        -------
-        str
-            Additional role names for error messages.
-        """
-        return "/instruments"
 
     def _validate_additional_roles(self, df: pd.DataFrame):
         """
@@ -181,11 +169,6 @@ class IVCausalData(CausalData):
             If treatment or instrument columns are non-binary, or the instrument
             column is non-numeric/non-boolean or constant.
         """
-        if not self._is_binary_series(df[self.treatment_name]):
-            raise ValueError(
-                f"Column '{self.treatment_name}' specified as treatment must be binary encoded with values 0/1."
-            )
-
         for col in self.instruments_names:
             if not (
                 pdtypes.is_numeric_dtype(df[col]) or pdtypes.is_bool_dtype(df[col])
@@ -245,30 +228,14 @@ class IVCausalData(CausalData):
         if self.user_id_name:
             cols.append(self.user_id_name)
 
-        cols = list(dict.fromkeys(cols))
-
-        def _values_equal_ignore_dtype(a: pd.Series, b: pd.Series) -> bool:
-            return np.array_equal(
-                a.to_numpy(dtype=object, copy=False),
-                b.to_numpy(dtype=object, copy=False),
+        duplicate = self._duplicate_column_pair(df, cols)
+        if duplicate is not None:
+            first, second = duplicate
+            raise ValueError(
+                f"Columns '{first}' ({self._get_column_type(first)}) and "
+                f"'{second}' ({self._get_column_type(second)}) have identical values, "
+                "which is not allowed for instrumental variables causal inference. Only column names differ."
             )
-
-        signatures = self._column_value_signatures(df, cols)
-
-        for candidates in signatures.values():
-            if len(candidates) < 2:
-                continue
-
-            for i, col1 in enumerate(candidates):
-                for col2 in candidates[i + 1 :]:
-                    if not _values_equal_ignore_dtype(df[col1], df[col2]):
-                        continue
-                    col1_role = self._get_column_type(col1)
-                    col2_role = self._get_column_type(col2)
-                    raise ValueError(
-                        f"Columns '{col1}' ({col1_role}) and '{col2}' ({col2_role}) have identical values, "
-                        f"which is not allowed for instrumental variables causal inference. Only column names differ."
-                    )
 
     def _get_column_type(self, column_name: str) -> str:
         """

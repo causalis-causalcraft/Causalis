@@ -8,6 +8,7 @@ from scipy import stats
 from typing import Dict, Any
 
 from causalis.data_contracts import CausalData
+from ._data import require_binary_treatment
 
 
 def ttest(data: CausalData, alpha: float = 0.05) -> Dict[str, Any]:
@@ -70,6 +71,7 @@ def ttest(data: CausalData, alpha: float = 0.05) -> Dict[str, Any]:
         - `relative_se`: Delta-method standard error for the relative difference.
         - `relative_ci`: (lower, upper) CI for relative difference.
     """
+    require_binary_treatment(data)
     treatment_var = data.treatment
     outcome_var = data.outcome
 

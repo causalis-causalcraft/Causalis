@@ -8,6 +8,8 @@ import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
+from ._outcome_groups import resolve_outcome_groups
+
 if TYPE_CHECKING:
     from causalis.data_contracts import CausalData, MultiCausalData
 
@@ -102,66 +104,6 @@ def _boxplot_with_tick_labels(ax, data, labels, **kwargs):
     return ax.boxplot(data, **{label_kw: labels}, **kwargs)
 
 
-def _looks_like_multicausal_data(data: object) -> bool:
-    """
-    Runtime check for MultiCausalData-like contracts without importing at runtime.
-    """
-    return hasattr(data, "treatment_names") and hasattr(data, "control_treatment")
-
-
-def _resolve_plot_frame(
-        data,
-        treatment: Optional[str],
-        outcome: Optional[str],
-) -> Tuple[pd.DataFrame, str, str, Optional[np.ndarray]]:
-    """
-    Resolve plotting frame and column names for CausalData / MultiCausalData.
-    """
-    df = getattr(data, "df")
-
-    y_attr = getattr(data, "outcome")
-    y_col_default = y_attr.name if isinstance(y_attr, pd.Series) else y_attr
-    y_col = outcome or y_col_default
-
-    treatment_order: Optional[np.ndarray] = None
-
-    if _looks_like_multicausal_data(data) and treatment is None:
-        t_cols = list(getattr(data, "treatment_names"))
-        if y_col not in df.columns:
-            raise ValueError("Specified treatment/outcome columns not found in DataFrame.")
-        if not all(col in df.columns for col in t_cols):
-            raise ValueError("Specified treatment/outcome columns not found in DataFrame.")
-
-        assigned_idx = df[t_cols].to_numpy(dtype=int, copy=False).argmax(axis=1)
-        assigned_treatment = pd.Categorical.from_codes(
-            assigned_idx,
-            categories=t_cols,
-            ordered=True,
-        )
-
-        t_col = "treatment"
-        while t_col in df.columns or t_col == y_col:
-            t_col = "_" + t_col
-
-        df = pd.DataFrame({t_col: assigned_treatment, y_col: df[y_col]})
-        treatment_order = np.asarray(t_cols, dtype=object)
-    else:
-        if _looks_like_multicausal_data(data):
-            t_col_default = None
-        else:
-            t_attr = getattr(data, "treatment")
-            t_col_default = t_attr.name if isinstance(t_attr, pd.Series) else t_attr
-
-        t_col = treatment or t_col_default
-        if t_col is None:
-            raise ValueError("Treatment column is not available in the provided data contract.")
-
-    if t_col not in df.columns or y_col not in df.columns:
-        raise ValueError("Specified treatment/outcome columns not found in DataFrame.")
-
-    return df, t_col, y_col, treatment_order
-
-
 def outcome_plot_dist(
         data: Union[CausalData, MultiCausalData],
         treatment: Optional[str] = None,
@@ -197,8 +139,8 @@ def outcome_plot_dist(
     data : CausalData or MultiCausalData
         The causal dataset containing the dataframe and metadata.
     treatment : str, optional
-        Treatment column name. For MultiCausalData, if not provided, one-hot
-        treatment columns are converted to assigned treatment labels.
+        Treatment column name. With one-hot treatment, the default groups are
+        the named treatment arms.
     outcome : str, optional
         Outcome column name. Defaults to the one in `data_contracts`.
     bins : str or int, default "fd"
@@ -233,7 +175,7 @@ def outcome_plot_dist(
     matplotlib.figure.Figure
         The generated figure object.
     """
-    df, t_col, y_col, treatment_order = _resolve_plot_frame(data, treatment, outcome)
+    df, t_col, y_col, treatment_order = resolve_outcome_groups(data, treatment, outcome)
     treatments = treatment_order if treatment_order is not None else pd.unique(df[t_col])
     valid = df[[t_col, y_col]].dropna()
     if valid.empty:
@@ -483,8 +425,8 @@ def outcome_plot_boxplot(
     data : CausalData or MultiCausalData
         The causal dataset containing the dataframe and metadata.
     treatment : str, optional
-        Treatment column name. For MultiCausalData, if not provided, one-hot
-        treatment columns are converted to assigned treatment labels.
+        Treatment column name. With one-hot treatment, the default groups are
+        the named treatment arms.
     outcome : str, optional
         Outcome column name. Defaults to the one in `data_contracts`.
     figsize : tuple, default (9, 5.5)
@@ -511,7 +453,7 @@ def outcome_plot_boxplot(
     matplotlib.figure.Figure
         The generated figure object.
     """
-    df, t_col, y_col, treatment_order = _resolve_plot_frame(data, treatment, outcome)
+    df, t_col, y_col, treatment_order = resolve_outcome_groups(data, treatment, outcome)
 
     df_valid = df[[t_col, y_col]].dropna()
     if df_valid.empty:

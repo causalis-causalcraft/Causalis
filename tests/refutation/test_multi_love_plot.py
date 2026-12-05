@@ -13,9 +13,11 @@ import pytest
 
 from causalis.data_contracts.causal_diagnostic_data import MultiUnconfoundednessDiagnosticData
 from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.refutation import love_plot
 from causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness import love_plot as nested_love_plot
+
+from causalis.scenarios.unconfoundedness.refutation.unconfoundedness import _balance_moments
 
 validation = importlib.import_module(
     "causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.unconfoundedness_validation"
@@ -43,7 +45,7 @@ def make_data_estimate(**kwargs):
     for i, name in enumerate(inputs.treatment_names):
         frame[name] = inputs.d[:, i]
     frame["y"] = np.arange(len(frame), dtype=float)
-    data = MultiCausalData(
+    data = CausalData(
         df=frame, outcome="y", confounders=inputs.feature_names,
         treatment_names=inputs.treatment_names, control_treatment=inputs.treatment_names[0],
     )
@@ -67,7 +69,7 @@ def make_data_estimate(**kwargs):
 def reference_smd(inputs):
     """Original full-array calculation, independent of the new moment helper."""
     x, d = inputs.x, inputs.d
-    m = np.clip(inputs.m_hat, 1e-12, 1 - 1e-12)
+    m = inputs.m_hat
     before, after = [], []
     for t in range(1, d.shape[1]):
         wb = d[:, 0] / m[:, 0] if inputs.score == "ATE" else d[:, 0] * m[:, t] / m[:, 0]
@@ -79,12 +81,12 @@ def reference_smd(inputs):
         mt = (wt[:, None] * x).sum(axis=0) / wt.sum()
         vb = (wb[:, None] * (x - mb) ** 2).sum(axis=0) / wb.sum()
         vt = (wt[:, None] * (x - mt) ** 2).sum(axis=0) / wt.sum()
-        after.append(validation._smd_from_moments(mu_a=mt, var_a=vt, mu_b=mb, var_b=vb))
+        after.append(np.abs(mt - mb) / np.sqrt((vt + vb) / 2))
         xb, xt = x[d[:, 0].astype(bool)], x[d[:, t].astype(bool)]
-        before.append(validation._smd_from_moments(
-            mu_a=xt.mean(axis=0), var_a=xt.var(axis=0),
-            mu_b=xb.mean(axis=0), var_b=xb.var(axis=0),
-        ))
+        before.append(
+            np.abs(xt.mean(axis=0) - xb.mean(axis=0))
+            / np.sqrt((xt.var(axis=0) + xb.var(axis=0)) / 2)
+        )
     return np.array(before).T, np.array(after).T
 
 
@@ -95,7 +97,7 @@ def test_balance_matches_original_formulas(score, normalize, offset, monkeypatch
     inputs = make_inputs(n=401, k=5, score=score, normalize=normalize)
     inputs.x += offset
     original = [a.copy() for a in (inputs.x, inputs.d, inputs.m_hat)]
-    monkeypatch.setattr(validation, "_MOMENT_WORK_BYTES", 8 * 4 * 17)
+    monkeypatch.setattr(_balance_moments, "_MOMENT_WORK_BYTES", 8 * 4 * 17)
     before, after = reference_smd(inputs)
     balance = validation._balance_smd(inputs, threshold=0.1)
     np.testing.assert_allclose(balance["smd"], after, rtol=1e-6, atol=2e-7 if offset else 1e-12)
@@ -119,7 +121,7 @@ def test_constant_features_and_zero_mass():
 def test_moment_buffer_is_bounded_and_reused(monkeypatch):
     inputs = make_inputs(n=400, p=7)
     budget = 8 * 7 * 13
-    monkeypatch.setattr(validation, "_MOMENT_WORK_BYTES", budget)
+    monkeypatch.setattr(_balance_moments, "_MOMENT_WORK_BYTES", budget)
     original_empty = np.empty
     allocations = []
     def tracked_empty(*args, **kwargs):
@@ -127,7 +129,7 @@ def test_moment_buffer_is_bounded_and_reused(monkeypatch):
         allocations.append(result.nbytes)
         return result
     monkeypatch.setattr(validation.np, "empty", tracked_empty)
-    validation._weighted_moments(inputs.x, inputs.d[:, 0], inputs.d[:, 0].sum())
+    _balance_moments._weighted_moments(inputs.x, inputs.d[:, 0], inputs.d[:, 0].sum(), np.ones(7))
     assert allocations == [budget]
 
 
@@ -169,7 +171,7 @@ def test_fallback_does_not_copy_whole_dataframe(monkeypatch):
     estimate.diagnostic_data.x = None
     def unexpected_copy(*args, **kwargs):
         pytest.fail("get_df must not copy unrelated columns")
-    monkeypatch.setattr(MultiCausalData, "get_df", unexpected_copy)
+    monkeypatch.setattr(CausalData, "get_df", unexpected_copy)
     fig = love_plot(data, estimate, dpi=60)
     assert len(fig.axes) == 2
 
@@ -212,7 +214,7 @@ def test_errors_and_repeated_calls():
         love_plot(data, estimate.model_copy(update={"diagnostic_data": None}))
     with pytest.raises(ValueError, match="estimate.outcome"):
         love_plot(data, estimate.model_copy(update={"outcome": "other"}))
-    with pytest.raises(TypeError, match="MultiCausalData"):
+    with pytest.raises(TypeError, match="one-hot CausalData"):
         love_plot(data.df, estimate)
     registered = plt.get_fignums()
     for _ in range(3):

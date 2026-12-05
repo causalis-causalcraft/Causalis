@@ -6,3 +6,43 @@
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.dgp
 :allowtitles:
 ```
+
+## Module Contents
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`multi_dml_cx_26 <causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26
+    :summary:
+    ```
+* - {py:obj}`__all__ <causalis.scenarios.unconfoundedness.dgp.__all__>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.dgp.__all__
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} multi_dml_cx_26
+:canonical: causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26
+```
+
+````
+
+````{py:data} __all__
+:canonical: causalis.scenarios.unconfoundedness.dgp.__all__
+:value: >
+   ['CausalData', 'CausalDatasetGenerator', 'IRMCoverageSample', 'generate_irm_binary', 'generate_irm_c...
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.dgp.__all__
+```
+
+````

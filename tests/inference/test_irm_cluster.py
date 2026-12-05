@@ -353,17 +353,13 @@ def test_clustered_subgroup_inference_is_explicitly_unsupported(score, entrypoin
             function(model, groups=None)
 
 
-def test_clustered_weighted_hajek_inference_preserves_approximation_flags():
+def test_clustered_weighted_hajek_inference_uses_cluster_sums():
     data = _data()
     weights = np.linspace(0.5, 1.5, len(data.df))
     model = _model(data, weights=weights, normalize_ipw=True).fit()
-    with pytest.warns(RuntimeWarning) as recorded:
-        result = model.estimate()
-    messages = [str(item.message) for item in recorded]
-    assert any("Hájek" in message for message in messages)
-    assert any("normalized by sample mean" in message for message in messages)
-    assert result.model_options["se_approx_hajek"] is True
-    assert result.model_options["se_approx_weight_norm"] is True
+    result = model.estimate()
+    assert result.model_options["se_approx_hajek"] is False
+    assert result.model_options["se_approx_weight_norm"] is False
     np.testing.assert_allclose(model.se_[0] ** 2,
                                _cluster_variance(model.psi_, model.cluster_codes_))
 

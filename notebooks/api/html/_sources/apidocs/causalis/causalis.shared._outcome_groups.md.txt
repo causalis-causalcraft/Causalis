@@ -1,0 +1,35 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.shared._outcome_groups`
+
+```{py:module} causalis.shared._outcome_groups
+```
+
+```{autodoc2-docstring} causalis.shared._outcome_groups
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`resolve_outcome_groups <causalis.shared._outcome_groups.resolve_outcome_groups>`
+  - ```{autodoc2-docstring} causalis.shared._outcome_groups.resolve_outcome_groups
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} resolve_outcome_groups(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, treatment: str | None = None, outcome: str | None = None) -> tuple[pandas.DataFrame, str, str, list[str] | None]
+:canonical: causalis.shared._outcome_groups.resolve_outcome_groups
+
+```{autodoc2-docstring} causalis.shared._outcome_groups.resolve_outcome_groups
+```
+````

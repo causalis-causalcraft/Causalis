@@ -36,7 +36,7 @@ causalis.scenarios.multi_unconfoundedness.refutation.overlap.overlap_plot
 ````{py:data} __all__
 :canonical: causalis.scenarios.multi_unconfoundedness.refutation.overlap.__all__
 :value: >
-   ['plot_m_overlap', 'overlap_plot', 'run_overlap_diagnostics']
+   ['plot_m_overlap', 'overlap_plot', 'run_overlap_diagnostics', 'plot_feature_importance', 'plot_prope...
 
 ```{autodoc2-docstring} causalis.scenarios.multi_unconfoundedness.refutation.overlap.__all__
 ```

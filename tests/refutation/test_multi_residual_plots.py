@@ -8,13 +8,13 @@ import pytest
 
 from causalis.data_contracts.causal_diagnostic_data import MultiUnconfoundednessDiagnosticData
 from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.refutation.score.residual_plots import (
     plot_residual_diagnostics,
 )
 
 
-def _build_data_and_estimate(*, include_yd_in_diag: bool = True) -> tuple[MultiCausalData, MultiCausalEstimate]:
+def _build_data_and_estimate(*, include_yd_in_diag: bool = True) -> tuple[CausalData, MultiCausalEstimate]:
     n = 240
     rng = np.random.default_rng(1234)
     x1 = rng.normal(size=n)
@@ -50,7 +50,7 @@ def _build_data_and_estimate(*, include_yd_in_diag: bool = True) -> tuple[MultiC
             "d_2": d[:, 2],
         }
     )
-    data = MultiCausalData(
+    data = CausalData(
         df=df,
         outcome="y",
         treatment_names=["d_0", "d_1", "d_2"],

@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._feature_importance`
+
+```{py:module} causalis.scenarios.unconfoundedness._feature_importance
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._feature_importance
+:allowtitles:
+```

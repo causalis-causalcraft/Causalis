@@ -179,6 +179,17 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````
 
+````{py:attribute} is_significant_bonferroni
+:canonical: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.is_significant_bonferroni
+:type: typing.Optional[typing.List[bool]]
+:value: >
+   None
+
+```{autodoc2-docstring} causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.is_significant_bonferroni
+```
+
+````
+
 ````{py:attribute} n_treated
 :canonical: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.n_treated
 :type: int
@@ -302,7 +313,7 @@ Bases: {py:obj}`pydantic.BaseModel`
 
 ````{py:attribute} diagnostic_data
 :canonical: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.diagnostic_data
-:type: typing.Optional[causalis.data_contracts.causal_diagnostic_data.DiagnosticData]
+:type: causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData | causalis.data_contracts.causal_diagnostic_data.DiagnosticData | None
 :value: >
    None
 

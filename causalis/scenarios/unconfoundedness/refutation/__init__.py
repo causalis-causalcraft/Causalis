@@ -1,47 +1,42 @@
-"""
-Refutation and robustness utilities for Causalis.
+"""Refutation diagnostics for IRM with binary or one-hot treatment.
 
-Importing this package exposes the public functions from all refutation
-submodules (overlap, score, unconfoundedness) so you can access
-commonly used helpers directly via `causalis.refutation`.
+After fitting, pass the same data and estimate to the diagnostic functions::
+
+    estimate = IRM(data, store_diagnostics=True).fit().estimate(score="ATTE")
+    overlap = run_overlap_diagnostics(data, estimate)
+    balance = run_unconfoundedness_diagnostics(data, estimate)
+    scores = run_score_diagnostics(data, estimate)
+
+For one-hot assignments the reports retain the named comparisons against the
+declared control. A sensitivity protocol evaluates each comparison separately
+with pointwise intervals. Its overall decision requires every comparison to pass.
+
+Use ``sensitivity_benchmark(estimate, data, features)`` to omit each feature
+separately or ``sensitivity_benchmark_group(estimate, data, features)`` to omit
+them together. The legacy one-hot call ``sensitivity_benchmark(estimate,
+features)`` also omits those features together.
 """
 
 from . import overlap, score, unconfoundedness
+from .overlap import (
+    plot_feature_importance,
+    plot_m_overlap,
+    plot_propensity_reliability,
+    run_overlap_diagnostics,
+)
+from .overlap.overlap_plot import overlap_plot
+from .score import plot_influence_instability, plot_residual_diagnostics, run_score_diagnostics
+from .unconfoundedness import (
+    compute_bias_aware_ci,
+    get_sensitivity_summary,
+    interpret_sensitivity_analysis,
+    love_plot,
+    run_sensitivity_protocol,
+    run_unconfoundedness_diagnostics,
+    sensitivity_analysis,
+    sensitivity_benchmark,
+    sensitivity_benchmark_group,
+    validate_unconfoundedness_balance,
+)
 
-# Re-export public API from subpackages
-# Overlap diagnostics (public API defined in overlap/__init__.py)
-from .overlap import *  # noqa: F401,F403
-
-# Score-based refutations and diagnostics
-from .score import *  # noqa: F401,F403
-
-# Unconfoundedness sensitivity and balance checks
-from .unconfoundedness.love_plot import *  # noqa: F401,F403
-from .unconfoundedness.unconfoundedness_validation import *  # noqa: F401,F403
-from .unconfoundedness.sensitivity import *  # noqa: F401,F403
-
-# Best-effort __all__: include common high-level entry points for discoverability.
-# Note: wildcard imports above already populate the module namespace.
-try:
-    from .overlap import __all__ as __all_overlap  # type: ignore
-except Exception:
-    __all_overlap = []
-
-# score_validation and unconfoundedness APIs exposed for discoverability.
-__all_score = [
-    "run_score_diagnostics",
-    "plot_influence_instability",
-    "plot_residual_diagnostics",
-]
-
-__all_unconf = [
-    "love_plot",
-    "sensitivity_analysis",
-    "get_sensitivity_summary",
-    "run_unconfoundedness_diagnostics",
-    "sensitivity_benchmark",
-    "sensitivity_benchmark_group",
-    "run_sensitivity_protocol",
-]
-
-__all__ = ["overlap", "score", "unconfoundedness"] + list(dict.fromkeys([*__all_overlap, *__all_score, *__all_unconf]))
+__all__ = ["overlap", "score", "unconfoundedness", "overlap_plot", *overlap.__all__, *score.__all__, *unconfoundedness.__all__]

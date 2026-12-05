@@ -30,8 +30,10 @@ def _variance(values, codes=None):
     return len(sums) / (len(sums) - 1) * np.dot(sums, sums) / len(values)**2
 
 
-def _oracle_estimate():
-    frame = generate_obs_clustered(n=360, n_clusters=18, seed=37, return_causal_data=False)
+def _oracle_estimate(cluster_sizes=None):
+    frame = generate_obs_clustered(
+        n=360, n_clusters=18, cluster_sizes=cluster_sizes, seed=37, return_causal_data=False,
+    )
     features = [name for name in frame if name not in {"y", "d", "cluster", "m", "m_obs", "g0", "g1", "cate", "tau_link"}]
     data = CausalData.from_df(frame, treatment="d", outcome="y", confounders=features, cluster="cluster")
     y, d, p = frame.y.to_numpy(), frame.d.to_numpy(), frame.m.to_numpy()
@@ -74,6 +76,24 @@ def test_cluster_score_covariance_and_default_influence_units():
     pd.testing.assert_frame_equal(report["orthogonality_derivatives"], row_report["orthogonality_derivatives"])
 
 
+def test_cluster_max_shift_uses_omitted_cluster_fraction_and_cluster_se():
+    data, estimate = _oracle_estimate(cluster_sizes=[10] * 4 + [20] * 6 + [25] * 8)
+    diagnostic = estimate.diagnostic_data
+    codes = diagnostic.cluster_codes
+    folds = np.select([codes < 4, codes < 10], [0, 1], default=2)
+    diagnostic = diagnostic.model_copy(update={"folds": folds})
+    estimate = estimate.model_copy(update={"diagnostic_data": diagnostic})
+
+    report = run_score_diagnostics(data, estimate)
+    table = report["fold_table"]
+    sizes = np.array([4, 6, 8])
+    assert table["n"].tolist() == [40, 120, 200]
+    se = np.sqrt(_variance(diagnostic.psi, codes))
+    shifts = np.abs(table["theta_minus_k"].to_numpy() - estimate.value)
+    expected = np.max(shifts / (se * np.sqrt(sizes / (sizes.sum() - sizes))))
+    assert report["max_shift_standardized"] == pytest.approx(expected)
+
+
 @pytest.mark.parametrize("score", ["ATE", "ATTE"])
 def test_clustered_dgp_score_plugin_matches_estimator(score):
     data = generate_obs_clustered(n=600, n_clusters=30, seed=19, sigma_cluster=2)
@@ -106,7 +126,7 @@ def test_ratio_derivatives_and_standard_errors_match_numerical_perturbations(clu
         treated, control = d/propensity, (1-d)/(1-propensity)
         return (np.dot(prob, w*(g1_value-g0_value))
                 + np.dot(prob, wbar*(y-g1_value)*treated)/np.dot(prob, treated)
-                - np.dot(prob, wbar*(y-g0_value)*control)/np.dot(prob, control))
+                - np.dot(prob, wbar*(y-g0_value)*control)/np.dot(prob, control)) / np.dot(prob, w)
 
     if score == "ATE":
         table = _orthogonality_derivatives_ate(basis, y, d, g0, g1, p, .01,

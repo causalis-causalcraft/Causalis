@@ -685,6 +685,7 @@ def _build_gate_estimate(
     stats: dict[str, Any],
     orthogonal_signal: np.ndarray,
     diagnostic_extra: Optional[Dict[str, Any]] = None,
+    diagnostic_data: bool = True,
 ) -> GateEstimate:
     """Build a GateEstimate result payload shared by GATE and GATET."""
     group_names = stats["group_names"]
@@ -758,7 +759,7 @@ def _build_gate_estimate(
     }
 
     diagnostic_payload: Optional[Dict[str, Any]] = None
-    if bool(getattr(irm_model, "store_diagnostics", True)):
+    if diagnostic_data and getattr(irm_model, "store_diagnostics", True):
         diagnostic_payload = {
             "orthogonal_signal": np.asarray(orthogonal_signal, dtype=float).copy(),
             "group_codes": partition.codes.copy(),
@@ -818,6 +819,8 @@ def estimate_gate_from_irm(
     alpha: float = 0.05,
     cov_type: str = "HC3",
     cov_kwds: Optional[Dict[str, Any]] = None,
+    *,
+    diagnostic_data: bool = True,
 ) -> GateEstimate:
     r"""Estimate Group Average Treatment Effects (GATEs) from a fitted IRM.
 
@@ -980,6 +983,7 @@ def estimate_gate_from_irm(
         partition=partition,
         stats=stats,
         orthogonal_signal=phi,
+        diagnostic_data=diagnostic_data,
     )
 
 
@@ -989,6 +993,8 @@ def estimate_gatet_from_irm(
     alpha: float = 0.05,
     cov_type: str = "HC3",
     cov_kwds: Optional[Dict[str, Any]] = None,
+    *,
+    diagnostic_data: bool = True,
 ) -> GateEstimate:
     r"""Estimate Group Average Treatment Effects on the Treated (GATETs) from a fitted IRM.
 
@@ -1193,4 +1199,5 @@ def estimate_gatet_from_irm(
         stats=stats,
         orthogonal_signal=orthogonal_signal,
         diagnostic_extra={"raw_treated_signal": raw_signal},
+        diagnostic_data=diagnostic_data,
     )

@@ -8,8 +8,15 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
+from ._balance_moments import (
+    _feature_scale,
+    _smd_from_moments,
+    _validate_fitted_propensity,
+    _weighted_moments,
+)
 from causalis.scenarios.unconfoundedness.refutation._shared import (
     _aligned_data_array,
     _normalize_score,
@@ -61,9 +68,11 @@ def _extract_balance_inputs(
     if m_hat_raw is None:
         raise ValueError("estimate.diagnostic_data must include `m_hat`.")
 
+    fitted_names = estimate.confounders or getattr(diagnostic_data, "x_names", None)
+    names = list(fitted_names if fitted_names is not None else data.confounders)
     x_raw = getattr(diagnostic_data, "x", None)
     if x_raw is None:
-        x_raw = _aligned_data_array(data, diagnostic_data, list(data.confounders))
+        x_raw = _aligned_data_array(data, diagnostic_data, names)
 
     d_raw = getattr(diagnostic_data, "d", None)
     if d_raw is None:
@@ -112,16 +121,6 @@ def _extract_balance_inputs(
             if not np.all(np.isfinite(w_bar)):
                 raise ValueError("diagnostic_data.w_bar must contain only finite values.")
 
-    names: Optional[List[str]] = None
-    if estimate.confounders:
-        names = [str(name) for name in estimate.confounders]
-    else:
-        diag_names = getattr(diagnostic_data, "x_names", None)
-        if diag_names is not None:
-            names = [str(name) for name in list(diag_names)]
-        else:
-            names = [str(name) for name in data.confounders]
-
     # Canonical ATTE balance uses unnormalized ATT weights.
     if score == "ATTE":
         normalize_used = False
@@ -160,18 +159,6 @@ def _extract_balance_inputs(
     )
 
 
-def _weighted_moments(x: np.ndarray, weights: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Compute centered moments with one observation-sized temporary per feature."""
-    total = float(np.sum(weights))
-    means = np.asarray(x.T @ weights, dtype=float) / total
-    variances = np.empty(x.shape[1], dtype=float)
-    for j in range(x.shape[1]):
-        centered = np.subtract(x[:, j], means[j])
-        np.square(centered, out=centered)
-        variances[j] = float(weights @ centered) / total
-    return means, variances
-
-
 def _balance_smd(
     inputs: _BalanceInputs,
     *,
@@ -180,7 +167,9 @@ def _balance_smd(
     """Compute weighted and unweighted standardized mean differences."""
     x = inputs.x
     d = inputs.d
-    m_hat = np.clip(inputs.m_hat, 1e-12, 1.0 - 1e-12)
+    m_hat = inputs.m_hat
+    _validate_fitted_propensity(m_hat)
+    scale = _feature_scale(x)
 
     n, p = x.shape
 
@@ -203,34 +192,15 @@ def _balance_smd(
     if s1 <= 0.0 or s0 <= 0.0:
         raise RuntimeError("Degenerate weights: zero total mass in a pseudo-population.")
 
-    mu1, var1 = _weighted_moments(x, w1)
-    mu0, var0 = _weighted_moments(x, w0)
-    s_pool = np.sqrt(0.5 * (np.maximum(var1, 0.0) + np.maximum(var0, 0.0)))
-
-    smd_weighted = np.full(p, np.nan, dtype=float)
-    zero_both = (var1 <= 1e-16) & (var0 <= 1e-16)
-    diff = np.abs(mu1 - mu0)
-    mask = (~zero_both) & (s_pool > 1e-16)
-    smd_weighted[mask] = diff[mask] / s_pool[mask]
-    smd_weighted[zero_both & (diff <= 1e-16)] = 0.0
-    smd_weighted[zero_both & (diff > 1e-16)] = np.inf
+    mu1, var1 = _weighted_moments(x, w1, s1, scale)
+    mu0, var0 = _weighted_moments(x, w0, s0, scale)
+    smd_weighted = _smd_from_moments(mu_a=mu1, var_a=var1, mu_b=mu0, var_b=var0)
 
     mask1 = d.astype(bool)
     mask0 = ~mask1
-    if not np.any(mask1) or not np.any(mask0):
-        smd_unweighted = np.full(p, np.nan, dtype=float)
-    else:
-        mu1_u, var1_u = _weighted_moments(x, mask1.astype(float))
-        mu0_u, var0_u = _weighted_moments(x, mask0.astype(float))
-        s_pool_u = np.sqrt(0.5 * (np.maximum(var1_u, 0.0) + np.maximum(var0_u, 0.0)))
-
-        smd_unweighted = np.full(p, np.nan, dtype=float)
-        zero_both_u = (var1_u <= 1e-16) & (var0_u <= 1e-16)
-        diff_u = np.abs(mu1_u - mu0_u)
-        mask_u = (~zero_both_u) & (s_pool_u > 1e-16)
-        smd_unweighted[mask_u] = diff_u[mask_u] / s_pool_u[mask_u]
-        smd_unweighted[zero_both_u & (diff_u <= 1e-16)] = 0.0
-        smd_unweighted[zero_both_u & (diff_u > 1e-16)] = np.inf
+    mu1_u, var1_u = _weighted_moments(x, mask1, mask1.sum(), scale)
+    mu0_u, var0_u = _weighted_moments(x, mask0, mask0.sum(), scale)
+    smd_unweighted = _smd_from_moments(mu_a=mu1_u, var_a=var1_u, mu_b=mu0_u, var_b=var0_u)
 
     available = ~np.isnan(smd_weighted)
     if np.any(available):
@@ -265,14 +235,16 @@ def _grade(value: float, warn: float, strong: float) -> str:
 
 
 def run_unconfoundedness_diagnostics(
-    data: CausalData,
-    estimate: CausalEstimate,
+    data: CausalData | MultiCausalData,
+    estimate: CausalEstimate | MultiCausalEstimate,
     *,
     threshold: float = 0.10,
     normalize: Optional[bool] = None,
     return_summary: bool = True,
 ) -> Dict[str, Any]:
     r"""Run covariate-balance diagnostics implied by unconfoundedness.
+
+    For one-hot estimates each balance table has one column per baseline contrast.
 
     The diagnostic compares the treated and control pseudo-populations induced
     by the estimated propensity score. For ATE, the effective weights are
@@ -300,8 +272,10 @@ def run_unconfoundedness_diagnostics(
         \frac{|\mu_{1j}^{(w)} - \mu_{0j}^{(w)}|}
         {\sqrt{(s_{1j}^{2,(w)} + s_{0j}^{2,(w)}) / 2}}.
 
-    Smaller weighted SMDs are better. A common rule of thumb is to aim for
-    :math:`|\mathrm{SMD}| < 0.10`.
+    Smaller weighted SMDs indicate closer means for the supplied covariates.
+    A common rule of thumb is to aim for :math:`|\mathrm{SMD}| < 0.10`.
+    Include a nonlinear term or interaction as a covariate to assess the
+    balance of its mean.
 
     SMDs are descriptive, observation-weighted quantities for IID and clustered
     data alike. Unequal cluster sizes retain their observation weights; cluster
@@ -309,9 +283,9 @@ def run_unconfoundedness_diagnostics(
 
     Parameters
     ----------
-    data : CausalData
+    data : CausalData or MultiCausalData
         Dataset used to fit the estimator.
-    estimate : CausalEstimate
+    estimate : CausalEstimate or MultiCausalEstimate
         Effect estimate with ``diagnostic_data`` containing propensity and, when
         available, weight information.
     threshold : float, default 0.10
@@ -367,6 +341,9 @@ def run_unconfoundedness_diagnostics(
     >>> report["balance"]["smd_max"]  # doctest: +SKIP
     >>> report["balance"]["worst_features"].head()  # doctest: +SKIP
     """
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_unconfoundedness_validation import run_unconfoundedness_diagnostics as run_multi_balance
+        return run_multi_balance(data, estimate, threshold=threshold, normalize=normalize, return_summary=return_summary)
     inputs = _extract_balance_inputs(
         data=data,
         estimate=estimate,
@@ -432,4 +409,28 @@ def run_unconfoundedness_diagnostics(
     return report
 
 
-__all__ = ["run_unconfoundedness_diagnostics"]
+def validate_unconfoundedness_balance(
+    data: CausalData | MultiCausalData,
+    estimate: CausalEstimate | MultiCausalEstimate,
+    *,
+    threshold: float = 0.1,
+    normalize: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """Return weighted and unweighted balance measures and weighting settings."""
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_unconfoundedness_validation import validate_unconfoundedness_balance as validate_multi_balance
+        return validate_multi_balance(data, estimate, threshold=threshold, normalize=normalize)
+    report = run_unconfoundedness_diagnostics(
+        data, estimate, threshold=threshold, normalize=normalize, return_summary=False,
+    )
+    return {
+        **report["balance"],
+        "score": report["params"]["score"],
+        "normalized": report["params"]["normalize"],
+        "threshold": threshold,
+        "treatment_names": data.treatment_names,
+        "baseline_treatment": 0,
+    }
+
+
+__all__ = ["run_unconfoundedness_diagnostics", "validate_unconfoundedness_balance"]

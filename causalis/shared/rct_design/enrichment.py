@@ -199,6 +199,7 @@ class PrognosticEnrichment:
             raise ValueError(
                 "data must be CausalData or binary-treatment RctCausalData."
             )
+        treatment_name = data.treatment_name
         if outcome is not None and outcome != data.outcome_name:
             raise ValueError("outcome must match the declared CausalData outcome.")
         if data.user_id_name is None:
@@ -252,7 +253,7 @@ class PrognosticEnrichment:
                 "The analysis split must contain both train and evaluation users."
             )
         training_arm = 1 if self.training_source == "treatment" else 0
-        training = train & (frame[data.treatment_name].to_numpy() == training_arm)
+        training = train & (frame[treatment_name].to_numpy() == training_arm)
         if not training.any() or y.iloc[np.flatnonzero(training)].nunique() != 2:
             raise ValueError(
                 "The chosen training arm must contain both binary outcome classes; use more training data."
@@ -291,7 +292,7 @@ class PrognosticEnrichment:
         self.training_source_ = self.training_source
         self._frame = frame
         self._partition = partition
-        self._treatment = data.treatment_name
+        self._treatment = treatment_name
         self._outcome = data.outcome_name
         self._confounders = list(data.confounders_names)
         self._user_id = data.user_id_name

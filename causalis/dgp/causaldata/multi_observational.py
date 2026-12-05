@@ -7,7 +7,8 @@ from typing import Callable, List, Optional, Union
 import numpy as np
 import pandas as pd
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
+from causalis.data_contracts.multicausaldata import MultiCausalData as MultiCausalData
 from .sampling import _deterministic_ids
 
 from .multi_functional import generate_multitreatment
@@ -39,7 +40,7 @@ def _run_multitreatment_26(
     tau: List[Optional[Callable[[np.ndarray], np.ndarray]]],
     alpha_y: float = 0.0,
     gamma_shape: float = 2.0,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     # Centralized wrapper so binary/gamma variants share calibration + naming conventions.
     return generate_multitreatment(
         n=n,
@@ -67,14 +68,14 @@ def generate_multitreatment_gamma_26(
     seed: int = 42,
     include_oracle: bool = False,
     return_causal_data: bool = True,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     r"""
     Pre-configured multi-treatment dataset with Gamma-distributed outcome.
 
     - 3 treatment classes: ``d_0`` (control), ``d_1``, ``d_2``
     - 8 confounders with realistic marginals sampled through a Gaussian copula
     - Gamma outcome with log-link confounding and heterogeneous arm effects
-    - Stable, unique ``user_id`` values, registered in ``MultiCausalData`` when returned
+    - Stable, unique ``user_id`` values, registered in ``CausalData`` when returned
 
     Examples
     --------
@@ -198,7 +199,7 @@ def generate_multitreatment_gamma_26(
         alpha_y=0.0,
         gamma_shape=2.0,
         seed=seed,
-        include_oracle=include_oracle,
+        include_oracle=include_oracle and not return_causal_data,
         return_causal_data=False,
     )
     df.insert(0, "user_id", _deterministic_ids(np.random.default_rng(seed), len(df)))
@@ -206,7 +207,7 @@ def generate_multitreatment_gamma_26(
     if not return_causal_data:
         return df
 
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=_D_NAMES,
@@ -221,7 +222,7 @@ def generate_multitreatment_binary_26(
     seed: int = 42,
     include_oracle: bool = False,
     return_causal_data: bool = True,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     r"""
     Pre-configured multi-treatment dataset with Binary outcome.
 
@@ -355,7 +356,7 @@ def generate_multitreatment_irm_26(
     seed: int = 42,
     include_oracle: bool = False,
     return_causal_data: bool = True,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     # Backward-compatible alias.
     return generate_multitreatment_gamma_26(
         n=n,

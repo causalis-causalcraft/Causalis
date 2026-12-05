@@ -1,6 +1,6 @@
 import numpy as np
 
-from causalis.scenarios.multi_unconfoundedness.dgp import generate_multitreatment_binary_26
+from causalis.scenarios.unconfoundedness.dgp import generate_multitreatment_binary_26
 
 
 def test_binary_26_oracle_g_and_cate_columns_are_consistent():

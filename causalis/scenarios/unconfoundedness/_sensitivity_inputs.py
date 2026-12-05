@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any, Dict, Optional
 import numpy as np
+from causalis.data_contracts import CausalData
 from . import _sensitivity_core as core
 from ._sensitivity_core import _finite_vector
 from ._score_utils import _compute_ipw_components
@@ -15,10 +16,17 @@ def _diagnostic_value(diag: Any, key: str, default: Any = None) -> Any:
     return diag.get(key, default) if isinstance(diag, dict) else getattr(diag, key, default)
 
 
+def _estimate_snapshot(effect: Any) -> Any:
+    if isinstance(effect, dict) and hasattr(effect.get("estimate"), "ci_lower_absolute"):
+        return effect["estimate"]
+    return effect
+
+
 def _sensitivity_reference(effect: Any):
     """Recover the fitted sampling reference without reloading mutable data."""
     from scipy.stats import norm, t
 
+    effect = _estimate_snapshot(effect)
     model = _sensitivity_model(effect)
     diag = (
         effect.get("diagnostic_data")
@@ -99,6 +107,8 @@ def _resolve_sensitivity_label(
         model = effect_estimation.get("model", model)
 
     data_obj = getattr(model, "data", getattr(model, "data_contracts", None))
+    if isinstance(data_obj, CausalData):
+        return data_obj.treatment_name
     treatment = getattr(data_obj, "treatment", None)
     if hasattr(treatment, "name"):
         return str(treatment.name)
@@ -154,6 +164,7 @@ def _pull_theta_se_ci(
     effect_estimation: Any, alpha: float
 ) -> tuple[float, float, tuple[float, float]]:
     """Extract the estimate and SE, rebuilding the Wald CI at the requested alpha."""
+    effect_estimation = _estimate_snapshot(effect_estimation)
     reference, _ = _sensitivity_reference(effect_estimation)
 
     if hasattr(effect_estimation, "value") and hasattr(
@@ -226,7 +237,8 @@ class ResolvedEstimate:
 
     def elements(self) -> dict[str, Any]:
         diag = self.diagnostic_data
-        if diag is not None and _diagnostic_value(diag, "sigma2") is not None:
+        moments = ("sigma2", "nu2", "psi_sigma2", "psi_nu2", "psi")
+        if diag is not None and all(_diagnostic_value(diag, key) is not None for key in moments):
             elements = {
                 key: _diagnostic_value(diag, key)
                 for key in (
@@ -248,10 +260,11 @@ class ResolvedEstimate:
             raise ValueError(
                 "Sensitivity elements are unavailable; pass a fitted IRM with diagnostics."
             )
-        if diag is not None:
+        if diag is not None or hasattr(_estimate_snapshot(self.source), "estimand"):
             # Legacy snapshots may need to recover sensitivity moments from a
             # model reference. A later refit must not supply another fit's IFs.
-            if not np.isclose(self.theta, float(self.model.coef_[0]), rtol=1e-12, atol=1e-14):
+            if (self.score != _normalize_ate_atte_score(getattr(self.model, "score", self.score))
+                    or not np.isclose(self.theta, float(self.model.coef_[0]), rtol=1e-12, atol=1e-14)):
                 raise ValueError("Saved diagnostics do not match the fitted model state; refit with diagnostics.")
             saved_fingerprint = _diagnostic_value(diag, "sample_fingerprint")
             current_fingerprint = getattr(self.model, "_fit_sample_fingerprint_", None)
@@ -277,21 +290,24 @@ class ResolvedEstimate:
 
     @property
     def cached_result(self) -> Any:
-        if isinstance(self.source, dict):
-            return self.source.get("bias_aware")
-        if not hasattr(self.source, "value"):
-            return None
+        if isinstance(self.source, dict) and self.source.get("bias_aware") is not None:
+            return self.source["bias_aware"]
         diag = self.diagnostic_data
-        if isinstance(diag, dict):
-            return diag.get("sensitivity_analysis") or diag.get("bias_aware")
-        return getattr(diag, "sensitivity_analysis", None) or getattr(
-            diag, "bias_aware", None
-        )
+        if diag is not None:
+            return _diagnostic_value(diag, "sensitivity_analysis") or _diagnostic_value(diag, "bias_aware")
+        if self.source is self.model or (
+            isinstance(self.source, dict) and not {"estimate", "coefficient", "std_error"} & self.source.keys()
+        ):
+            return getattr(self.model, "sensitivity_result", None)
+        return None
 
     def cache_result(self, result: Any) -> None:
         """Explicitly persist a completed analysis at the application boundary."""
         if isinstance(self.source, dict):
             self.source["bias_aware"] = result
+        elif self.source is self.model:
+            self.model.sensitivity_result = result
+            self.model.sensitivity_summary = result.text_summary()
         if isinstance(self.diagnostic_data, dict):
             self.diagnostic_data["sensitivity_analysis"] = result
         elif self.diagnostic_data is not None:
@@ -313,19 +329,22 @@ def resolve_estimate(effect: Any, alpha: float = 0.05) -> ResolvedEstimate:
         raise TypeError(
             "Pass a CausalEstimate, result dictionary, or fitted IRM model."
         )
+    snapshot = _estimate_snapshot(effect)
     model = _sensitivity_model(effect)
+    if model is None and snapshot is not effect:
+        model = _sensitivity_model(snapshot)
     diag = (
-        effect.get("diagnostic_data")
-        if isinstance(effect, dict)
-        else getattr(effect, "diagnostic_data", None)
+        snapshot.get("diagnostic_data")
+        if isinstance(snapshot, dict)
+        else getattr(snapshot, "diagnostic_data", None)
     )
     return ResolvedEstimate(
         source=effect,
         model=model,
         diagnostic_data=diag,
         alpha=float(alpha),
-        score=_resolve_sensitivity_score(effect, model, None),
-        label=_resolve_sensitivity_label(effect, model=model),
+        score=_resolve_sensitivity_score(snapshot, model, None),
+        label=_resolve_sensitivity_label(snapshot, model=model),
     )
 
 
@@ -383,10 +402,9 @@ def compute_irm_sensitivity_elements(
         psi = getattr(model, "psi_", None)
     psi_arr = None if psi is None else _finite_vector(psi, "psi", n)
 
+    is_atte = _normalize_ate_atte_score(score) == "ATTE"
+    normalize_ipw = not is_atte and bool(getattr(model, "normalize_ipw", False))
     if inv_m is None or inv_1m is None:
-        normalize_ipw = (
-            bool(getattr(model, "normalize_ipw", False)) if model is not None else False
-        )
         _, _, inv_m_arr, inv_1m_arr = _compute_ipw_components(
             d=d_arr,
             m_hat=m_hat_arr,
@@ -418,6 +436,8 @@ def compute_irm_sensitivity_elements(
         inv_m=inv_m_arr,
         inv_1m=inv_1m_arr,
         psi=psi_arr,
+        normalize_weights=is_atte or getattr(model, "weights", None) is not None,
+        normalize_ipw=normalize_ipw,
     )
     elements["cluster_codes"] = getattr(model, "cluster_codes_", None)
     elements["cluster_name"] = getattr(model, "_fit_cluster_name_", None)

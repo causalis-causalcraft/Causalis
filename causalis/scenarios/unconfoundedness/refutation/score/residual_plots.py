@@ -8,8 +8,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
 
 from .._shared import _aligned_data_array, _resolve_cluster_context
 
@@ -216,8 +217,8 @@ def _resolve_residual_inputs(
 
 
 def plot_residual_diagnostics(
-    estimate: CausalEstimate,
-    data: Optional[CausalData] = None,
+    estimate: CausalEstimate | MultiCausalEstimate,
+    data: Optional[CausalData | MultiCausalData] = None,
     *,
     clip_propensity: float = 1e-6,
     n_bins: int = 20,
@@ -235,8 +236,14 @@ def plot_residual_diagnostics(
     r"""
     Plot residual diagnostics for nuisance models.
 
-    Panels
-    ------
+    A one-hot estimate produces a residual-versus-fitted panel for every arm
+    and a shared calibration panel. The scatter limit applies within each arm.
+    Binned outcome residual means use every finite observation in that arm.
+    The shared calibration panel plots each arm's binned treatment residuals
+    across the fitted sample.
+
+    Scalar binary panels
+    --------------------
     1. Treated-only: ``u1 = y - g1`` vs ``g1``.
     2. Control-only: ``u0 = y - g0`` vs ``g0``.
     3. Binned calibration error: ``E[d - m | m in bin]`` vs binned ``m``.
@@ -258,10 +265,14 @@ def plot_residual_diagnostics(
 
     Parameters
     ----------
-    estimate : CausalEstimate
-        Estimate with diagnostic data (`m_hat`, `g0_hat`; optionally `g1_hat`, `y`, `d`).
-    data : CausalData, optional
-        Optional fallback source for `y` and `d` when missing in diagnostic data.
+    estimate : CausalEstimate or MultiCausalEstimate
+        Estimate with diagnostic data. Scalar binary estimates use
+        ``m_hat``, ``g0_hat``, and ``g1_hat``. One-hot estimates use
+        ``g_hat`` and ``m_hat`` of shape ``(n, K)`` in fitted arm order,
+        using ``m_hat_raw`` in place of ``m_hat`` when available.
+    data : CausalData or MultiCausalData, optional
+        Fitted dataset used to recover outcomes ``y`` and treatment
+        assignments ``d`` when missing from the diagnostic data.
     clip_propensity : float, default 1e-6
         Clipping epsilon for propensity values in the treatment-residual panel.
     n_bins : int, default 20
@@ -278,7 +289,8 @@ def plot_residual_diagnostics(
     random_state : int, optional, default 42
         Random seed used when ``max_scatter_points`` triggers scatter sampling.
     figsize : tuple, default (14.0, 4.8)
-        Figure size.
+        Figure size. The default scales to a multi-row grid when the one-hot
+        plot has more than three panels.
     dpi : int, default 220
         Dots per inch.
     font_scale : float, default 1.10
@@ -324,9 +336,16 @@ def plot_residual_diagnostics(
     ...     random_state=3141,
     ... )
     >>> estimate = irm.fit().estimate(score="ATE")
-    >>> fig = plot_residual_diagnostics(estimate, data=data)  # doctest: +SKIP
+    >>> fig = plot_residual_diagnostics(estimate, data=data)
     """
 
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_residual_plots import plot_residual_diagnostics as plot_multi_residuals
+        return plot_multi_residuals(
+            estimate, data, clip_propensity=clip_propensity, n_bins=n_bins, marker_size=marker_size,
+            alpha=alpha, max_scatter_points=max_scatter_points, random_state=random_state, figsize=figsize,
+            dpi=dpi, font_scale=font_scale, save=save, save_dpi=save_dpi, transparent=transparent,
+        )
     resolved = _resolve_residual_inputs(
         estimate=estimate,
         data=data,

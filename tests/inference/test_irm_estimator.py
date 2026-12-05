@@ -225,3 +225,82 @@ def test_irm_old_trimming_constructor_args_are_removed():
             ml_m=_FeaturePropensityClassifier(),
             trimming_rule="truncate",
         )
+
+
+@pytest.mark.parametrize("effect", [1, 5])
+def test_numeric_outcome_classifier_predicts_conditional_means_and_cate(effect):
+    from sklearn.dummy import DummyClassifier
+    from sklearn.tree import DecisionTreeClassifier
+
+    x = np.repeat([0, 1], 200)
+    d = np.r_[np.repeat([0, 1], [160, 40]), np.repeat([0, 1], [40, 160])]
+    data = CausalData(
+        df=pd.DataFrame({"y": 1 + x + effect * d, "d": d, "x": x}),
+        treatment="d", outcome="y", confounders=["x"],
+    )
+    model = IRM(data, ml_g=DecisionTreeClassifier(), ml_m=DummyClassifier(),
+                n_folds=2, random_state=3).fit()
+    np.testing.assert_array_equal(model.g0_hat_, 1 + x)
+    np.testing.assert_array_equal(model.g1_hat_, 1 + x + effect)
+    assert model.estimate().value == pytest.approx(effect)
+    np.testing.assert_array_equal(model.predict_cate(np.array([[0], [1]])), [effect, effect])
+
+
+@pytest.mark.parametrize("as_dict", [False, True])
+def test_overlap_drop_applies_mask_before_normalizing_weights(as_dict):
+    data = make_overlap_policy_data()
+    n = len(data.df)
+    weights = np.linspace(0.1, 3.0, n)
+    weights_bar = weights[::-1]
+    model = IRM(
+        data, ml_g=LinearRegression(), ml_m=_FeaturePropensityClassifier(),
+        weights={"weights": weights, "weights_bar": weights_bar[:, None]} if as_dict else weights,
+        overlap_policy="drop", overlap_threshold=0.1, random_state=12,
+    ).fit()
+    result = model.estimate()
+    mask = model.overlap_mask_
+    np.testing.assert_allclose(result.diagnostic_data.w, weights[mask] / weights[mask].mean())
+    expected_bar = weights_bar if as_dict else weights
+    np.testing.assert_allclose(result.diagnostic_data.w_bar, expected_bar[mask] / weights[mask].mean())
+
+
+def test_zero_overlap_threshold_requires_strictly_interior_predictions():
+    from sklearn.tree import DecisionTreeClassifier
+
+    data = make_overlap_policy_data()
+    with pytest.raises(ValueError, match="strictly between zero and one"):
+        IRM(data, ml_g=LinearRegression(), ml_m=DecisionTreeClassifier(),
+            n_folds=3, overlap_threshold=0, random_state=12).fit()
+    model = IRM(data, ml_g=LinearRegression(), ml_m=_FeaturePropensityClassifier(),
+                n_folds=3, overlap_threshold=0, random_state=12).fit()
+    np.testing.assert_array_equal(model.m_hat_, data.df.x_propensity)
+
+
+def test_zero_baseline_keeps_exact_nonzero_absolute_effect():
+    from sklearn.dummy import DummyClassifier, DummyRegressor
+
+    data = make_overlap_policy_data()
+    data.df["y"] = 2.0 * data.df.d
+    model = IRM(data, ml_g=DummyRegressor(), ml_m=DummyClassifier(),
+                relative_baseline_min=0, random_state=3).fit()
+    with pytest.warns(RuntimeWarning, match="Relative effect baseline"):
+        result = model.estimate()
+    assert result.ci_lower_absolute == result.value == result.ci_upper_absolute == 2.0
+    assert result.p_value == 0.0 and result.is_significant
+    assert np.isnan(result.value_relative)
+
+
+def test_weighted_heterogeneous_effect_has_positive_sampling_variance():
+    from sklearn.dummy import DummyClassifier
+    from sklearn.tree import DecisionTreeRegressor
+
+    x = np.repeat([0, 1], 200)
+    d = np.tile([0, 1], 200)
+    w = 1 + 3 * x
+    data = CausalData(df=pd.DataFrame({"y": 2 + d / w, "d": d, "x": x}),
+                      treatment="d", outcome="y", confounders=["x"])
+    model = IRM(data, ml_g=DecisionTreeRegressor(), ml_m=DummyClassifier(),
+                weights=w, n_folds=2, random_state=3).fit()
+    result = model.estimate()
+    assert result.value == pytest.approx(0.4)
+    assert model.se[0] == pytest.approx(0.012015028183722215)

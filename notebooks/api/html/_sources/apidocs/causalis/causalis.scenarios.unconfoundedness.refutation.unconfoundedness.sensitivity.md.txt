@@ -27,6 +27,18 @@
   - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis
     :summary:
     ```
+* - {py:obj}`get_sensitivity_summary <causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary
+    :summary:
+    ```
+* - {py:obj}`sensitivity_benchmark <causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark
+    :summary:
+    ```
+* - {py:obj}`sensitivity_benchmark_group <causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group
+    :summary:
+    ```
 ````
 
 ### Data
@@ -46,30 +58,51 @@
 ````{py:data} __all__
 :canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.__all__
 :value: >
-   ['sensitivity_analysis', 'sensitivity_benchmark', 'sensitivity_benchmark_group', 'run_sensitivity_pr...
+   ['compute_bias_aware_ci', 'sensitivity_analysis', 'sensitivity_benchmark', 'sensitivity_benchmark_gr...
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.__all__
 ```
 
 ````
 
-````{py:function} compute_bias_aware_ci(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, *, cf_y: float | None = None, cf_d: float | None = None, rho: float = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
+````{py:function} compute_bias_aware_ci(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, context=None, *, cf_y: float | None = None, cf_d: float | numpy.ndarray | None = None, rho: float | numpy.ndarray = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.compute_bias_aware_ci
 ```
 ````
 
-````{py:function} sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, *, cf_y: float | None = None, cf_d: float | None = None, rho: float = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
+````{py:function} sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, context=None, *, cf_y: float | None = None, cf_d: float | numpy.ndarray | None = None, rho: float | numpy.ndarray = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_analysis
 ```
 ````
 
-````{py:function} interpret_sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, *, cf_y: float | None = None, cf_d: float | None = None, rho: float = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
+````{py:function} interpret_sensitivity_analysis(effect_estimation: typing.Dict[str, typing.Any] | typing.Any, context=None, *, cf_y: float | None = None, cf_d: float | numpy.ndarray | None = None, rho: float | numpy.ndarray = 1.0, H0: float = 0.0, alpha: float = 0.05, use_signed_rr: bool = False, r2_y: float | None = None, r2_d: float | None = None) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.interpret_sensitivity_analysis
+```
+````
+
+````{py:function} get_sensitivity_summary(effect_estimation: typing.Any, context: typing.Any = None, label: str | None = None) -> str | None
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.get_sensitivity_summary
+```
+````
+
+````{py:function} sensitivity_benchmark(effect_estimation: typing.Any, data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData | list[str] | None = None, benchmarking_set: list[str] | str | dict | None = None, fit_args: dict | None = None) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark
+```
+````
+
+````{py:function} sensitivity_benchmark_group(effect_estimation: typing.Any, data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, benchmarking_group: list[str], fit_args: dict | None = None) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.unconfoundedness.sensitivity.sensitivity_benchmark_group
 ```
 ````

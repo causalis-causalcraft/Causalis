@@ -78,7 +78,9 @@ The significance level (e.g., 0.05).
 p_value : float, optional
 The p-value from the test.
 is_significant : bool
-Whether the result is statistically significant at alpha.
+Pointwise test decision for each active arm at alpha.
+is_significant_bonferroni : list of bool, optional
+Test decisions controlling the family-wise error rate over active arms.
 n_treated : int
 Number of units in the treatment group.
 n_control : int
@@ -177,6 +179,12 @@ validated to form a valid model.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.is_significant_bonferroni">
+<span class="sig-name descname"><span class="pre">is_significant_bonferroni</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.is_significant_bonferroni" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.n_treated">
 <span class="sig-name descname"><span class="pre">n_treated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.n_treated" title="Link to this definition">¶</a></dt>
 <dd><p>None</p>
@@ -244,7 +252,7 @@ validated to form a valid model.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.diagnostic_data">
-<span class="sig-name descname"><span class="pre">diagnostic_data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="causalis.data_contracts.causal_diagnostic_data.html#causalis.data_contracts.causal_diagnostic_data.DiagnosticData" title="causalis.data_contracts.causal_diagnostic_data.DiagnosticData"><span class="pre">causalis.data_contracts.causal_diagnostic_data.DiagnosticData</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.diagnostic_data" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">diagnostic_data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.causal_diagnostic_data.html#causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData" title="causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData"><span class="pre">causalis.data_contracts.causal_diagnostic_data.MultiUnconfoundednessDiagnosticData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="causalis.data_contracts.causal_diagnostic_data.html#causalis.data_contracts.causal_diagnostic_data.DiagnosticData" title="causalis.data_contracts.causal_diagnostic_data.DiagnosticData"><span class="pre">causalis.data_contracts.causal_diagnostic_data.DiagnosticData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#causalis.data_contracts.multicausal_estimate.MultiCausalEstimate.diagnostic_data" title="Link to this definition">¶</a></dt>
 <dd><p>None</p>
 </dd></dl>
 

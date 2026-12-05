@@ -6,17 +6,30 @@ from __future__ import annotations
 
 import hashlib
 import os
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 
 import pandas as pd
 import numpy as np
 import pandas.api.types as pdtypes
 from typing import Union, List, Optional, Any, ClassVar
-from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
 
 _PARALLEL_DUPLICATE_CHECK_MIN_CELLS = 5_000_000
 _MAX_DUPLICATE_CHECK_WORKERS = 8
+
+
+def _frame_from_owned_columns(source: pd.DataFrame, columns: dict) -> pd.DataFrame:
+    """Assemble independent columns and preserve metadata from the source frame."""
+    frame = pd.DataFrame(columns, index=source.index.copy(), copy=False)
+    frame.columns = source.columns.take(source.columns.get_indexer(frame.columns))
+    if source.attrs:
+        frame.attrs = deepcopy(source.attrs)
+    if not source.flags.allows_duplicate_labels:
+        frame.flags.allows_duplicate_labels = False
+    return frame
 
 
 class CausalData(BaseModel):
@@ -35,7 +48,12 @@ class CausalData(BaseModel):
         Used columns cannot contain missing values. Numeric roles must contain
         real, finite values representable within the float64 range.
     treatment_name : str
-        Column name representing the treatment variable.
+        Name of the single binary treatment column, when applicable.
+    treatment_names : list[str]
+        Treatment columns in order. One-hot input takes 2 to 15 columns, with
+        exactly one assigned group per row and at least one row per group.
+    control_treatment : str, optional
+        Required control column for one-hot input. It is ordered first.
     outcome_name : str
         Column name representing the outcome variable.
     confounders_names : List[str]
@@ -51,6 +69,10 @@ class CausalData(BaseModel):
 
     Notes
     -----
+    A scalar ``treatment`` uses exact 0/1 values. For one-hot input, values
+    within 1e-12 of 0 or 1 are accepted and stored as int8. The ``treatment``
+    accessor returns a Series in the scalar case and an independent DataFrame
+    for one-hot input. ``treatments`` always returns an independent DataFrame.
     Validation applies at initialization; the public DataFrame remains mutable.
     Estimator-specific requirements, such as nonempty confounders, fold support,
     learner compatibility, and overlap after fitting, are checked by estimators.
@@ -61,8 +83,12 @@ class CausalData(BaseModel):
         extra="forbid",
     )
 
+    MAX_TREATMENTS: ClassVar[int] = 15
+    FLOAT_TOL: ClassVar[float] = 1e-12
+
     df: pd.DataFrame
-    treatment_name: str = Field(alias="treatment")
+    treatment_names: list[str]
+    control_treatment: str | None = None
     outcome_name: str = Field(alias="outcome")
     confounders_names: List[str] = Field(alias="confounders", default_factory=list)
     user_id_name: Optional[str] = Field(alias="user_id", default=None)
@@ -72,11 +98,13 @@ class CausalData(BaseModel):
     def from_df(
             cls,
             df: pd.DataFrame,
-            treatment: str,
-            outcome: str,
+            treatment: str | None = None,
+            outcome: str | None = None,
             confounders: Optional[Union[str, List[str]]] = None,
             user_id: Optional[str] = None,
             *,
+            treatment_names: list[str] | None = None,
+            control_treatment: str | None = None,
             cluster: Optional[str] = None,
             **kwargs: Any
     ) -> 'CausalData':
@@ -87,8 +115,13 @@ class CausalData(BaseModel):
         ----------
         df : pd.DataFrame
             The DataFrame containing the data_contracts.
-        treatment : str
-            Column name representing the treatment variable.
+        treatment : str, optional
+            Single binary treatment column, with control encoded as 0.
+        treatment_names : list[str], optional
+            One-hot columns for all groups, including the control. Supply
+            either this argument or a single binary ``treatment``.
+        control_treatment : str, optional
+            Name of the control column when using one-hot treatment.
         outcome : str
             Column name representing the outcome  variable.
         confounders : Union[str, List[str]], optional
@@ -106,17 +139,79 @@ class CausalData(BaseModel):
         CausalData
             A validated CausalData instance.
         """
+        if treatment is not None:
+            kwargs["treatment"] = treatment
+        if treatment_names is not None:
+            kwargs["treatment_names"] = treatment_names
         return cls(
             df=df,
-            treatment=treatment,
             outcome=outcome,
             confounders=confounders,
             user_id=user_id,
             cluster=cluster,
+            control_treatment=control_treatment,
             **kwargs
         )
 
-    @field_validator("treatment_name", "outcome_name", "user_id_name", "cluster_name")
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_treatment_input(cls, data: Any) -> Any:
+        """Distinguish the legacy scalar aliases from the explicit one-hot API."""
+        if not isinstance(data, Mapping):
+            return data
+        fields = [key for key in ("treatment", "treatment_name", "treatment_names") if key in data]
+        if len(fields) != 1:
+            raise ValueError("Provide exactly one of treatment (or treatment_name) and treatment_names.")
+
+        values = dict(data)
+        key = fields[0]
+        if key != "treatment_names":
+            if values.get("control_treatment") is not None:
+                raise ValueError("A single binary treatment uses 0 as control; omit control_treatment.")
+            values["treatment_names"] = [values.pop(key)]
+            return values
+
+        names = values[key]
+        if not isinstance(names, list) or not 2 <= len(names) <= cls.MAX_TREATMENTS:
+            raise ValueError(f"treatment_names must contain 2 to {cls.MAX_TREATMENTS} one-hot columns.")
+        if any(not isinstance(name, str) or not name.strip() for name in names):
+            raise ValueError("treatment_names must contain non-empty column names.")
+        if len(set(names)) != len(names):
+            raise ValueError("treatment_names contains duplicate names.")
+        # MultiCausalData accepts surrounding whitespace in these role arguments.
+        for field in ("control_treatment", "outcome", "outcome_name", "user_id", "user_id_name"):
+            if isinstance(values.get(field), str):
+                values[field] = values[field].strip()
+        control = values.get("control_treatment")
+        if not isinstance(control, str) or control not in names:
+            raise ValueError("control_treatment must name one of the one-hot treatment columns.")
+        values[key] = [control, *(name for name in names if name != control)]
+        return values
+
+    @model_serializer(mode="wrap")
+    def _serialize_treatment(self, handler, info):
+        """Keep binary dumps readable by the legacy constructor and current one."""
+        result = handler(self)
+        if len(self.treatment_names) == 1:
+            included = "treatment_names" in result or (info.include is not None and "treatment_name" in info.include)
+            result.pop("treatment_names", None)
+            if included and (info.exclude is None or "treatment_name" not in info.exclude):
+                result["treatment" if info.by_alias else "treatment_name"] = self.treatment_name
+            result.pop("control_treatment", None)
+        return result
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """Restore the scalar field saved by earlier binary models and datasets."""
+        super().__setstate__(state)
+        fields = self.__dict__
+        if "treatment_name" in fields and "treatment_names" not in fields:
+            fields["treatment_names"] = [fields.pop("treatment_name")]
+            fields["control_treatment"] = None
+            fields.setdefault("cluster_name", None)
+            self.__pydantic_fields_set__.discard("treatment_name")
+            self.__pydantic_fields_set__.add("treatment_names")
+
+    @field_validator("outcome_name", "user_id_name", "cluster_name")
     @classmethod
     def _validate_role_name(cls, value: Optional[str], info: Any) -> Optional[str]:
         if value is not None and not value.strip():
@@ -164,128 +259,71 @@ class CausalData(BaseModel):
 
     @model_validator(mode='after')
     def _validate_and_normalize(self) -> 'CausalData':
-        """
-        Perform complex validation and normalize the stored DataFrame.
-
-        This validator:
-        1. Checks that the input has rows and no duplicate column names.
-        2. Ensures role names are nonblank, disjoint, and present in the DataFrame.
-        3. Rejects missing values before performing numeric reductions.
-        4. Validates real, finite numeric roles and nonconstant outcome/treatment/confounders.
-        5. Validates binary treatment and optional identifiers before copying data.
-        6. Subsets the DataFrame and canonicalizes treatment/boolean features.
-        7. Checks for duplicate column values on the normalized data.
-
-        Returns
-        -------
-        CausalData
-            The validated and normalized CausalData instance.
-
-        Raises
-        ------
-        ValueError
-            If any validation step fails (e.g., missing columns, NaN values, constant roles).
-        """
+        """Check column roles and build an owned frame with canonical indicators."""
         df = self.df
-        treatment = self.treatment_name
-        outcome = self.outcome_name
-        confounders = self.confounders_names
-        identifier_columns = {self.user_id_name, self.cluster_name}
 
-        # 0. Guard against duplicate column names
         if df.columns.has_duplicates:
             dupes = df.columns[df.columns.duplicated()].unique().tolist()
             raise ValueError(f"DataFrame has duplicate column names: {dupes}. This is not supported.")
         if len(df) == 0:
             raise ValueError("DataFrame must contain at least one row; empty datasets are not allowed.")
 
-        # 1. Disjoint role validation
-        roles = self._get_roles()
-        for role, col in list(roles.items()) + [("confounders", col) for col in confounders]:
+        # Index roles by column only after checking for overlapping declarations.
+        roles: dict[str, str] = {}
+        declarations = self._get_roles() + [("confounder", col) for col in self.confounders_names]
+        for role, col in declarations:
             if not col.strip():
                 raise ValueError(f"Column name specified as {role} must be non-empty.")
-
-        # Check for overlaps between primary roles
-        role_names = list(roles.keys())
-        for i, r1 in enumerate(role_names):
-            for r2 in role_names[i+1:]:
-                if roles[r1] == roles[r2]:
-                    raise ValueError(f"Column '{roles[r1]}' cannot be both {r1} and {r2}.")
-
-        role_columns = set(roles.values())
-        overlap = [c for c in confounders if c in role_columns]
-        if overlap:
-            raise ValueError(
-                "confounder columns must be disjoint from treatment/outcome/user_id/cluster" + self._get_additional_roles_error_msg() + "; overlapping columns: "
-                + ", ".join(overlap)
-            )
-
-        # 2. Check if all specified columns exist in df
-        all_columns = set(df.columns)
-        for role_name, col in roles.items():
-            if col not in all_columns:
-                raise ValueError(f"Column '{col}' specified as {role_name} does not exist in the DataFrame.")
-        
-        for col in confounders:
-            if col not in all_columns:
-                raise ValueError(f"Column '{col}' specified as confounders does not exist in the DataFrame.")
-
-        cols_to_check = list(dict.fromkeys(list(roles.values()) + confounders))
+            if col in roles:
+                if role == "confounder":
+                    raise ValueError(f"confounder columns must be disjoint from other roles; '{col}' is also {roles[col]}.")
+                raise ValueError(f"Column '{col}' cannot be both {roles[col]} and {role}.")
+            if col not in df.columns:
+                raise ValueError(f"Column '{col}' specified as {role} does not exist in the DataFrame.")
+            roles[col] = role
 
         # Missing values must be rejected before NumPy reductions, especially
         # for nullable extension dtypes. Keep only a column-sized mask alive.
-        if any(df[col].isna().any() for col in cols_to_check):
+        if any(df[col].isna().any() for col in roles):
             raise ValueError("DataFrame contains NaN values in used columns, which are not allowed.")
 
-        # Include numeric roles declared by subclasses, such as IV instruments.
-        for role, col in roles.items():
-            if col not in identifier_columns:
-                self._validate_numeric_values(df[col], role)
-        for col in confounders:
-            self._validate_numeric_values(df[col], "confounders")
-
-        if self._is_constant_series(df[outcome]):
-            raise ValueError(
-                f"Column '{outcome}' specified as outcome is constant (has zero variance / single unique value), "
-                f"which is not allowed for causal inference."
-            )
-
-        if self._is_constant_series(df[treatment]):
-            raise ValueError(
-                f"Column '{treatment}' specified as treatment is constant (has zero variance / single unique value), "
-                f"which is not allowed for causal inference."
-            )
+        for col, role in roles.items():
+            if role in ("cluster", "user_id"):
+                continue
+            self._validate_numeric_values(df[col], role)
+            if role in ("outcome", "confounder") and self._is_constant_series(df[col]):
+                raise ValueError(f"Column '{col}' specified as {role} is constant (has zero variance).")
 
         self._validate_additional_roles(df)
-
-        for col in confounders:
-            if self._is_constant_series(df[col]):
-                raise ValueError(
-                    f"Column '{col}' specified as confounder is constant (has zero variance / single unique value), "
-                    f"which is not allowed for causal inference."
-                )
-
         if self.cluster_name is not None:
             self._validate_cluster_values(df[self.cluster_name])
         self._check_user_id_uniqueness(df)
 
-        # Validate treatment before copying the full stored table. The returned
-        # Series owns the canonical int8 values, so it can be installed directly.
-        binary_treatment = self._validate_and_cast_binary_treatment(df[treatment], treatment)
-        self.df = df[cols_to_check].copy()
-        self.df[treatment] = binary_treatment
-        for col in self.df.columns:
-            if col not in identifier_columns and pdtypes.is_bool_dtype(self.df[col]):
-                self.df[col] = self.df[col].astype("int8")
-            
-            # Identifier labels are opaque grouping keys, not numeric features.
-            if col not in identifier_columns:
-                if not pdtypes.is_numeric_dtype(self.df[col]):
-                    raise ValueError(
-                        f"All columns in stored DataFrame must be numeric; column '{col}' has dtype {self.df[col].dtype}."
-                    )
+        one_hot = len(self.treatment_names) > 1
+        counts = np.zeros(len(df), dtype=np.uint8) if one_hot else None
+        indicators = {}
+        for name in self.treatment_names:
+            indicator = self._binary_indicator(df[name], one_hot=one_hot)
+            indicators[name] = indicator
+            if counts is not None:
+                counts += indicator.view(np.uint8)
+        if counts is not None and not (counts == 1).all():
+            raise ValueError("Treatment columns must be one-hot encoded per row (exactly one assigned group).")
+        del counts  # Release the row-sized scratch space before copying covariates.
 
-        # 6. Check for duplicate column values on the normalized subset
+        # Each stored column owns its data. Build the table directly in role
+        # order to avoid copying a whole frame and replacing its indicators.
+        columns = {}
+        for col, role in roles.items():
+            if role == "treatment":
+                columns[col] = indicators[col]
+                continue
+            series = df[col]
+            if role not in ("cluster", "user_id") and pdtypes.is_bool_dtype(series):
+                columns[col] = series.to_numpy(dtype=np.int8, copy=True)
+            else:
+                columns[col] = series.array.copy()
+        self.df = _frame_from_owned_columns(df, columns)
         self._check_duplicate_column_values(self.df)
 
         return self
@@ -341,34 +379,29 @@ class CausalData(BaseModel):
                 f"Column '{series.name}' specified as cluster must contain at least two observed clusters."
             )
 
-    @staticmethod
-    def _validate_and_cast_binary_treatment(series: pd.Series, name: str) -> pd.Series:
-        """Validate exact {0,1}/boolean treatment encoding and cast to int8."""
-        if pdtypes.is_bool_dtype(series):
-            return series.astype("int8")
+    @classmethod
+    def _binary_indicator(cls, series: pd.Series, *, one_hot: bool) -> np.ndarray:
+        """Return owned int8 values after checking a finite, real numeric column."""
+        values = series.to_numpy(dtype=getattr(series.dtype, "numpy_dtype", None), copy=False)
+        if not (pdtypes.is_integer_dtype(series.dtype) or pdtypes.is_bool_dtype(series.dtype)):
+            if one_hot and pdtypes.is_float_dtype(series.dtype):
+                ones = np.isclose(values, 1, atol=cls.FLOAT_TOL, rtol=0)
+                zeros = np.isclose(values, 0, atol=cls.FLOAT_TOL, rtol=0)
+            else:
+                ones = values == 1
+                zeros = values == 0
+            if not (zeros | ones).all():
+                raise ValueError(f"Column '{series.name}' specified as treatment must be binary encoded in {{0,1}}.")
+            values = ones
 
-        if not pdtypes.is_numeric_dtype(series):
+        low, high = values.min(), values.max()
+        if low == high:
+            raise ValueError(f"Column '{series.name}' specified as treatment is constant after binary normalization.")
+        if low != 0 or high != 1:
             raise ValueError(
-                f"Column '{name}' specified as treatment must contain only int, float, or bool values."
+                f"Column '{series.name}' specified as treatment must be binary encoded in {{0,1}}."
             )
-        if pdtypes.is_complex_dtype(series):
-            raise ValueError(
-                f"Column '{name}' specified as treatment must contain only real int, float, or bool values."
-            )
-
-        values = pd.unique(series)
-        if not np.isfinite(np.asarray(values, dtype=float)).all():
-            raise ValueError(
-                f"Column '{name}' specified as treatment must contain only finite binary values 0/1."
-            )
-
-        value_set = set(np.asarray(values, dtype=float).tolist())
-        if value_set != {0.0, 1.0}:
-            raise ValueError(
-                f"Column '{name}' specified as treatment must be binary encoded in {{0,1}}. "
-                f"Found values: {sorted(value_set)}"
-            )
-        return series.astype("int8")
+        return values.astype(np.int8)
 
     @staticmethod
     def _is_constant_series(series: pd.Series) -> bool:
@@ -382,34 +415,16 @@ class CausalData(BaseModel):
         except (TypeError, ValueError):
             return bool(series.nunique(dropna=False) <= 1)
 
-    def _get_roles(self) -> dict[str, str]:
-        """
-        Get the primary roles and their column names.
-
-        Returns
-        -------
-        dict[str, str]
-            Mapping of role names to column names.
-        """
-        roles = {}
+    def _get_roles(self) -> list[tuple[str, str]]:
+        """Return primary (role, column) pairs in storage order."""
+        roles = []
         if self.user_id_name is not None:
-            roles["user_id"] = self.user_id_name
-        roles["outcome"] = self.outcome_name
-        roles["treatment"] = self.treatment_name
+            roles.append(("user_id", self.user_id_name))
+        roles.append(("outcome", self.outcome_name))
+        roles.extend(("treatment", name) for name in self.treatment_names)
         if self.cluster_name is not None:
-            roles["cluster"] = self.cluster_name
+            roles.append(("cluster", self.cluster_name))
         return roles
-
-    def _get_additional_roles_error_msg(self) -> str:
-        """
-        Hook for subclasses to add roles to error messages.
-
-        Returns
-        -------
-        str
-            Additional string for the error message.
-        """
-        return ""
 
     def _validate_additional_roles(self, df: pd.DataFrame):
         """
@@ -453,38 +468,48 @@ class CausalData(BaseModel):
         ValueError
             If two columns have identical values.
         """
-        cols = [self.outcome_name, self.treatment_name] + self.confounders_names
+        cols = [self.outcome_name, *self.treatment_names, *self.confounders_names]
         # Cluster labels may legitimately match treatment assignments or other
         # columns. They are metadata, so exclude them from duplicate screening.
         if self.user_id_name:
             cols.append(self.user_id_name)
 
-        # Unique columns preserving order
-        cols = list(dict.fromkeys(cols))
-
-        def _values_equal_ignore_dtype(a: pd.Series, b: pd.Series) -> bool:
-            # NaNs are forbidden earlier, so array_equal is safe here.
-            return np.array_equal(
-                a.to_numpy(dtype=object, copy=False),
-                b.to_numpy(dtype=object, copy=False),
+        duplicate = self._duplicate_column_pair(df, cols)
+        if duplicate is not None:
+            first, second = duplicate
+            raise ValueError(
+                f"Columns '{first}' ({self._get_column_type(first)}) and "
+                f"'{second}' ({self._get_column_type(second)}) have identical values, "
+                f"which is not allowed for causal inference. Only column names differ."
             )
 
-        signatures = self._column_value_signatures(df, cols)
+    @classmethod
+    def _duplicate_column_pair(cls, df: pd.DataFrame, cols: list[str]) -> tuple[str, str] | None:
+        """Screen 64 rows first, then confirm candidates across every row."""
+        candidates = cols
+        if len(df) > 64:
+            positions = np.linspace(0, len(df) - 1, 64, dtype=np.intp)
+            sample = pd.DataFrame({col: df[col].array.take(positions) for col in cols}, copy=False)
+            buckets = cls._column_value_signatures(sample, cols)
+            candidates = [col for group in buckets.values() if len(group) > 1 for col in group]
+        if len(candidates) < 2:
+            return None
 
-        for candidates in signatures.values():
-            if len(candidates) < 2:
-                continue
-
-            for i, col1 in enumerate(candidates):
-                for j in range(i + 1, len(candidates)):
-                    col2 = candidates[j]
-                    if _values_equal_ignore_dtype(df[col1], df[col2]):
-                        col1_role = self._get_column_type(col1)
-                        col2_role = self._get_column_type(col2)
-                        raise ValueError(
-                            f"Columns '{col1}' ({col1_role}) and '{col2}' ({col2_role}) have identical values, "
-                            f"which is not allowed for causal inference. Only column names differ."
+        for group in cls._column_value_signatures(df, candidates).values():
+            for i, first in enumerate(group):
+                for second in group[i + 1:]:
+                    # Check exact mixed-dtype equality, including integers
+                    # beyond float64 precision, without boxing entire columns.
+                    equal = all(
+                        np.array_equal(
+                            df[first].iloc[start:start + 65536].to_numpy(dtype=object),
+                            df[second].iloc[start:start + 65536].to_numpy(dtype=object),
                         )
+                        for start in range(0, len(df), 65536)
+                    )
+                    if equal:
+                        return first, second
+        return None
 
     @staticmethod
     def _column_value_signatures(
@@ -561,7 +586,7 @@ class CausalData(BaseModel):
         """
         if column_name == self.outcome_name:
             return "outcome"
-        elif column_name == self.treatment_name:
+        elif column_name in self.treatment_names:
             return "treatment"
         elif self.user_id_name and column_name == self.user_id_name:
             return "user_id"
@@ -586,15 +611,28 @@ class CausalData(BaseModel):
         return self.df[self.outcome_name]
 
     @property
-    def treatment(self) -> pd.Series:
-        """
-        Treatment column as a Series.
+    def treatment_name(self) -> str:
+        """Single binary treatment name; multiple arms have no scalar name."""
+        if len(self.treatment_names) != 1:
+            raise ValueError("A single binary treatment column is required; use treatment_names for one-hot data.")
+        return self.treatment_names[0]
 
-        Returns
-        -------
-        pd.Series
-            The treatment column.
-        """
+    @treatment_name.setter
+    def treatment_name(self, name: str) -> None:
+        if len(self.treatment_names) != 1:
+            raise ValueError("Cannot set a single treatment_name for one-hot data.")
+        self.treatment_names = [name]
+
+    @property
+    def treatments(self) -> pd.DataFrame:
+        """Independent indicator table, with control first for one-hot input."""
+        return self._copy_columns(self.treatment_names)
+
+    @property
+    def treatment(self) -> pd.Series | pd.DataFrame:
+        """Stored binary Series, or an independent table of one-hot indicators."""
+        if len(self.treatment_names) > 1:
+            return self.treatments
         if not self.treatment_name or self.treatment_name not in self.df.columns:
             return pd.Series(dtype=float)
         return self.df[self.treatment_name]
@@ -642,9 +680,10 @@ class CausalData(BaseModel):
         pd.DataFrame
             The DataFrame containing only confounder columns.
         """
-        if not self.confounders_names:
-            return self.df.iloc[:, 0:0].copy()
-        return self.df[self.confounders_names].copy()
+        return self._copy_columns(self.confounders_names)
+
+    def _copy_columns(self, names: list[str]) -> pd.DataFrame:
+        return _frame_from_owned_columns(self.df, {name: self.df[name].array.copy() for name in names})
 
     def get_df(
             self,
@@ -664,7 +703,7 @@ class CausalData(BaseModel):
         columns : List[str], optional
             Specific column names to include.
         include_treatment : bool, default True
-            Whether to include the treatment column.
+            Whether to include all treatment columns.
         include_outcome : bool, default True
             Whether to include the outcome column.
         include_confounders : bool, default True
@@ -688,17 +727,12 @@ class CausalData(BaseModel):
         if columns is not None:
             cols_to_include.extend(columns)
 
-        if columns is None and not any([
-            include_outcome, include_confounders, include_treatment, include_user_id, include_cluster
-        ]):
-            return self.df.iloc[:, 0:0].copy()  # empty frame with same index
-
         if include_outcome:
             cols_to_include.append(self.outcome_name)
         if include_confounders:
             cols_to_include.extend(self.confounders_names)
         if include_treatment:
-            cols_to_include.append(self.treatment_name)
+            cols_to_include.extend(self.treatment_names)
         if include_user_id and self.user_id_name:
             cols_to_include.append(self.user_id_name)
         if include_cluster and self.cluster_name is not None:
@@ -713,12 +747,16 @@ class CausalData(BaseModel):
         if missing:
             raise ValueError(f"Column(s) {missing} do not exist in the DataFrame.")
 
-        return self.df[cols_to_include].copy()
+        return self._copy_columns(cols_to_include)
 
     def __repr__(self) -> str:
+        treatment = (
+            f"treatment={self.treatment_name!r}" if len(self.treatment_names) == 1
+            else f"treatment_names={self.treatment_names!r}, control_treatment={self.control_treatment!r}"
+        )
         res = (
             f"{self.__class__.__name__}(df={self.df.shape}, "
-            f"treatment='{self.treatment_name}', "
+            f"{treatment}, "
             f"outcome='{self.outcome_name}', "
             f"confounders={self.confounders_names}"
         )

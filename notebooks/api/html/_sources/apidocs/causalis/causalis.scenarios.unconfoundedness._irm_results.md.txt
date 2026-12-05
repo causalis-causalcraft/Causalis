@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._irm_results`
+
+```{py:module} causalis.scenarios.unconfoundedness._irm_results
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._irm_results
+:allowtitles:
+```

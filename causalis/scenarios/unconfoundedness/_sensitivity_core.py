@@ -1,10 +1,11 @@
-"""Numerical sensitivity calculations for binary IRM, independent of model objects."""
+"""Numerical sensitivity calculations for scalar and one-hot IRM treatments."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict
 import numpy as np
 from ._cluster_utils import compact_cluster_codes, inference_metadata, mean_covariance
+from ._score_utils import _ipw_residual_signal
 
 
 def _finite_vector(values: Any, name: str, n: int | None = None) -> np.ndarray:
@@ -263,6 +264,15 @@ def evaluate_sensitivity(
     )
 
 
+def _ipw_norm_influence(
+    indicator: np.ndarray, inv_p: np.ndarray, w: np.ndarray | float, w_bar: np.ndarray | float,
+) -> np.ndarray:
+    """Linearize the Riesz second moment in one arm's log IPW normalizer."""
+    h = indicator * inv_p
+    slope = 2.0 * np.mean(w_bar * inv_p * (w_bar * h - w), axis=0)
+    return (h - 1.0) * slope
+
+
 def compute_sensitivity_elements(
     *,
     y: np.ndarray,
@@ -274,6 +284,8 @@ def compute_sensitivity_elements(
     inv_m: np.ndarray,
     inv_1m: np.ndarray,
     psi: np.ndarray | None,
+    normalize_weights: bool = False,
+    normalize_ipw: bool = False,
 ) -> dict[str, Any]:
     """Compute moments from arrays validated by the IRM input adapter."""
     sigma2_score_element = np.square(y - d * g1 - (1.0 - d) * g0)
@@ -285,6 +297,12 @@ def compute_sensitivity_elements(
     nu2_score_element = 2.0 * m_alpha - np.square(rr)
     nu2 = float(np.mean(nu2_score_element))
     psi_nu2 = nu2_score_element - nu2
+    if normalize_weights:
+        # Both m_alpha and rr² have the squared empirical mean weight as denominator.
+        psi_nu2 -= 2.0 * nu2 * (w - 1.0)
+    if normalize_ipw:
+        psi_nu2 += _ipw_norm_influence(d, inv_m, w, w_bar)
+        psi_nu2 += _ipw_norm_influence(1.0 - d, inv_1m, w, w_bar)
 
     return {
         "sigma2": sigma2,
@@ -295,3 +313,75 @@ def compute_sensitivity_elements(
         "m_alpha": m_alpha,
         "psi": psi,
     }
+
+
+def compute_multi_sensitivity_elements(
+    *, y, d, g_hat, m_hat, psi=None, theta=None, score: str, normalize_ipw: bool,
+) -> dict[str, Any]:
+    """Compute one Riesz moment and influence column per active arm on the full sample."""
+    y = np.asarray(y, dtype=float).reshape(-1)
+    d = np.asarray(d)
+    m_hat = np.asarray(m_hat, dtype=float)
+    g_hat = np.asarray(g_hat, dtype=float)
+    if d.ndim != 2 or d.shape[0] != len(y) or d.shape[1] < 2:
+        raise ValueError("Treatment must be a one-hot matrix (n, K), including control and at least one active arm.")
+    if m_hat.shape != d.shape or g_hat.shape != d.shape:
+        raise ValueError("d, m_hat and g_hat must have the same shape (n, K).")
+    if score not in {"ATE", "ATTE"}:
+        raise ValueError("Sensitivity elements require an ATE or ATTE estimate.")
+
+    observed_residual = y - np.einsum("nk,nk->n", d, g_hat)
+    psi_sigma2 = np.square(observed_residual)
+    sigma2 = float(psi_sigma2.mean())
+    psi_sigma2 -= sigma2
+    active, control = d[:, 1:], d[:, :1]
+    if score == "ATTE":
+        share = active.mean(axis=0)
+        if np.any(share <= 0):
+            raise ValueError("ATTE sensitivity requires observations in every active arm.")
+        # w = D_k / Pr(D=k); E[w|X] = e_k(X) / Pr(D=k).
+        ratio = m_hat[:, 1:] / m_hat[:, :1]
+        rr = (active - control * ratio) / share
+        # Reuse the owned ratio array for w E[w|X] (1/e_k + 1/e_0).
+        m_alpha = ratio
+        m_alpha += 1
+        m_alpha *= active
+        m_alpha /= np.square(share)
+    else:
+        inv_p = 1.0 / m_hat
+        if normalize_ipw:
+            means = np.einsum("nk,nk->k", d, inv_p) / len(y)
+            inv_p /= np.where(np.isfinite(means) & (np.abs(means) > 1e-12), means, 1.0)
+        rr = active * inv_p[:, 1:] - control * inv_p[:, :1]
+        m_alpha = inv_p[:, 1:] + inv_p[:, :1]
+
+    psi_nu2 = 2.0 * m_alpha - np.square(rr)
+    nu2 = psi_nu2.mean(axis=0)
+    psi_nu2 -= nu2
+    if score == "ATTE":
+        psi_nu2 -= 2.0 * nu2 * (active / share - 1.0)
+    elif normalize_ipw:
+        psi_nu2 += _ipw_norm_influence(active, inv_p[:, 1:], 1.0, 1.0)
+        psi_nu2 += _ipw_norm_influence(control, inv_p[:, :1], 1.0, 1.0)
+    if psi is None and theta is not None:
+        # Legacy ATTE diagnostics retained nuisance arrays but omitted the effect IF.
+        theta = np.asarray(theta, dtype=float).reshape(-1)
+        if theta.size != active.shape[1]:
+            raise ValueError("theta must contain one effect per active arm.")
+        if score == "ATTE":
+            psi = rr * (y - g_hat[:, 0])[:, None] - active * (theta / share)
+        elif normalize_ipw:
+            arm_signal = g_hat + _ipw_residual_signal(
+                y[:, None] - g_hat, d * inv_p, normalize_ipw=True
+            )
+            psi = arm_signal[:, 1:] - arm_signal[:, :1] - theta
+        else:
+            psi = g_hat[:, 1:] - g_hat[:, :1] + rr * observed_residual[:, None] - theta
+    if psi is not None:
+        psi = np.asarray(psi, dtype=float)
+        if psi.ndim == 1 and active.shape[1] == 1:
+            psi = psi[:, None]
+        if psi.shape != active.shape:
+            raise ValueError("psi must have shape (n, K-1).")
+    return dict(sigma2=sigma2, psi_sigma2=psi_sigma2, nu2=nu2, psi_nu2=psi_nu2,
+                riesz_rep=rr, m_alpha=m_alpha, psi=psi)

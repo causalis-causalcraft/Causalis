@@ -4,8 +4,10 @@ from typing import Tuple, Optional, Any, Union
 import numpy as np
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from causalis.data_contracts.causal_estimate import CausalEstimate
-from causalis.data_contracts.causal_diagnostic_data import UnconfoundednessDiagnosticData
+from causalis.data_contracts import CausalData, CausalEstimate, MultiCausalData
+from causalis.data_contracts.multicausal_estimate import MultiCausalEstimate
+from .._one_hot import is_one_hot
+from causalis.data_contracts.causal_diagnostic_data import UnconfoundednessDiagnosticData, MultiUnconfoundednessDiagnosticData
 from causalis.scenarios.unconfoundedness._cluster_utils import compact_cluster_codes
 
 
@@ -35,7 +37,7 @@ def _resolve_overlap_diag(
 
 
 def plot_m_overlap(
-    diag: Union[UnconfoundednessDiagnosticData, CausalEstimate, dict],
+    diag: Union[UnconfoundednessDiagnosticData, MultiUnconfoundednessDiagnosticData, CausalEstimate, MultiCausalEstimate, dict],
     clip: Tuple[float, float] = (0.01, 0.99),
     bins: Any = "fd",
     kde: bool = True,
@@ -49,20 +51,30 @@ def plot_m_overlap(
     transparent: bool = False,
     color_t: Optional[Any] = None,
     color_c: Optional[Any] = None,
+    *,
+    treatment_idx: int | list[int] | None = None,
+    baseline_idx: int = 0,
+    treatment_names: list[str] | None = None,
 ) -> plt.Figure:
     r"""
-    Overlap plot for m(x)=P(D=1|X) with high-res rendering.
-    - x in [0,1]
-    - Stable NumPy KDE w/ boundary reflection (no SciPy warnings)
-    - Uses Matplotlib default colors unless color_t/color_c are provided
+    Plot propensity distributions for scalar binary or one-hot treatment.
 
-    Densities weight observations, including for unequal-size clusters; KDE
-    overlays are descriptive smooths rather than inference bands.
+    For one-hot estimates, each panel displays the conditional propensity
+    ``m_k / (m_baseline + m_k)`` for an arm against the selected baseline.
+    It uses rows assigned to either arm in that comparison.
+
+    Densities weight observations, including for unequal-size clusters.
+    KDE overlays are descriptive smooths with boundary reflection.
 
     Parameters
     ----------
-    diag : UnconfoundednessDiagnosticData or CausalEstimate
-        Diagnostic data directly, or an estimate containing diagnostic_data with m_hat and d.
+    diag : UnconfoundednessDiagnosticData, MultiUnconfoundednessDiagnosticData, CausalEstimate, MultiCausalEstimate or dict
+        Diagnostics supplied directly or in an estimate or dictionary under
+        ``diagnostic_data``. A one-hot diagnostic dictionary can also be passed
+        directly. Supply one value per row in ``m_hat`` and ``d`` for scalar
+        binary treatment or matching ``(n, K)`` arrays in fitted arm order
+        for one-hot treatment. One-hot plots prefer ``m_hat_raw`` when it
+        has the same shape as ``m_hat``.
     clip : tuple, default (0.01, 0.99)
         Quantiles to clip for KDE range.
     bins : str or int, default "fd"
@@ -72,9 +84,10 @@ def plot_m_overlap(
     shade_overlap : bool, default True
         Whether to shade the overlap area.
     ax : matplotlib.axes.Axes, optional
-        Existing axes to plot on.
+        Existing axes for a single treatment comparison.
     figsize : tuple, default (9, 5.5)
-        Figure size.
+        Figure size for a single comparison. A multi-panel figure scales
+        with the layout.
     dpi : int, default 220
         Dots per inch.
     font_scale : float, default 1.15
@@ -89,6 +102,15 @@ def plot_m_overlap(
         Color for treated group.
     color_c : color, optional
         Color for control group.
+    treatment_idx : int or list of int, optional
+        One-hot arm indices to compare with the baseline. Defaults to all
+        indices other than ``baseline_idx``.
+    baseline_idx : int, default 0
+        One-hot arm index used as the reference. Index zero is the fitted
+        control.
+    treatment_names : list of str, optional
+        Display labels in one-hot column order, including the baseline.
+        Defaults to saved arm names when available or to column indices.
 
     Returns
     -------
@@ -97,11 +119,11 @@ def plot_m_overlap(
 
     Notes
     -----
-    This figure compares the treated and control distributions of
-    :math:`m(X) = \mathbb{P}(D=1 \mid X)`. Good overlap means both groups place
-    noticeable mass in the same regions of the unit interval. Clear separation
-    or strong piling-up near `0` and `1` is a warning sign for unstable
-    weighting.
+    With scalar binary treatment the plot compares treated and control
+    distributions of :math:`m(X) = \mathbb{P}(D=1 \mid X)`. Good overlap
+    means both groups place noticeable mass in the same regions of the
+    unit interval. Clear separation or strong piling-up near `0` and `1`
+    is a warning sign for unstable weighting.
 
     Examples
     --------
@@ -132,10 +154,19 @@ def plot_m_overlap(
     ...     random_state=3141,
     ... )
     >>> estimate = irm.fit().estimate(score="ATE")
-    >>> fig = plot_m_overlap(estimate)  # doctest: +SKIP
+    >>> fig = plot_m_overlap(estimate)
     """
 
-    # ------- Helpers --------------------------------------------------------
+    if is_one_hot(diag):
+        from ._multi_overlap_plot import plot_m_overlap as plot_multi_overlap
+        return plot_multi_overlap(
+            diag, clip, bins, kde, shade_overlap, ax, figsize, dpi, font_scale, save,
+            save_dpi, transparent, color_t, color_c, treatment_idx=treatment_idx,
+            baseline_idx=baseline_idx, treatment_names=treatment_names,
+        )
+    if treatment_idx is not None or baseline_idx != 0 or treatment_names is not None:
+        raise ValueError("Arm selection requires a one-hot treatment diagnostic.")
+
     def _silverman_bandwidth(x):
         """Estimate a stable bandwidth for bounded-kernel density overlays."""
         x = np.asarray(x, float)
@@ -296,3 +327,13 @@ def plot_m_overlap(
             plt.close(fig)
 
     return fig
+
+
+def overlap_plot(data: CausalData | MultiCausalData, estimate: CausalEstimate | MultiCausalEstimate, **kwargs: Any) -> plt.Figure:
+    """Plot fitted propensities for the treatment declared in the supplied data."""
+    if is_one_hot(estimate) or is_one_hot(data):
+        from ._multi_overlap_plot import overlap_plot as plot_multi_overlap
+        return plot_multi_overlap(data, estimate, **kwargs)
+    from .._shared import _validate_estimate_matches_data
+    _validate_estimate_matches_data(data, estimate)
+    return plot_m_overlap(estimate, **kwargs)

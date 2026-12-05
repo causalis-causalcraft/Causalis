@@ -5,8 +5,11 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
+from causalis.data_contracts import MultiCausalData
 from causalis.dgp.causaldata import CausalData
+from causalis.scenarios.unconfoundedness import IRM
 from causalis.shared import cluster_confounders, rank_confounder_clusters
 
 
@@ -285,3 +288,54 @@ def test_rank_confounder_clusters_validates_importance_payload():
             ),
             outcome_importance="sum",  # type: ignore[arg-type]
         )
+
+
+@pytest.mark.parametrize("data_type", [CausalData, MultiCausalData])
+def test_rank_confounder_clusters_uses_all_fitted_outcome_arms(data_type):
+    binary = _make_data(n=600)
+    labels = np.where(binary.df["d"] == 1, 1 + np.arange(len(binary.df)) % 2, 0)
+    data = data_type.from_df(
+        binary.df.assign(
+            y=binary.df["y"] + 10, control=labels == 0, a=labels == 1, b=labels == 2
+        ),
+        treatment_names=["control", "a", "b"],
+        control_treatment="control",
+        outcome="y",
+        confounders=binary.confounders,
+    )
+    model = IRM(
+        data,
+        ml_g=LinearRegression(),
+        ml_m=LogisticRegression(),
+        n_folds=3,
+        random_state=42,
+        store_diagnostics=True,
+    ).fit()
+    estimate = model.estimate()
+
+    ranking = rank_confounder_clusters(data, estimate, min_abs_correlation=0.5)
+    pd.testing.assert_frame_equal(
+        ranking, rank_confounder_clusters(data, model, min_abs_correlation=0.5)
+    )
+    assert ranking["cluster_id"].is_unique
+    native = estimate.diagnostic_data.feature_importance["nuisances"]
+    outcome_keys = ["g0", "g1", "g2"]
+    grouped = ranking.set_index("cluster_id").loc[0]
+    assert grouped["features"] == ["x1", "x2"]
+    for arm in outcome_keys:
+        values = native[arm]["mean"]
+        assert grouped[f"importance_{arm}"] == pytest.approx(
+            values[:2].sum() / values.sum()
+        )
+    outcome_columns = [f"importance_{arm}" for arm in outcome_keys]
+    np.testing.assert_allclose(
+        ranking["importance_y"], ranking[outcome_columns].mean(axis=1)
+    )
+    np.testing.assert_allclose(
+        ranking["score"], ranking["importance_d"] * ranking["importance_y"]
+    )
+
+    maximum = rank_confounder_clusters(data, estimate, outcome_importance="max")
+    np.testing.assert_allclose(
+        maximum["importance_y"], maximum[outcome_columns].max(axis=1)
+    )

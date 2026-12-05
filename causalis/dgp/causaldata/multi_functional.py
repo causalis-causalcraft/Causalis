@@ -8,7 +8,7 @@ optional oracle columns.
 Notes
 -----
 The first treatment column is treated as the control arm by convention. When
-``return_causal_data=True``, the returned :class:`MultiCausalData` object uses
+``return_causal_data=True``, the returned :class:`CausalData` object uses
 that first arm as ``control_treatment``.
 
 Examples
@@ -31,7 +31,8 @@ from typing import Optional, Union, List, Dict, Any, Callable
 
 import numpy as np
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
+from causalis.data_contracts.multicausaldata import MultiCausalData as MultiCausalData
 from .multi_base import MultiCausalDatasetGenerator
 
 
@@ -58,7 +59,7 @@ def generate_multitreatment(
     include_oracle: bool = True,
     return_causal_data: bool = False,
     d_names: Optional[List[str]] = None,
-) -> Union[pd.DataFrame, MultiCausalData]:
+) -> Union[pd.DataFrame, CausalData]:
     """
     Generate a multi-treatment dataset using MultiCausalDatasetGenerator.
 
@@ -106,15 +107,15 @@ def generate_multitreatment(
     copula_corr : array-like, optional
         Correlation matrix used when `use_copula=True`.
     include_oracle : bool, default=True
-        Whether to include oracle columns.
+        Include oracle columns in raw DataFrame output.
     return_causal_data : bool, default=False
-        Whether to return a MultiCausalData object.
+        Whether to return a CausalData object.
     d_names : list of str, optional
         Names of treatment columns.
 
     Returns
     -------
-    pd.DataFrame or MultiCausalData
+    pd.DataFrame or CausalData
 
     Notes
     -----
@@ -158,8 +159,8 @@ def generate_multitreatment(
         x_sampler=x_sampler,
         use_copula=use_copula,
         copula_corr=copula_corr,
-        include_oracle=include_oracle,
+        include_oracle=include_oracle and not return_causal_data,
     )
     if return_causal_data:
-        return gen.to_multicausal_data(n)
+        return gen.to_causal_data(n)
     return gen.generate(n)

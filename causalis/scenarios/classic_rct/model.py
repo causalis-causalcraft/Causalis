@@ -15,6 +15,7 @@ from causalis.dgp.causaldata import CausalData
 from causalis.data_contracts.causal_estimate import CausalEstimate
 from causalis.data_contracts.causal_diagnostic_data import DiffInMeansDiagnosticData
 from .inference import ttest, welch_permutation_t_test, conversion_ztest
+from .inference._data import require_binary_treatment
 
 
 class DiffInMeans:
@@ -101,10 +102,11 @@ class DiffInMeans:
         Raises
         ------
         ValueError
-            If the input is not a `CausalData` object.
+            If the input is not a `CausalData` object with one binary treatment.
         """
         if not isinstance(data, CausalData):
             raise ValueError("Input must be a CausalData object.")
+        require_binary_treatment(data)
         self.data = data
         self._is_fitted = True
         return self

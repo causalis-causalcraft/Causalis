@@ -67,10 +67,10 @@ encoding categorical variables if present) with:</p>
 <p>data : CausalData or MultiCausalData
 The causal dataset containing the dataframe and confounders.
 treatment_d_0 : str, optional
-For MultiCausalData, name of the first treatment column to compare.
+For one-hot treatments, name of the first arm to compare.
 Mapped to output column <code class="docutils literal notranslate"><span class="pre">mean_d_0</span></code>.
 treatment_d_1 : str, optional
-For MultiCausalData, name of the second treatment column to compare.
+For one-hot treatments, name of the second arm to compare.
 Mapped to output column <code class="docutils literal notranslate"><span class="pre">mean_d_1</span></code>.</p>
 <p class="rubric" id="id2">Returns</p>
 <p>pd.DataFrame

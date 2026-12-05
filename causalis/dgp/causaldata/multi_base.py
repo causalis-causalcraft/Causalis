@@ -5,7 +5,8 @@ from scipy.optimize import root
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Union, List, Callable, Any
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
+from causalis.data_contracts.multicausaldata import MultiCausalData as MultiCausalData
 from ._structural import _StructuralGenerator, _marginal_probabilities, _predictor, _softmax
 
 
@@ -62,7 +63,7 @@ class MultiCausalDatasetGenerator(_StructuralGenerator):
         Number of treatment classes (including control). Column 0 is treated as control.
         Conditional on the sampled covariate matrix and latent draws, the
         assignments are independent categorical draws. A small sample can omit
-        an arm, in which case conversion to MultiCausalData raises a validation error.
+        an arm, in which case conversion to CausalData raises a validation error.
     d_names : list of str, optional
         Names of treatment columns. If None, uses ["d_0", "d_1", ...].
     theta : float or array-like, optional
@@ -303,11 +304,12 @@ class MultiCausalDatasetGenerator(_StructuralGenerator):
         for arm, name in enumerate(self.d_names[1:], 1):
             df[f"cate_{name}"] = means[:, arm] - means[:, 0]
 
-    def to_multicausal_data(
+    def to_causal_data(
         self,
         n: int,
         confounders: Optional[Union[str, List[str]]] = None,
-    ) -> MultiCausalData:
+    ) -> CausalData:
+        """Generate one-hot data and register the first arm as the control."""
         df = self.generate(n)
 
         if confounders is None:
@@ -317,10 +319,12 @@ class MultiCausalDatasetGenerator(_StructuralGenerator):
         else:
             confounder_cols = [c for c in confounders if c in df.columns]
 
-        return MultiCausalData(
+        return CausalData(
             df=df,
             outcome="y",
             treatment_names=self.d_names,
             confounders=confounder_cols,
             control_treatment=self.d_names[0],
         )
+
+    to_multicausal_data = to_causal_data

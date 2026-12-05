@@ -7,7 +7,7 @@ import pandas as pd
 from causalis.data_contracts.sensitivity_analysis_result import (
     SensitivityAnalysisResult,
 )
-from causalis.scenarios.unconfoundedness._sensitivity_inputs import resolve_estimate, _sensitivity_reference
+from causalis.scenarios.unconfoundedness._sensitivity_inputs import resolve_estimate, _estimate_snapshot, _sensitivity_reference
 
 if TYPE_CHECKING:
     from ._sensitivity_protocol import ProtocolDecision, ProtocolPolicy
@@ -179,11 +179,12 @@ def get_sensitivity_summary(
 
     if isinstance(effect_estimation, SensitivityAnalysisResult):
         return effect_estimation.text_summary()
-    if isinstance(effect_estimation, dict) and "model" not in effect_estimation:
+    snapshot = _estimate_snapshot(effect_estimation)
+    if isinstance(snapshot, dict) and "model" not in snapshot:
         return None
-    alpha = getattr(effect_estimation, "alpha", None)
-    if alpha is None and isinstance(effect_estimation, dict):
-        alpha = effect_estimation.get("alpha")
+    alpha = getattr(snapshot, "alpha", getattr(snapshot, "_estimate_alpha_", None))
+    if alpha is None and isinstance(snapshot, dict):
+        alpha = snapshot.get("alpha", getattr(snapshot.get("model"), "_estimate_alpha_", None))
     try:
         alpha = float(alpha)
     except (TypeError, ValueError):

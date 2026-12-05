@@ -35,7 +35,42 @@
             
   <section id="module-causalis.scenarios.unconfoundedness.dgp">
 <span id="causalis-scenarios-unconfoundedness-dgp"></span><h1><a class="reference internal" href="#module-causalis.scenarios.unconfoundedness.dgp" title="causalis.scenarios.unconfoundedness.dgp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness.dgp</span></code></a><a class="headerlink" href="#module-causalis.scenarios.unconfoundedness.dgp" title="Link to this heading">¶</a></h1>
-<p>Backward-compatible imports for observational causal data generators.</p>
+<p>Observational DGPs for IRM with binary or one-hot treatment.</p>
+<p>Contract-returning generators produce <code class="docutils literal notranslate"><span class="pre">CausalData</span></code>. For one-hot data the
+first treatment name is the control. Pass <code class="docutils literal notranslate"><span class="pre">return_causal_data=False</span></code> to
+generators with that option to obtain the original simulation frame, including
+oracle columns when requested. Coverage samples expose their oracles separately.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26" title="causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_dml_cx_26</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#causalis.scenarios.unconfoundedness.dgp.__all__" title="causalis.scenarios.unconfoundedness.dgp.__all__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__all__</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h3>
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.dgp.</span></span><span class="sig-name descname"><span class="pre">multi_dml_cx_26</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.dgp.multi_dml_cx_26" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="causalis.scenarios.unconfoundedness.dgp.__all__">
+<span class="sig-prename descclassname"><span class="pre">causalis.scenarios.unconfoundedness.dgp.</span></span><span class="sig-name descname"><span class="pre">__all__</span></span><a class="headerlink" href="#causalis.scenarios.unconfoundedness.dgp.__all__" title="Link to this definition">¶</a></dt>
+<dd><p>[‘CausalData’, ‘CausalDatasetGenerator’, ‘IRMCoverageSample’, ‘generate_irm_binary’, ‘generate_irm_c…</p>
+</dd></dl>
+
+</section>
+</section>
 </section>
 
 

@@ -5,10 +5,9 @@ from dataclasses import dataclass, replace
 from typing import Any, Dict, List, Literal, Mapping, Optional
 import numpy as np
 import pandas as pd
-from causalis.dgp.causaldata import CausalData
+from causalis.data_contracts import CausalData, MultiCausalData
 from causalis.scenarios.unconfoundedness import _sensitivity_core as core
 from causalis.scenarios.unconfoundedness._sensitivity_inputs import (
-    ResolvedEstimate,
     resolve_estimate,
 )
 from . import _sensitivity_benchmark as benchmark
@@ -36,6 +35,9 @@ _PROTOCOL_SCENARIO_COLUMNS = [
     "scenario_issue",
     "passed",
 ]
+_REPEATED_FIT_WARNING = (
+    "IRM currently uses n_rep=1; repeated cross-fitting stability must be assessed separately."
+)
 
 
 def _scale_strengths(cf_y: float, cf_d: float, multiplier: float) -> tuple[float, float]:
@@ -142,17 +144,17 @@ def _validate_policy(
 
 
 def _resolve_direction(
-    policy: ProtocolPolicy, estimate: ResolvedEstimate, warnings: list[str]
+    policy: ProtocolPolicy, theta: float, warnings: list[str]
 ) -> ProtocolPolicy:
     if policy.direction != "auto":
         return policy
-    if not np.isfinite(estimate.theta):
+    if not np.isfinite(theta):
         raise ValueError("direction='auto' requires a finite effect estimate (theta).")
     direction = (
-        "positive" if estimate.theta >= policy.decision_threshold else "negative"
+        "positive" if theta >= policy.decision_threshold else "negative"
     )
     warnings.append(
-        f"direction='auto' inferred '{direction}' from theta={estimate.theta:g} "
+        f"direction='auto' inferred '{direction}' from theta={theta:g} "
         f"relative to decision_threshold={policy.decision_threshold:g}; "
         "use an explicit direction for a pre-specified directional claim."
     )
@@ -193,27 +195,30 @@ def _empty_report(policy: ProtocolPolicy, warnings: list[str]) -> dict[str, Any]
         scenarios=empty.copy(),
         details={},
         limited_margin=False,
+        boundary_benchmarks=[],
         warnings=warnings,
         summary="FAIL: no primary benchmark group was supplied; hidden-confounding robustness is not established.",
     )
 
 
 def _run_benchmarks(
-    context: benchmark._BenchmarkContext, groups: list[tuple[str, tuple[str, ...]]]
+    context, groups: list[tuple[str, tuple[str, ...]]], *, refit=None, failed=None
 ) -> pd.DataFrame:
+    if refit is None:
+        refit, failed = benchmark._benchmark_group_refit, benchmark._failed_benchmark
     cache: dict[frozenset[str], pd.DataFrame] = {}
     frames = []
     for name, group in groups:
         key = frozenset(group)
         if key not in cache:
             try:
-                cache[key] = benchmark._benchmark_group_refit(context, group)
+                cache[key] = refit(context, group)
             except (ValueError, RuntimeError, FloatingPointError) as exc:
-                cache[key] = benchmark._failed_benchmark(
+                cache[key] = failed(
                     context, group, f"short-model refit failed: {exc}"
                 )
         frame = cache[key].copy()
-        frame.at[0, "benchmark_group"] = group
+        frame["benchmark_group"] = [group] * len(frame)
         frame.insert(0, "benchmark", name)
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
@@ -386,6 +391,14 @@ def _evaluate_benchmarks(
     return frames, details, last_primary
 
 
+def _boundary_benchmarks(benchmarks: pd.DataFrame) -> list[str]:
+    if "boundary_calibration" not in benchmarks:
+        return []
+    return benchmarks.loc[
+        benchmarks["boundary_calibration"].astype(bool), "benchmark"
+    ].drop_duplicates().tolist()
+
+
 def _make_decision(
     frames: dict[str, pd.DataFrame],
     benchmarks: pd.DataFrame,
@@ -398,27 +411,20 @@ def _make_decision(
     margin = bool(frames["stress"]["passed"].all()) and bool(
         frames["adversarial"]["passed"].all()
     )
-    boundary = (
-        benchmarks.loc[
-            benchmarks["boundary_calibration"].astype(bool), "benchmark"
-        ].tolist()
-        if "boundary_calibration" in benchmarks
-        else []
-    )
     return ProtocolDecision(
         passed=passed,
         limited_margin=passed and not margin,
         sensitivity_passed=sensitivity_passed,
         invalid_primary=primary.loc[~primary["scenario_valid"], "benchmark"].tolist(),
         failed_primary=primary.loc[~primary["passed"], "benchmark"].tolist(),
-        boundary_benchmarks=boundary,
+        boundary_benchmarks=_boundary_benchmarks(benchmarks),
         inference_issue=inference_issue,
     )
 
 
 def run_sensitivity_protocol(
     effect_estimation: Dict[str, Any] | Any,
-    data: CausalData,
+    data: CausalData | MultiCausalData,
     *,
     benchmark_groups: Mapping[str, List[str]],
     decision_threshold: float,
@@ -428,7 +434,7 @@ def run_sensitivity_protocol(
     preconditions_passed: bool = True,
     fit_args: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    r"""Run a binary, benchmark-calibrated sensitivity decision protocol.
+    r"""Run a benchmark-calibrated sensitivity decision protocol for ATE or ATTE.
 
     The primary decision uses one-times benchmark strength and the benchmark's
     estimated ``rho``. Every primary benchmark must pass. A benchmark passes
@@ -437,11 +443,16 @@ def run_sensitivity_protocol(
     ``rho=1`` adversarial scenarios are reported as stress tests and do not
     change the primary PASS/FAIL decision.
 
+    With one-hot treatments the report includes an ordered ``by_comparison``
+    mapping. Each arm uses pointwise intervals and its own resolved direction.
+    The overall decision passes only when every comparison with control passes.
+    Each short-model refit evaluates all arms for its group of omitted confounders.
+
     Parameters
     ----------
     effect_estimation : dict or Any
         Fitted IRM-like estimate accepted by :func:`sensitivity_analysis`.
-    data : CausalData
+    data : CausalData or MultiCausalData
         Exact data and row order used to fit the long model.
     benchmark_groups : mapping[str, list[str]]
         Non-empty mapping from meaningful benchmark labels to groups of
@@ -479,8 +490,10 @@ def run_sensitivity_protocol(
         benchmark and scenario DataFrames, raw scenario details, warnings, and
         a standard human-readable conclusion. ``primary`` determines status;
         ``stress`` and ``adversarial`` describe the robustness margin.
-        ``direction`` contains the resolved positive/negative direction;
-        ``warnings`` records when it was inferred from the estimate.
+        For binary treatment, ``direction`` contains the resolved direction.
+        For one-hot treatment, it contains the requested direction, with resolved
+        directions in ``by_comparison`` and the combined scenario tables.
+        ``warnings`` records when a direction was inferred from the estimate.
 
     Notes
     -----
@@ -525,11 +538,16 @@ def run_sensitivity_protocol(
         raise TypeError(
             "benchmark_groups must be a mapping from labels to feature lists."
         )
+    from .._one_hot import is_one_hot
+
+    if is_one_hot(effect_estimation) or is_one_hot(data):
+        from ._multi_sensitivity import _run_protocol
+        return _run_protocol(effect_estimation, data, benchmark_groups, fit_args, policy)
     warnings: list[str] = []
     estimate = None
     if policy.direction == "auto" or benchmark_groups:
         estimate = resolve_estimate(effect_estimation, policy.alpha)
-        policy = _resolve_direction(policy, estimate, warnings)
+        policy = _resolve_direction(policy, estimate.theta, warnings)
     if not benchmark_groups:
         return _empty_report(policy, warnings)
 
@@ -562,9 +580,7 @@ def run_sensitivity_protocol(
             reporting._wrap_sensitivity_result(last_primary, label=estimate.label)
         )
     if getattr(benchmark_context.model, "n_rep", None) == 1:
-        warnings.append(
-            "IRM currently uses n_rep=1; repeated cross-fitting stability must be assessed separately."
-        )
+        warnings.append(_REPEATED_FIT_WARNING)
     return dict(
         status=decision.status,
         passed=decision.passed,

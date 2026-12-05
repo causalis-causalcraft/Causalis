@@ -3,11 +3,11 @@ import pandas as pd
 
 from sklearn.linear_model import LinearRegression, LogisticRegression
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.model import MultiTreatmentIRM
 
 
-def _make_multi_causal_data(n: int = 240, seed: int = 42) -> MultiCausalData:
+def _make_multi_causal_data(n: int = 240, seed: int = 42) -> CausalData:
     rng = np.random.default_rng(seed)
     x1 = rng.normal(0.0, 1.0, size=n)
     x2 = rng.normal(0.0, 1.0, size=n)
@@ -30,7 +30,7 @@ def _make_multi_causal_data(n: int = 240, seed: int = 42) -> MultiCausalData:
         }
     )
 
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=["d0", "d1", "d2"],

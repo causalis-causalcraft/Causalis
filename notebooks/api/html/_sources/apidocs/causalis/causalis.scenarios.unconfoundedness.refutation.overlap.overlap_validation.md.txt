@@ -35,7 +35,7 @@
 
 ### API
 
-````{py:function} run_overlap_diagnostics(data: causalis.dgp.causaldata.CausalData, estimate: causalis.data_contracts.causal_estimate.CausalEstimate, *, thresholds: typing.Optional[typing.Dict[str, float]] = None, n_bins: int = 10, use_hajek: typing.Optional[bool] = None, return_summary: bool = True, auc_flip_margin: float = 0.05) -> typing.Dict[str, typing.Any]
+````{py:function} run_overlap_diagnostics(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, estimate: causalis.data_contracts.CausalEstimate | causalis.data_contracts.multicausal_estimate.MultiCausalEstimate, *, support_group: str | pandas.Series | None = None, check_confounders: bool = False, confounder_bins: int = 5, thresholds: typing.Optional[typing.Dict[str, float]] = None, n_bins: int = 10, use_hajek: typing.Optional[bool] = None, return_summary: bool = True, auc_flip_margin: float = 0.05) -> typing.Dict[str, typing.Any]
 :canonical: causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.run_overlap_diagnostics
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap.overlap_validation.run_overlap_diagnostics

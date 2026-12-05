@@ -1,0 +1,79 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness.refutation._one_hot`
+
+```{py:module} causalis.scenarios.unconfoundedness.refutation._one_hot
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`is_one_hot <causalis.scenarios.unconfoundedness.refutation._one_hot.is_one_hot>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.is_one_hot
+    :summary:
+    ```
+* - {py:obj}`fitted_arm_names <causalis.scenarios.unconfoundedness.refutation._one_hot.fitted_arm_names>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.fitted_arm_names
+    :summary:
+    ```
+* - {py:obj}`validate_one_hot_data <causalis.scenarios.unconfoundedness.refutation._one_hot.validate_one_hot_data>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.validate_one_hot_data
+    :summary:
+    ```
+* - {py:obj}`check_model_sample <causalis.scenarios.unconfoundedness.refutation._one_hot.check_model_sample>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.check_model_sample
+    :summary:
+    ```
+* - {py:obj}`check_external_sample <causalis.scenarios.unconfoundedness.refutation._one_hot.check_external_sample>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.check_external_sample
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} is_one_hot(value: typing.Any) -> bool
+:canonical: causalis.scenarios.unconfoundedness.refutation._one_hot.is_one_hot
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.is_one_hot
+```
+````
+
+````{py:function} fitted_arm_names(estimate: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate) -> list[str]
+:canonical: causalis.scenarios.unconfoundedness.refutation._one_hot.fitted_arm_names
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.fitted_arm_names
+```
+````
+
+````{py:function} validate_one_hot_data(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, estimate: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate) -> None
+:canonical: causalis.scenarios.unconfoundedness.refutation._one_hot.validate_one_hot_data
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.validate_one_hot_data
+```
+````
+
+````{py:function} check_model_sample(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, model: typing.Any) -> None
+:canonical: causalis.scenarios.unconfoundedness.refutation._one_hot.check_model_sample
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.check_model_sample
+```
+````
+
+````{py:function} check_external_sample(data: causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData, estimate: causalis.data_contracts.multicausal_estimate.MultiCausalEstimate) -> None
+:canonical: causalis.scenarios.unconfoundedness.refutation._one_hot.check_external_sample
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation._one_hot.check_external_sample
+```
+````

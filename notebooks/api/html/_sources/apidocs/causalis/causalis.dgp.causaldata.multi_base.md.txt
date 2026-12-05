@@ -325,8 +325,18 @@ Bases: {py:obj}`causalis.dgp.causaldata._structural._StructuralGenerator`
 
 ````
 
-````{py:method} to_multicausal_data(n: int, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None) -> causalis.data_contracts.multicausaldata.MultiCausalData
+````{py:method} to_causal_data(n: int, confounders: typing.Optional[typing.Union[str, typing.List[str]]] = None) -> causalis.data_contracts.CausalData
+:canonical: causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_causal_data
+
+```{autodoc2-docstring} causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_causal_data
+```
+
+````
+
+````{py:attribute} to_multicausal_data
 :canonical: causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_multicausal_data
+:value: >
+   None
 
 ```{autodoc2-docstring} causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_multicausal_data
 ```

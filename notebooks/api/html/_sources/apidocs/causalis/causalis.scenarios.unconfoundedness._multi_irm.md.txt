@@ -1,0 +1,119 @@
+---
+orphan: true
+---
+
+# {py:mod}`causalis.scenarios.unconfoundedness._multi_irm`
+
+```{py:module} causalis.scenarios.unconfoundedness._multi_irm
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`MultiTreatmentIRM <causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM>`
+  - ```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} MultiTreatmentIRM(data: typing.Optional[causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData] = None, ml_g: typing.Any = None, ml_m: typing.Any = None, *, n_folds: int = 5, n_rep: int = 1, normalize_ipw: bool = False, trimming_rule: str = 'truncate', trimming_threshold: float = 0.01, random_state: typing.Optional[int] = None, n_jobs: int = 1, store_diagnostics: bool = True)
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM
+
+Bases: {py:obj}`causalis.scenarios.unconfoundedness._irm_results._IRMResultsMixin`, {py:obj}`sklearn.base.BaseEstimator`
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.__init__
+```
+
+````{py:attribute} relative_baseline_min
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.relative_baseline_min
+:value: >
+   0.0
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.relative_baseline_min
+```
+
+````
+
+````{py:method} fit(data: typing.Optional[causalis.data_contracts.CausalData | causalis.data_contracts.MultiCausalData] = None, *, store_diagnostics: typing.Optional[bool] = None) -> causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.fit
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.fit
+```
+
+````
+
+````{py:method} estimate(score: str = 'ATE', alpha: float = 0.05, diagnostic_data: bool = True, *, groups: typing.Optional[pandas.DataFrame | pandas.Series | numpy.ndarray] = None, cov_type: str = 'HC3') -> causalis.data_contracts.multicausal_estimate.MultiCausalEstimate | causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.estimate
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.estimate
+```
+
+````
+
+````{py:method} gate(groups: pandas.DataFrame | pandas.Series | numpy.ndarray, alpha: float = 0.05, cov_type: str = 'HC3', *, diagnostic_data: bool = True) -> causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.gate
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.gate
+```
+
+````
+
+````{py:method} gatet(groups: pandas.DataFrame | pandas.Series | numpy.ndarray, alpha: float = 0.05, cov_type: str = 'HC3', *, diagnostic_data: bool = True) -> causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.gatet
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.gatet
+```
+
+````
+
+````{py:property} diagnostics_
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.diagnostics_
+:type: typing.Dict[str, typing.Any]
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.diagnostics_
+```
+
+````
+
+````{py:method} sensitivity_analysis(cf_y: typing.Optional[float] = None, cf_d: typing.Any = None, rho: typing.Any = 1.0, H0: float = 0.0, alpha: float = 0.05, *, r2_y: typing.Optional[float] = None, r2_d: typing.Any = None) -> causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.sensitivity_analysis
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.sensitivity_analysis
+```
+
+````
+
+````{py:method} confint(alpha: typing.Optional[float] = None) -> pandas.DataFrame
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.confint
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.confint
+```
+
+````
+
+````{py:method} __repr__() -> str
+:canonical: causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.__repr__
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness._multi_irm.MultiTreatmentIRM.__repr__
+```
+
+````
+
+`````

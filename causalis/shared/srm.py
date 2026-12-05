@@ -160,10 +160,15 @@ def check_srm(
             raise ValueError("No assignments provided for SRM check.")
         s = None
     else:
-        if hasattr(assignments, "treatment"):
-            s_raw = assignments.treatment
-        elif isinstance(assignments, pd.Series):
+        if isinstance(assignments, pd.Series):
             s_raw = assignments
+        elif getattr(assignments, "control_treatment", None) is not None:
+            raise ValueError(
+                "The data contract must have a single binary treatment column. "
+                "For one-hot assignments, pass counts keyed by treatment arm."
+            )
+        elif hasattr(assignments, "treatment"):
+            s_raw = assignments.treatment
         else:
             s_raw = pd.Series(list(assignments))
 

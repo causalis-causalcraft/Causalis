@@ -43,20 +43,21 @@ def test_outcome_stats_non_numeric_treatment():
         CausalData.from_df(df, treatment="treatment", outcome="outcome")
 
 
-def test_outcome_stats_multicausaldata():
+@pytest.mark.parametrize("contract", [CausalData, MultiCausalData])
+def test_outcome_stats_one_hot(contract):
     df = pd.DataFrame(
         {
-            "y": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "treatment": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
             "t0": [1, 0, 0, 1, 0, 0],
             "t1": [0, 1, 0, 0, 1, 0],
             "t2": [0, 0, 1, 0, 0, 1],
             "x": [10, 11, 12, 13, 14, 15],
         }
     )
-    data = MultiCausalData(
+    data = contract(
         df=df,
-        outcome="y",
-        treatment_names=["t0", "t1", "t2"],
+        outcome="treatment",
+        treatment_names=["t1", "t0", "t2"],
         confounders=["x"],
         control_treatment="t0",
     )

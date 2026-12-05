@@ -45,7 +45,7 @@ def test_outcome_outliers_return_rows():
     assert list(outliers.columns) == ["outcome", "treatment", "confounder"]
 
 
-def _make_multicausal_data():
+def _make_multicausal_data(contract):
     n = 6
     df = pd.DataFrame(
         {
@@ -54,9 +54,10 @@ def _make_multicausal_data():
             "t1": [0] * n + [1] * n + [0] * n,
             "t2": [0] * n + [0] * n + [1] * n,
             "x": list(range(3 * n)),
-        }
+        },
+        index=[1, 1, 3, 3, 5, 5] * 3,
     )
-    return MultiCausalData(
+    return contract(
         df=df,
         outcome="y",
         treatment_names=["t0", "t1", "t2"],
@@ -65,8 +66,9 @@ def _make_multicausal_data():
     )
 
 
-def test_outcome_outliers_multicausal_default_treatment():
-    data = _make_multicausal_data()
+@pytest.mark.parametrize("contract", [CausalData, MultiCausalData])
+def test_outcome_outliers_one_hot_default_treatment(contract):
+    data = _make_multicausal_data(contract)
 
     summary, outliers = outcome_outliers(data, return_rows=True)
     row_t0 = summary.loc[summary["treatment"] == "t0"].iloc[0]
@@ -80,3 +82,11 @@ def test_outcome_outliers_multicausal_default_treatment():
     assert outliers.shape[0] == 1
     assert outliers["y"].iloc[0] == 100
     assert outliers["t0"].iloc[0] == 1
+
+
+@pytest.mark.parametrize("contract", [CausalData, MultiCausalData])
+def test_one_hot_outliers_can_group_by_an_explicit_column(contract):
+    data = _make_multicausal_data(contract)
+    summary = outcome_outliers(data, treatment="t1", outcome="x")
+    counts = summary.set_index("treatment")["n"].to_dict()
+    assert counts == {0: 12, 1: 6}

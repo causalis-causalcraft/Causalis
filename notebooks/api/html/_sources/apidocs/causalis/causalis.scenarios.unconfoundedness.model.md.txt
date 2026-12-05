@@ -23,10 +23,10 @@
 
 ### API
 
-`````{py:class} IRM(data: typing.Optional[causalis.dgp.causaldata.CausalData] = None, ml_g: typing.Any = None, ml_m: typing.Any = None, *, n_folds: int = 4, n_rep: int = 1, normalize_ipw: bool = False, overlap_policy: str = 'clip', overlap_threshold: float = 0.01, weights: typing.Optional[numpy.ndarray | typing.Dict[str, typing.Any]] = None, relative_baseline_min: float = 1e-08, random_state: typing.Optional[int] = None, n_jobs: int = 1, store_diagnostics: bool = True)
+`````{py:class} IRM(data: causalis.dgp.causaldata.CausalData | causalis.data_contracts.multicausaldata.MultiCausalData | None = None, ml_g: typing.Any = None, ml_m: typing.Any = None, *, n_folds: int = 4, n_rep: int = 1, normalize_ipw: bool = False, overlap_policy: str = 'clip', overlap_threshold: float = 0.01, weights: typing.Optional[numpy.ndarray | typing.Dict[str, typing.Any]] = None, relative_baseline_min: float = 1e-08, random_state: typing.Optional[int] = None, n_jobs: int = 1, store_diagnostics: bool = True)
 :canonical: causalis.scenarios.unconfoundedness.model.IRM
 
-Bases: {py:obj}`sklearn.base.BaseEstimator`
+Bases: {py:obj}`causalis.scenarios.unconfoundedness._irm_results._IRMResultsMixin`, {py:obj}`sklearn.base.BaseEstimator`
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM
 ```
@@ -37,7 +37,36 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.__init__
 ```
 
-````{py:method} fit(data: typing.Optional[causalis.dgp.causaldata.CausalData] = None, *, store_diagnostics: typing.Optional[bool] = None) -> causalis.scenarios.unconfoundedness.model.IRM
+````{py:method} __getattr__(name: str) -> typing.Any
+:canonical: causalis.scenarios.unconfoundedness.model.IRM.__getattr__
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.__getattr__
+```
+
+````
+
+````{py:method} __sklearn_is_fitted__() -> bool
+:canonical: causalis.scenarios.unconfoundedness.model.IRM.__sklearn_is_fitted__
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.__sklearn_is_fitted__
+```
+
+````
+
+````{py:method} __sklearn_clone__() -> causalis.scenarios.unconfoundedness.model.IRM
+:canonical: causalis.scenarios.unconfoundedness.model.IRM.__sklearn_clone__
+
+```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.__sklearn_clone__
+```
+
+````
+
+````{py:method} set_params(**params: typing.Any) -> causalis.scenarios.unconfoundedness.model.IRM
+:canonical: causalis.scenarios.unconfoundedness.model.IRM.set_params
+
+````
+
+````{py:method} fit(data: causalis.dgp.causaldata.CausalData | causalis.data_contracts.multicausaldata.MultiCausalData | None = None, *, store_diagnostics: typing.Optional[bool] = None) -> causalis.scenarios.unconfoundedness.model.IRM
 :canonical: causalis.scenarios.unconfoundedness.model.IRM.fit
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.fit
@@ -45,7 +74,7 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 
 ````
 
-````{py:method} estimate(score: str = 'ATE', alpha: float = 0.05, groups: typing.Optional[pandas.DataFrame | pandas.Series] = None, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None) -> causalis.data_contracts.causal_estimate.CausalEstimate | causalis.data_contracts.gate_estimate.GateEstimate
+````{py:method} estimate(score: str = 'ATE', alpha: float = 0.05, groups: pandas.DataFrame | pandas.Series | numpy.ndarray | None = None, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None, *, diagnostic_data: bool = True) -> causalis.data_contracts.causal_estimate.CausalEstimate | causalis.data_contracts.multicausal_estimate.MultiCausalEstimate | causalis.data_contracts.gate_estimate.GateEstimate | causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
 :canonical: causalis.scenarios.unconfoundedness.model.IRM.estimate
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.estimate
@@ -62,52 +91,7 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 
 ````
 
-````{py:property} coef
-:canonical: causalis.scenarios.unconfoundedness.model.IRM.coef
-:type: numpy.ndarray
-
-```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.coef
-```
-
-````
-
-````{py:property} se
-:canonical: causalis.scenarios.unconfoundedness.model.IRM.se
-:type: numpy.ndarray
-
-```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.se
-```
-
-````
-
-````{py:property} pvalues
-:canonical: causalis.scenarios.unconfoundedness.model.IRM.pvalues
-:type: numpy.ndarray
-
-```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.pvalues
-```
-
-````
-
-````{py:property} summary
-:canonical: causalis.scenarios.unconfoundedness.model.IRM.summary
-:type: pandas.DataFrame
-
-```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.summary
-```
-
-````
-
-````{py:property} orth_signal
-:canonical: causalis.scenarios.unconfoundedness.model.IRM.orth_signal
-:type: numpy.ndarray
-
-```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.orth_signal
-```
-
-````
-
-````{py:method} gate(groups: pandas.DataFrame | pandas.Series, alpha: float = 0.05, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None) -> causalis.data_contracts.gate_estimate.GateEstimate
+````{py:method} gate(groups: pandas.DataFrame | pandas.Series | numpy.ndarray, alpha: float = 0.05, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None, *, diagnostic_data: bool = True) -> causalis.data_contracts.gate_estimate.GateEstimate | causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
 :canonical: causalis.scenarios.unconfoundedness.model.IRM.gate
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.gate
@@ -115,7 +99,7 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 
 ````
 
-````{py:method} gatet(groups: pandas.DataFrame | pandas.Series, alpha: float = 0.05, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None) -> causalis.data_contracts.gate_estimate.GateEstimate
+````{py:method} gatet(groups: pandas.DataFrame | pandas.Series | numpy.ndarray, alpha: float = 0.05, cov_type: str = 'HC3', cov_kwds: typing.Optional[typing.Dict[str, typing.Any]] = None, *, diagnostic_data: bool = True) -> causalis.data_contracts.gate_estimate.GateEstimate | causalis.data_contracts.multi_gate_estimate.MultiGateEstimate
 :canonical: causalis.scenarios.unconfoundedness.model.IRM.gatet
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.gatet
@@ -139,7 +123,7 @@ Bases: {py:obj}`sklearn.base.BaseEstimator`
 
 ````
 
-````{py:method} confint(alpha: float = 0.05) -> pandas.DataFrame
+````{py:method} confint(alpha: float | None = None) -> pandas.DataFrame
 :canonical: causalis.scenarios.unconfoundedness.model.IRM.confint
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.model.IRM.confint

@@ -35,10 +35,20 @@
             
   <section id="module-causalis.scenarios.unconfoundedness.refutation">
 <span id="causalis-scenarios-unconfoundedness-refutation"></span><h1><a class="reference internal" href="#module-causalis.scenarios.unconfoundedness.refutation" title="causalis.scenarios.unconfoundedness.refutation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">causalis.scenarios.unconfoundedness.refutation</span></code></a><a class="headerlink" href="#module-causalis.scenarios.unconfoundedness.refutation" title="Link to this heading">¶</a></h1>
-<p>Refutation and robustness utilities for Causalis.</p>
-<p>Importing this package exposes the public functions from all refutation
-submodules (overlap, score, unconfoundedness) so you can access
-commonly used helpers directly via <code class="docutils literal notranslate"><span class="pre">causalis.refutation</span></code>.</p>
+<p>Refutation diagnostics for IRM with binary or one-hot treatment.</p>
+<p>After fitting, pass the same data and estimate to the diagnostic functions::</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>estimate = IRM(data, store_diagnostics=True).fit().estimate(score=&quot;ATTE&quot;)
+overlap = run_overlap_diagnostics(data, estimate)
+balance = run_unconfoundedness_diagnostics(data, estimate)
+scores = run_score_diagnostics(data, estimate)
+</pre></div>
+</div>
+<p>For one-hot assignments the reports retain the named comparisons against the
+declared control. A sensitivity protocol evaluates each comparison separately
+with pointwise intervals. Its overall decision requires every comparison to pass.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">sensitivity_benchmark(estimate,</span> <span class="pre">data,</span> <span class="pre">features)</span></code> to omit each feature
+separately or <code class="docutils literal notranslate"><span class="pre">sensitivity_benchmark_group(estimate,</span> <span class="pre">data,</span> <span class="pre">features)</span></code> to omit
+them together. The legacy one-hot call <code class="docutils literal notranslate"><span class="pre">sensitivity_benchmark(estimate,</span> <span class="pre">features)</span></code> also omits those features together.</p>
 <section id="subpackages">
 <h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">

@@ -57,7 +57,10 @@ def test_irm_moments_use_the_linear_functional_weights(score):
     np.testing.assert_allclose(result["m_alpha"], ma)
     np.testing.assert_allclose(result["riesz_rep"], rr)
     assert result["nu2"] == pytest.approx(score_nu2.mean())
-    np.testing.assert_allclose(result["psi_nu2"], score_nu2 - score_nu2.mean())
+    expected_if = score_nu2 - score_nu2.mean()
+    if score == "ATTE":
+        expected_if -= 2 * score_nu2.mean() * (d / d.mean() - 1)
+    np.testing.assert_allclose(result["psi_nu2"], expected_if)
     assert result["sigma2"] == pytest.approx(np.mean((y - d) ** 2))
 
 
@@ -84,6 +87,31 @@ def test_atte_nu2_is_orthogonal_to_propensity_perturbations():
     assert (nu2(epsilon) - nu2(-epsilon)) / (2 * epsilon) == pytest.approx(
         0.0, abs=1e-7
     )
+
+
+def test_weighted_hajek_sensitivity_influence_matches_empirical_reweighting():
+    d = np.array([0, 1, 0, 0, 1, 1], dtype=float)
+    m = np.linspace(.25, .75, d.size)
+    raw = np.array([1., 3., 1., 2., 4., 1.])
+    model = SimpleNamespace(weights=raw, normalize_ipw=True)
+    result = s.compute_irm_sensitivity_elements(
+        model=model, y=d, d=d, g0=d*0, g1=d*0, m_hat=m,
+        w=raw/raw.mean(), w_bar=raw/raw.mean(),
+    )
+
+    def empirical_nu2(mass):
+        w = raw / (mass @ raw)
+        inv1 = (1/m) / (mass @ (d/m))
+        inv0 = (1/(1-m)) / (mass @ ((1-d)/(1-m)))
+        rr = w * (d*inv1 - (1-d)*inv0)
+        return mass @ (2*w**2*(inv1 + inv0) - rr**2)
+
+    mass = np.full(d.size, 1/d.size)
+    for row in range(d.size):
+        direction = np.eye(d.size)[row] - mass
+        step = 1e-6 * direction
+        derivative = (empirical_nu2(mass + step) - empirical_nu2(mass - step)) / 2e-6
+        assert result["psi_nu2"][row] == pytest.approx(derivative, abs=1e-7)
 
 
 @pytest.mark.parametrize("rho", [-1.0, -0.4, 0.0, 0.4, 1.0])

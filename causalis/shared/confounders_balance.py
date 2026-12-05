@@ -96,10 +96,10 @@ def confounders_balance(
     data : CausalData or MultiCausalData
         The causal dataset containing the dataframe and confounders.
     treatment_d_0 : str, optional
-        For MultiCausalData, name of the first treatment column to compare.
+        For one-hot treatments, name of the first arm to compare.
         Mapped to output column `mean_d_0`.
     treatment_d_1 : str, optional
-        For MultiCausalData, name of the second treatment column to compare.
+        For one-hot treatments, name of the second arm to compare.
         Mapped to output column `mean_d_1`.
 
     Returns
@@ -111,25 +111,24 @@ def confounders_balance(
     df = getattr(data, "df")
     confounders = list(getattr(data, "confounders"))
 
-    is_multicausal = hasattr(data, "treatment_names") and hasattr(data, "control_treatment")
-    if is_multicausal:
+    if getattr(data, "control_treatment", None) is not None:
         if treatment_d_0 is None or treatment_d_1 is None:
             raise ValueError(
-                "For MultiCausalData, provide two treatment columns to compare, "
+                "For one-hot data, provide two treatment columns to compare, "
                 "for example confounders_balance(data, 'd_0', 'd_2')."
             )
         if treatment_d_0 == treatment_d_1:
             raise ValueError("Compared treatment columns must be different.")
 
-        t_cols = list(getattr(data, "treatment_names"))
+        t_cols = data.treatment_names
         missing = [t for t in (treatment_d_0, treatment_d_1) if t not in t_cols]
         if missing:
             raise ValueError(
-                f"Compared treatment column(s) {missing} are not in MultiCausalData.treatment_names={t_cols}."
+                f"Compared treatment column(s) {missing} are not in treatment_names={t_cols}."
             )
 
-        mask_d_0_full = df[treatment_d_0].to_numpy(dtype=int, copy=False) == 1
-        mask_d_1_full = df[treatment_d_1].to_numpy(dtype=int, copy=False) == 1
+        mask_d_0_full = df[treatment_d_0].to_numpy(copy=False) == 1
+        mask_d_1_full = df[treatment_d_1].to_numpy(copy=False) == 1
 
         if not mask_d_0_full.any() or not mask_d_1_full.any():
             raise ValueError(
@@ -137,7 +136,7 @@ def confounders_balance(
             )
 
         selected = mask_d_0_full | mask_d_1_full
-        df_cmp = df.loc[selected]
+        df_cmp = df.loc[selected, confounders]
         mask_d_0 = mask_d_0_full[selected]
         mask_d_1 = mask_d_1_full[selected]
 

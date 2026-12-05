@@ -35,7 +35,7 @@
 
 ### API
 
-````{py:function} plot_feature_importance(estimate: causalis.data_contracts.causal_estimate.CausalEstimate, *, top_k: int = 20, figsize: typing.Optional[typing.Tuple[float, float]] = None, dpi: int = 220, font_scale: float = 1.1, save: typing.Optional[str] = None, save_dpi: typing.Optional[int] = None, transparent: bool = False) -> matplotlib.pyplot.Figure
+````{py:function} plot_feature_importance(estimate: causalis.data_contracts.causal_estimate.CausalEstimate | causalis.data_contracts.multicausal_estimate.MultiCausalEstimate, *, top_k: int = 20, figsize: typing.Optional[typing.Tuple[float, float]] = None, dpi: int = 220, font_scale: float = 1.1, save: typing.Optional[str] = None, save_dpi: typing.Optional[int] = None, transparent: bool = False) -> matplotlib.pyplot.Figure
 :canonical: causalis.scenarios.unconfoundedness.refutation.overlap.feature_importance_plot.plot_feature_importance
 
 ```{autodoc2-docstring} causalis.scenarios.unconfoundedness.refutation.overlap.feature_importance_plot.plot_feature_importance

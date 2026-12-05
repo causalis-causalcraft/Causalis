@@ -67,7 +67,7 @@
 
 ````{py:attribute} data
 :canonical: causalis.dgp.causaldata.multi_coverage.MultiIRMCoverageSample.data
-:type: causalis.data_contracts.multicausaldata.MultiCausalData
+:type: causalis.data_contracts.causaldata.CausalData
 :value: >
    None
 

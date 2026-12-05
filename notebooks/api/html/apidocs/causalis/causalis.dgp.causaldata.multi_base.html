@@ -70,7 +70,7 @@ log E[Y|X,D,U] = alpha_y + f_y(X) + u_strength_y * U + sum_k D_k * (theta_k + ta
 Number of treatment classes (including control). Column 0 is treated as control.
 Conditional on the sampled covariate matrix and latent draws, the
 assignments are independent categorical draws. A small sample can omit
-an arm, in which case conversion to MultiCausalData raises a validation error.
+an arm, in which case conversion to CausalData raises a validation error.
 d_names : list of str, optional
 Names of treatment columns. If None, uses [“d_0”, “d_1”, …].
 theta : float or array-like, optional
@@ -291,9 +291,16 @@ Random seed.</p>
 <dd></dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_causal_data">
+<span class="sig-name descname"><span class="pre">to_causal_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">causalis.data_contracts.CausalData</span></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_causal_data" title="Link to this definition">¶</a></dt>
+<dd><p>Generate one-hot data and register the first arm as the control.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_multicausal_data">
-<span class="sig-name descname"><span class="pre">to_multicausal_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confounders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="causalis.data_contracts.multicausaldata.html#causalis.data_contracts.multicausaldata.MultiCausalData" title="causalis.data_contracts.multicausaldata.MultiCausalData"><span class="pre">causalis.data_contracts.multicausaldata.MultiCausalData</span></a></span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_multicausal_data" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">to_multicausal_data</span></span><a class="headerlink" href="#causalis.dgp.causaldata.multi_base.MultiCausalDatasetGenerator.to_multicausal_data" title="Link to this definition">¶</a></dt>
+<dd><p>None</p>
+</dd></dl>
 
 </dd></dl>
 

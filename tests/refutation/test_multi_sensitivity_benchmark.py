@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LogisticRegression
 
-from causalis.data_contracts.multicausaldata import MultiCausalData
+from causalis.data_contracts import CausalData
 from causalis.scenarios.multi_unconfoundedness.model import MultiTreatmentIRM
 from causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensitivity import (
     sensitivity_analysis,
@@ -16,7 +16,7 @@ from causalis.scenarios.multi_unconfoundedness.refutation.unconfoundedness.sensi
 )
 
 
-def _make_synthetic_multi(n: int = 450, seed: int = 42, user_id: str | None = None) -> MultiCausalData:
+def _make_synthetic_multi(n: int = 450, seed: int = 42, user_id: str | None = None) -> CausalData:
     rng = np.random.default_rng(seed)
     x1 = rng.normal(size=n)
     x2 = rng.normal(size=n)
@@ -51,7 +51,7 @@ def _make_synthetic_multi(n: int = 450, seed: int = 42, user_id: str | None = No
     if user_id is not None:
         df[user_id] = [f"obs_{i}" for i in rng.permutation(n)]
         df.index = pd.Index(rng.permutation(n) + 1000, name="row")
-    return MultiCausalData(
+    return CausalData(
         df=df,
         outcome="y",
         treatment_names=["d0", "d1", "d2"],
@@ -61,7 +61,7 @@ def _make_synthetic_multi(n: int = 450, seed: int = 42, user_id: str | None = No
     )
 
 
-def _fit_multi_irm(data: MultiCausalData) -> MultiTreatmentIRM:
+def _fit_multi_irm(data: CausalData) -> MultiTreatmentIRM:
     lr_sig = inspect.signature(LogisticRegression)
     lr_kwargs = {"max_iter": 1500}
     if "multi_class" in lr_sig.parameters:
@@ -101,11 +101,11 @@ def _dummy_estimate_for_sensitivity(
     diag = SimpleNamespace(
         sigma2=float(sigma2),
         nu2=np.asarray(nu2, dtype=float).reshape(-1),
-        psi_sigma2=None,
-        psi_nu2=None,
+        psi_sigma2=np.zeros(2),
+        psi_nu2=np.zeros((2, theta.size)),
         riesz_rep=None,
         m_alpha=None,
-        psi=None,
+        psi=np.stack([-se, se]),  # std(ddof=1) / sqrt(2) equals se
         sensitivity_analysis=None,
     )
     return SimpleNamespace(
